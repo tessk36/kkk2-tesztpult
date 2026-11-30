@@ -6,6 +6,9 @@ import { rid } from './lib/store.mjs';
 import { header } from './lib/envelope.mjs';
 export default async (req) => {
   const g = guard(req); if (g) return g;
+  try { return await handle(req); } catch (e) { return json({ error: 'A beküldés nem sikerült: ' + e.message }, 500); }
+};
+async function handle(req) {
   const b = await req.json().catch(() => ({}));
   if (!b.xml) return json({ error: 'Hiányzik az XML.' }, 400);
   const h = header(b.xml);
@@ -15,5 +18,5 @@ export default async (req) => {
   const r = await sendOne(b.xml, { allowInvalid: !!b.allowInvalid, asUser: b.asUser || null });
   await setUpload(run.id, 0, { at: Date.now(), ...r });
   return json({ runId: run.id, ...r }, r.ok ? 200 : 422);
-};
+}
 export const config = { path: '/api/send', method: 'POST' };

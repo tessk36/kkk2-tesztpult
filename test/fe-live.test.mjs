@@ -69,6 +69,11 @@ assert.match(q('.foot').textContent, /Élő mód/, 'a prototípus-felirat élő 
 { const before = sent.length; const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
   w.__tpQueue.push({ g: 'G', l: 'L1', msg: 'CC415', xml: good }); q('#ov-now').click(); await sleep(800);
   assert.equal(sent.length, before + 1, 'Küldés most élesben beküld'); assert.match(q('#ov-msg').textContent, /Elküldve: 1 db/); console.log('✓ Áttekintés: Küldés most élesben'); }
+{ const { validate } = await import('../netlify/functions/lib/xsd.mjs');
+  const cases = { ex: { 'KN-kiegészítés (2 jegy)': '00', 'Csomagok száma': '2' }, im: { 'TARIC-kód (10 jegy)': '8708401000' }, h7: { 'Termékazonosító (C129)': 'ABC123' } };
+  for (const [id, set] of Object.entries(cases)) { const x = w.__invXmlFor(id, set); assert.ok(!x.includes('…'), id + ': nincs kihagyás'); const v = await validate(x); assert.equal(v.valid, true, id + ': ' + JSON.stringify(v.errors?.slice(0, 3))); }
+  const ex = w.__invXmlFor('ex'); assert.match(ex, /<numberOfPackages>2</); assert.match(ex, /<grossMass>300</);
+  console.log('✓ Számlából XML: teljes, sémának megfelelő XML (AES, AIS, H7)'); }
 q('#st-conn').click(); await sleep(300); console.log('kapcsolatteszt:', q('#st-conn-r').textContent);
 q('#run-n').value = '10'; q('#run-go').click(); await sleep(4000);
 console.log('futás:', q('#run-state').textContent);

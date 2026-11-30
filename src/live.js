@@ -10,6 +10,51 @@
   window.LIVE = LIVE;
   window.__pollNow = () => poll();
 
+  // Számlából XML élesben: a sémán ellenőrzött mintából (AES CC515C, AIS CC415, eKER IM415) indul, és a számla mezőit írja bele.
+  // A felületen látható XML csak összefoglaló („…” részekkel), az nem küldhető be.
+  function invXml() {
+    const inv = curInv, F = FIELDS[inv.ag] || [], fv = name => { const f = F.find(x => x[0].startsWith(name)); return f ? String(fieldVal(f) || '').trim() : ''; };
+    const first = s => s.split(/[\s–:-]/).filter(Boolean)[0] || '';
+    const party = (x, tag, val) => val ? x.replace(new RegExp(`(<(?:\\w+:)?${tag}>\\s*<identificationNumber>)[^<]+`), `$1${val}`) : x;
+    const office = (x, tag, val) => val ? x.replace(new RegExp(`(<(?:\\w+:)?${tag}>\\s*<referenceNumber>)[^<]+`), `$1${val}`) : x;
+    const g = uuid().toUpperCase(), d = new Date();
+    if (inv.ag === 'AES') {
+      let x = liveXml({ id: 'SZAMLA', ag: 'AES' }, g, lrn('EX')).xml;
+      x = party(x, 'Exporter', fv('Exportőr EORI')); x = party(x, 'Declarant', fv('Nyilatkozattevő EORI')); x = party(x, 'Representative', fv('Képviselő EORI'));
+      x = office(x, 'CustomsOfficeOfExport', fv('Kiviteli vámhivatal')); x = office(x, 'CustomsOfficeOfExitDeclared', fv('Kilépési vámhivatal'));
+      const mode = first(fv('Szállítási mód')); if (mode) x = setTag(x, 'modeOfTransportAtTheBorder', mode);
+      const [rp, pp] = fv('Kért / előző').split('/').map(s => s.trim()); if (rp) x = setTag(x, 'requestedProcedure', rp); if (pp) x = setTag(x, 'previousProcedure', pp);
+      if (fv('Ügylet jellege')) x = setTag(x, 'natureOfTransaction', first(fv('Ügylet jellege')));
+      if (fv('HS-kód')) x = setTag(x, 'harmonizedSystemSubHeadingCode', fv('HS-kód'));
+      if (fv('KN-kiegészítés')) x = setTag(x, 'combinedNomenclatureCode', fv('KN-kiegészítés'));
+      if (fv('Bruttó tömeg')) x = setTag(x, 'grossMass', fv('Bruttó tömeg'), true);
+      if (fv('Csomagok száma')) x = setTag(x, 'numberOfPackages', fv('Csomagok száma'));
+      if (inv.val) x = setTag(x, 'totalAmountInvoiced', Number(inv.val).toFixed(2));
+      return x;
+    }
+    if (inv.ag === 'EVAM') {
+      let x = liveXml({ id: inv.neg ? 'NEG-06' : 'H7-P01', ag: 'EVAM' }, g, lrn('H7')).xml;
+      const imp = fv('Importőr azonosító'), dec = fv('Nyilatkozattevő azonosító');
+      if (imp) x = setTag(x, 'ImporterIdentification', imp); if (dec) x = setTag(x, 'DeclarantIdentification', dec);
+      if (fv('Küldeményazonosító')) x = setTag(x, 'UCR', fv('Küldeményazonosító'));
+      if (fv('Benyújtási vámhivatal')) x = setTag(x, 'CustomsOfficeLodgement', fv('Benyújtási vámhivatal'));
+      if (fv('HS-kód')) x = setTag(x, 'HarmonizedSystemSubheadingCode', fv('HS-kód'));
+      if (fv('Bruttó tömeg')) x = setTag(x, 'GrossMass', fv('Bruttó tömeg'), true);
+      const [pc, ppc] = fv('Eljáráskód').split('/').map(s => s.trim()); if (pc) x = setTag(x, 'ProcedureCode', pc); if (ppc) x = setTag(x, 'PreviousProcedureCode', ppc);
+      if (inv.val) { x = x.replace(/(<n0:IntrinsicValue>\s*<Currency>EUR<\/Currency>\s*<Amount>)[^<]+/, `$1${Number(inv.val).toFixed(2)}`); x = setTag(x, 'TotalAmountInvoiced', Number(inv.val).toFixed(2)); }
+      return x;
+    }
+    // AIS: a kerékpáros CC415 szerkezete; a számla felek, hivatal, származás, tömeg, érték és (ha megvan) a 10 jegyű TARIC-kód kerül bele
+    let x = liveXml({ id: 'SZAMLA', ag: 'AIS', bike: 'TW' }, g, lrn('IM')).xml;
+    x = party(x, 'Importer', fv('Importőr EORI')); x = party(x, 'Declarant', fv('Nyilatkozattevő EORI')); x = party(x, 'Representative', fv('Képviselő EORI'));
+    const off = fv('Címzett vámhivatal'); if (off) x = office(x, 'CustomsOfficeLodgement', off);
+    const mode = first(fv('Szállítási mód')); if (mode) x = setTag(x, 'modeOfTransportAtTheBorder', mode);
+    if (fv('Származási ország')) x = setTag(x, 'countryOfOrigin', fv('Származási ország').slice(0, 2).toUpperCase());
+    if (fv('Bruttó tömeg')) x = setTag(x, 'grossMass', fv('Bruttó tömeg'), true);
+    const tc = fv('TARIC-kód').replace(/\s/g, ''); if (/^\d{10}$/.test(tc)) { x = setTag(x, 'harmonizedSystemSubheadingCode', tc.slice(0, 6)); x = setTag(x, 'combinedNomenclatureCode', tc.slice(6, 8)); x = setTag(x, 'TARICCode', tc.slice(8, 10)); }
+    if (inv.val) { const v = String(+Number(inv.val).toFixed(2)); x = setTag(x, 'totalAmountInvoiced', v); x = setTag(x, 'itemAmountInvoiced', v); }
+    return x;
+  }
   const api = async (path, opt = {}) => {
     const res = await fetch(path, { credentials: 'same-origin', ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}) }, body: opt.body && typeof opt.body !== 'string' ? JSON.stringify(opt.body) : opt.body });
     let data = {}; try { data = await res.json(); } catch (_) {}
@@ -271,11 +316,11 @@
     const is = swap('inv-send');
     if (is) is.addEventListener('click', async () => {
       if (!invReady()) return;
-      const x = $('#inv-xml').textContent;
+      const x = invXml(); $('#inv-xml').textContent = x;           // a ténylegesen beküldött, teljes XML látszik
       say($('#inv-msg'), 'Ellenőrzés és beküldés…');
       const r = await api('/api/send', { method: 'POST', body: { xml: x, caseId: 'SZAMLA', label: 'Küldés most (számla)' } });
       if (r.ok) say($('#inv-msg'), `Elküldve. status.ID=${r.data.upload.statusId}. A válaszok percenként töltődnek le (Napló).`, 't-ok');
-      else say($('#inv-msg'), esc(r.data.error || 'Nem ment el.') + ' ' + esc((r.data.errors || []).slice(0, 3).map(e => e.message).join(' | ')), 'err');
+      else say($('#inv-msg'), esc(r.data.error || `Nem ment el (HTTP ${r.status}).`) + ' ' + esc((r.data.errors || []).slice(0, 5).map(e => e.message).join(' | ')), 'err');
       loadLog();
     });
 
@@ -283,7 +328,7 @@
     const iq = swap('inv-queue');
     if (iq) iq.addEventListener('click', () => {
       if (!invReady()) return;
-      const x = $('#inv-xml').textContent;
+      const x = invXml(); $('#inv-xml').textContent = x;
       const g = (x.match(/<(?:\w+:)?MessageID>uuid:([^<]+)</) || [])[1] || uuid(); const l = (x.match(/<(?:\w+:)?LRN>([^<]+)</) || [])[1] || '';
       QUEUE.push({ g, l, msg: curInv.msg, xml: x });
       say($('#inv-msg'), 'Sorba állítva. Az Áttekintésen a „Küldés most” gombbal küldhető be a NAV tesztkörnyezetébe.', 't-ok'); ovDraw();
@@ -304,6 +349,7 @@
     });
 
     window.__tpQueue = QUEUE;                              // tesztekhez
+    window.__invXmlFor = (id, set = {}) => { curInv = INV.find(v => v.id === id); for (const [k, v] of Object.entries(set)) vals[curInv.id + ':' + k] = v; return invXml(); };
 
     // Élő mód: a prototípus-feliratok cseréje
     document.querySelectorAll('.foot').forEach(f => { if (/Prototípus/.test(f.textContent)) f.textContent = 'Élő mód: a beküldés a NAV KKK2 ügyfél-tesztkörnyezetébe megy (tesztzár: csak ez a cím engedélyezett).'; });
