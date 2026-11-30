@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2021 rel. 3 (x64) (http://www.altova.com) by u320388 (Nemzeti Adó-és Vámhivatal) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CCH10/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH10/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CCH10/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="CCH10" type="CCH10">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Accounting results Notification message"/>
+				<description value="Számfejtés eredményének közlése üzenet"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="CCH10">
+		<xs:sequence>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN/vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Local Reference Number / Ügyfél saját, egyedi EV azonosítója"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="paymentReferenceNumber" type="stypes:PaymentReferenceNumberContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Payment reference number / Határozat szám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dateLimitForPayment" type="stypes:DateType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Date limit for payment/Fizetési határidő"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="taxAmount" type="stypes:AmountContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Tax amount/kiszabott ÁFA összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="taxAccountNum" type="stypes:AccountNumberContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Tax account number/NAV importtermék általános forgalmi adó bevételi számlaszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dutyAmount" type="stypes:AmountContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Customs duty amount/kiszabott vám összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dutyAccountNum" type="stypes:AccountNumberContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Customs duty account number/NAV Uniós vámbevételek beszedési számlaszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="exciseAmount" type="stypes:AmountContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Excise amount/ NAV jövedéki adó összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="exciseAccountNum" type="stypes:AccountNumberContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Excise account number/NAV Jövedéki adó beszedési számlaszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="handlingFeeAmount" type="stypes:AmountContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Handling fee amount/Kezelési díj összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="handlingFeeAccountNum" type="stypes:AccountNumberContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Handling fee account number/NAV Uniós kezelési díj bevételek beszedési számlaszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="defaultInterest" type="stypes:AmountContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Default Interest amount/Késedelmi kamat összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="defaultInterestAccountNum" type="stypes:AccountNumberContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Default Interest account number/NAV pótlék bevételi számlaszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Message" type="ctypes:MessageMultilanguageType" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

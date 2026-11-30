@@ -1,0 +1,60 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns:common="http://schemas.nav.gov.hu/EVAM/common/1.0" xmlns:auth="http://schemas.nav.gov.hu/EVAM/authorisation/8f/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/IM429/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/IM429/1.0" elementFormDefault="qualified" version="1.00">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/complex/1.0" schemaLocation="AIS_complex.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="IM429" type="IM429">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Release Notification/Áruátengedés"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="IM429">
+		<xs:sequence>
+			<xs:element name="UCR" type="simple:UCR_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="2/4: Reference number/UCR"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EVAM_ID" type="simple:EVAM_ID_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="eVám ID/vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="simple:LRN_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="LRN"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="calculatedAmountOfDuty" type="simple:DutyValue_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Calculated Duty amount/Számított, tájékoztató vám összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="calculatedAmountOfHandlingFee" type="simple:DutyValue_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Calculated Handling Fee amount/Számított, tájékoztató kezelési díj"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Message" type="complex:MessageMultilanguage_Type" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

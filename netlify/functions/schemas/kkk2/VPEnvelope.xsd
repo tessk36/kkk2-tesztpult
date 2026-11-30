@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with Liquid Studio (https://www.liquid-technologies.com) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+xmlns:tns="http://schemas.vam.gov.hu/VPEnvelope/1.0"
+targetNamespace="http://schemas.vam.gov.hu/VPEnvelope/1.0"
+elementFormDefault="qualified">
+   <!-- VPEnvelope -->
+   <xs:element name="VPEnvelope" type="tns:VPEnvelope" />
+   <xs:complexType name="VPEnvelope">
+      <xs:annotation>
+         <xs:documentation>
+            VPEnvelope is the envelope schema for the messages
+            sent to or from the Hungarian Customs and Finance Guard.
+         </xs:documentation>
+      </xs:annotation>
+      <xs:sequence>
+         <xs:element ref="tns:Header" />
+         <xs:element ref="tns:Body" />
+      </xs:sequence>
+   </xs:complexType>
+   <!-- Header -->
+   <xs:element name="Header" type="tns:Header" />
+   <xs:complexType name="Header">
+      <xs:annotation>
+         <xs:documentation>
+            Header contains the meta-information fields of the envelope.
+         </xs:documentation>
+      </xs:annotation>
+      <xs:sequence>
+         <xs:element name="MessageID" type="tns:AttributedURIType" />
+         <xs:element name="RelatesTo" type="tns:AttributedURIType" minOccurs="0" />
+         <xs:element name="MessageType" type="tns:AttributedURIType" />
+         <xs:element name="From" type="tns:EndPointReferenceType" />
+         <xs:element name="To" type="tns:EndPointReferenceType" minOccurs="0" />
+         <xs:element name="ReplyTo" type="tns:EndPointReferenceType" minOccurs="0" />
+         <xs:element name="OnBehalfOf" type="tns:EndPointReferenceType" minOccurs="0" />
+         <xs:element name="Created" type="xs:dateTime" />
+         <xs:element name="Uploaded" type="xs:dateTime" minOccurs="0" />
+         <xs:element name="Properties" type="tns:PropertiesType" minOccurs="0" />
+      </xs:sequence>
+   </xs:complexType>
+   <!-- Body -->
+   <xs:element name="Body" type="tns:Body" />
+   <xs:complexType name="Body">
+      <xs:annotation>
+         <xs:documentation>
+            The Body element contains the payload of the message.
+         </xs:documentation>
+      </xs:annotation>
+      <xs:sequence>
+         <xs:any namespace="##any" maxOccurs="unbounded" processContents="lax" />
+      </xs:sequence>
+   </xs:complexType>
+   <!-- Basic Types -->
+   <xs:complexType name="PropertiesType">
+      <xs:sequence>
+         <xs:element name="Property" minOccurs="0" maxOccurs="unbounded" type="tns:PropertyType" />
+      </xs:sequence>
+      <xs:anyAttribute namespace="##other" processContents="lax" />
+   </xs:complexType>
+   <xs:complexType name="PropertyType">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attribute name="name" type="xs:string" use="required" />
+            <xs:anyAttribute namespace="##other" processContents="lax" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+   <xs:complexType name="EndPointReferenceType">
+      <xs:simpleContent>
+         <xs:extension base="tns:AttributedURIType">
+            <xs:anyAttribute namespace="##other" processContents="lax" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+   <xs:complexType name="AttributedURIType">
+      <xs:simpleContent>
+         <xs:extension base="xs:anyURI">
+            <xs:anyAttribute namespace="##other" processContents="lax" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+</xs:schema>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://ecs.dgtaxud.ec" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://ecs.dgtaxud.ec" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="60.4.15" vc:minVersion="1.1">
+	<!--================================================================================-->
+	<!--===== CCH56                                                                     -->
+	<!--===== UTOLAGOS - OKMANYBEKERES                                                  -->
+	<!--================================================================================-->
+	<!--===== Includes                                                                  -->
+	<!--================================================================================-->
+	<xs:include schemaLocation="ctypes.xsd"/>
+	<xs:include schemaLocation="htypes.xsd"/>
+	<!--================================================================================-->
+	<!--===== Root Element                                                              -->
+	<!--================================================================================-->
+	<xs:element name="CCH56" type="CCH56Type"/>
+	<!--================================================================================-->
+	<!--===== Root Element Content                                                      -->
+	<!--================================================================================-->
+	<xs:complexType name="CCH56Type">
+		<xs:sequence>
+			<xs:group ref="MESSAGE"/>
+			<xs:element name="ExportOperation" type="ExportOperationTypeCCH56">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="EXPORT OPERATION"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeOfExport" type="CustomsOfficeOfExportType01">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="CUSTOMS OFFICE OF EXPORT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Declarant" type="DeclarantType10">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="DECLARANT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="RequestedDocument" type="RequestedDocumentType01" minOccurs="1" maxOccurs="99">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="REQUESTED DOCUMENT"/>
+						<optionality value="D"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

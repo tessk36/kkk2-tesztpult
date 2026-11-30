@@ -1,0 +1,47 @@
+<!-- edited with XMLSpy v2016 sp1 (x64) (http://www.altova.com) by NAV (Hungarian Tax Authority) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/IMH08/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/IMH08/1.0" elementFormDefault="qualified" version="1.00">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/complex/1.0" schemaLocation="AIS_complex.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="IMH08" type="IMH08">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Invalidation Request Message Completed/Érvénytelentés megtörtént üzenet"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="IMH08">
+		<xs:sequence>
+			<xs:element name="UCR" type="simple:UCR_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Reference number/UCR"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EVAM_ID" type="simple:EVAM_ID_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="eVám ID/vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="simple:LRN_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="LRN"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Message" type="complex:MessageMultilanguage_Type" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CC432/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://schemas.nav.gov.hu/AIS/CC432/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--=================================================================================================================-->
+	<!--===== IE432: E_PRE_NOT                                                                                           -->
+	<!--===== Presentation notification                                                                                  -->
+	<!--===== CCI Phase 1                                                                                                -->
+	<!--===== XSD version 40.80                                                                                          -->
+	<!--=================================================================================================================-->
+	<!--===== Import                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CC432" type="CC432Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CC432Type">
+		<xs:sequence>
+			<xs:element name="ImportOperation" type="ctypes:MCciOperationType24" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="IMPORT OPERATION"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeOfPresentation" type="ctypes:MPcoType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="CUSTOMS OFFICE OF PRESENTATION"/>
+						<optionality value="R"/>
+						<Rule>R0432</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Declarant" type="ctypes:MDeclarantType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="DECLARANT"/>
+						<optionality value="R"/>
+						<Rule>R0432</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Representative" type="ctypes:MRepresentativeType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="REPRESENTATIVE"/>
+						<optionality value="O"/>
+						<Rule>R0432</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="GoodsShipment" type="ctypes:MGoodsShipmentType03" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="GOODS SHIPMENT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

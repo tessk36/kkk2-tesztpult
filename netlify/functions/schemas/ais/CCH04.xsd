@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CCH04/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH04/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" xmlns:cc415="http://schemas.nav.gov.hu/AIS/CC415/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CCH04/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--=================================================================================================================-->
+	<!--===== CCH04                                                                                          			   -->
+	<!--===== Hivatalból indított utólagos ellenőrzés értesítő                                                           -->
+	<!--=================================================================================================================-->
+	<!--===== Include                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/CC415/1.0" schemaLocation="CC415.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CCH04" type="CCH04Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CCH04Type">
+		<xs:sequence>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN"/>
+						<format value="an18"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="version" type="stypes:VersionType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Customs declaration version number/árunyilatkozat verziószám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="LRN"/>
+						<format value="an..22"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="remarks" type="stypes:RemarksType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Remarks"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Message" type="ctypes:MessageMultilanguageType" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message / Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

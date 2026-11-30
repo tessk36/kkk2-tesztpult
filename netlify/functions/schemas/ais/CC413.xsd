@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2021 rel. 3 (x64) (http://www.altova.com) by u319139 (Nemzeti Adó-és Vámhivatal) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CC413/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CC413/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" xmlns:cc415="http://schemas.nav.gov.hu/AIS/CC415/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CC413/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--=================================================================================================================-->
+	<!--===== IE413: E_DEC_AMD                                                                                           -->
+	<!--===== Customs Declaration Amendment                                                                              -->
+	<!--=================================================================================================================-->
+	<!--===== Include                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/CC415/1.0" schemaLocation="CC415.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CC413" type="CC413Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CC413Type">
+		<xs:sequence>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN"/>
+						<format value="an18"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="LRN"/>
+						<format value="an..22"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="remarks" type="stypes:RemarksType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Remarks"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="amendmentType" type="AmendmentType_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Módosítási kérelem típus"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CC415" type="cc415:CC415" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Teljes árunyilatkozat"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="AmendmentType_type">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="A módosítás típusa"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="an_max20">
+			<xs:enumeration value="ADATMODOSITAS"/>
+			<xs:enumeration value="VAMADOSMODOSITAS"/>
+			<xs:enumeration value="ELJARASKODMOSITAS"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="an_max20">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="20"/>
+			<xs:pattern value=".{1,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

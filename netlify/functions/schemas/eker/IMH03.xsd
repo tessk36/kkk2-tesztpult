@@ -1,0 +1,27 @@
+<!-- edited with XMLSpy v2016 sp1 (x64) (http://www.altova.com) by NAV (Hungarian Tax Authority) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/IMH03/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/IMH03/1.0" elementFormDefault="qualified" version="1.00">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/complex/1.0" schemaLocation="AIS_complex.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="IMH03" type="IMH03">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Preliminary Customs Declaration Shipment ID Notification Message"/>
+				<doc:description value="Előzetes küldemény azonosító megküldése üzenet"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="IMH03">
+		<xs:sequence>
+			<xs:element name="UCR" type="simple:UCR_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Reference number/UCR"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

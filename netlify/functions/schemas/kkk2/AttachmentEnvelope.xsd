@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Created with Liquid Studio (https://www.liquid-technologies.com) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+	xmlns:tns="http://schemas.vam.gov.hu/AttachmentEnvelope/1.0"
+	targetNamespace="http://schemas.vam.gov.hu/AttachmentEnvelope/1.0"
+	elementFormDefault="qualified">
+
+   <!-- AttachmentEnvelopeType -->
+
+   <xs:element name="AttachmentEnvelope" type="tns:AttachmentEnvelopeType"/>
+   <xs:complexType name="AttachmentEnvelopeType">
+      <xs:sequence>
+         <xs:element ref="tns:AttachmentHeaders" />
+         <xs:element ref="tns:Body" />
+         <xs:element ref="tns:AttachmentContents" />
+      </xs:sequence>
+   </xs:complexType>
+
+   <!-- AttachmentHeaders -->
+
+   <xs:element name="AttachmentHeaders" type="tns:AttachmentHeadersType"/>
+   <xs:complexType name="AttachmentHeadersType">
+      <xs:sequence>
+         <xs:element ref="tns:AttachmentHeader" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+   </xs:complexType>
+
+   <xs:element name="AttachmentHeader" type="tns:AttachmentHeaderType"/>
+   <xs:complexType name="AttachmentHeaderType">
+      <xs:sequence>
+         <xs:element name="AttachmentID" type="xs:string"/>
+         <xs:element name="MimeType" type="xs:string" />
+         <xs:element name="Format" type="tns:FormatEnum" />
+         <xs:element name="Name" type="xs:string" minOccurs="0"/>
+         <xs:element name="Comment" type="xs:string" minOccurs="0"/>
+         <xs:element name="Properties" type="tns:PropertiesType" minOccurs="0" />
+      </xs:sequence>
+   </xs:complexType>
+
+   <xs:complexType name="PropertiesType">
+      <xs:sequence>
+         <xs:element name="Property" minOccurs="0" maxOccurs="unbounded" type="tns:PropertyType" />
+      </xs:sequence>
+      <xs:anyAttribute namespace="##other" processContents="lax" />
+   </xs:complexType>
+
+   <xs:complexType name="PropertyType">
+      <xs:simpleContent>
+         <xs:extension base="xs:string">
+            <xs:attribute name="name" type="xs:string" use="required" />
+            <xs:anyAttribute namespace="##other" processContents="lax" />
+         </xs:extension>
+      </xs:simpleContent>
+   </xs:complexType>
+
+   <xs:simpleType name="FormatEnum">
+      <xs:restriction base="xs:QName">
+         <xs:enumeration value="Binary" />
+         <xs:enumeration value="Xml" />
+      </xs:restriction>
+   </xs:simpleType>
+
+   <!-- Body -->
+
+   <xs:element name="Body" type="tns:BodyType"/>
+   <xs:complexType name="BodyType">
+      <xs:sequence>
+         <xs:any namespace="##any" maxOccurs="unbounded" processContents="lax" />
+      </xs:sequence>
+   </xs:complexType>
+
+
+   <!-- AttachmentContents -->
+
+   <xs:element name="AttachmentContents" type="tns:AttachmentContentsType"/>
+   <xs:complexType name="AttachmentContentsType">
+      <xs:sequence>
+         <xs:element ref="tns:AttachmentContent" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+   </xs:complexType>
+
+   <xs:element name="AttachmentContent" type="tns:AttachmentContentType"/>
+   <xs:complexType name="AttachmentContentType">
+      <xs:sequence>
+         <xs:element ref="tns:BinaryData" minOccurs="0" />
+         <xs:element ref="tns:XmlData" minOccurs="0" />
+      </xs:sequence>
+      <xs:attribute name="attachmentID" type="xs:string" />
+   </xs:complexType>
+
+   <xs:element name="BinaryData" type="xs:base64Binary" nillable="true"/>
+   <xs:element name="XmlData" type="tns:XmlDataType" />
+
+   <xs:complexType name="XmlDataType">
+      <xs:sequence>
+         <xs:any namespace="##any" minOccurs="0" maxOccurs="unbounded" processContents="lax" />
+      </xs:sequence>
+   </xs:complexType>
+</xs:schema>

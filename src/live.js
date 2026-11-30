@@ -1,0 +1,343 @@
+/* KKK2 vámos tesztpult – élő mód.
+ * Ha a Netlify-függvények elérhetők, a felület a valódi KKK2 ügyfél-tesztkörnyezettel dolgozik:
+ * beküldés, letöltött válaszok, napló, ütemezés, terhelés, Teendők, Gemini.
+ * Ha nem (pl. helyben megnyitott fájl), a felület demó módban, szimulációval fut tovább.
+ * A szakmai logika (tesztesetek, elvárások, XML-generálás) az index.html-ben van, ezt a fájl csak bekötni.
+ */
+(() => {
+  'use strict';
+  const LIVE = { on: false, status: null, runId: null, timer: null, items: [] };
+  window.LIVE = LIVE;
+  window.__pollNow = () => poll();
+
+  const api = async (path, opt = {}) => {
+    const res = await fetch(path, { credentials: 'same-origin', ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}) }, body: opt.body && typeof opt.body !== 'string' ? JSON.stringify(opt.body) : opt.body });
+    let data = {}; try { data = await res.json(); } catch (_) {}
+    if (res.status === 401 && !path.endsWith('/login')) { showLogin(); throw new Error('Bejelentkezés szükséges.'); }
+    return { ok: res.ok, status: res.status, data };
+  };
+  const swap = id => { const el = document.getElementById(id); if (!el) return null; const n = el.cloneNode(true); el.replaceWith(n); return n; };
+  const say = (el, html, cls) => { if (el) el.innerHTML = cls ? `<span class="${cls}">${html}</span>` : html; };
+
+  /* ---------- Belépés ---------- */
+  function showLogin(msg) {
+    if (document.getElementById('lv-login')) return;
+    const d = document.createElement('div');
+    d.id = 'lv-login';
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:99';
+    d.innerHTML = `<form class="panel" style="width:min(380px,92vw);background:var(--bg)"><h3>KKK2 vámos tesztpult</h3><p class="note">Belépés a teszt­pultba. A beküldések kizárólag a NAV ügyfél-tesztkörnyezetébe mennek.</p>
+      <label class="f" style="margin-top:10px">Jelszó<input type="password" id="lv-pw" autocomplete="current-password" required></label>
+      <div class="row" style="margin-top:12px"><button class="pri">Belépés</button><span class="err" id="lv-err">${msg ? esc(msg) : ''}</span></div></form>`;
+    document.body.appendChild(d);
+    d.querySelector('form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const r = await api('/api/login', { method: 'POST', body: { password: $('#lv-pw').value } }).catch(() => null);
+      if (r && r.ok) location.reload(); else $('#lv-err').textContent = (r && r.data.error) || 'A belépés nem sikerült.';
+    });
+    setTimeout(() => $('#lv-pw') && $('#lv-pw').focus(), 50);
+  }
+
+  /* ---------- Mód jelzése ---------- */
+  function badge(text, cls) {
+    let b = document.getElementById('lv-mode');
+    if (!b) { b = document.createElement('div'); b.id = 'lv-mode'; b.style.cssText = 'margin:10px 0;font-size:12px'; const side = document.querySelector('.side') || document.body; side.appendChild(b); }
+    b.innerHTML = `<span class="tag ${cls}">${esc(text)}</span>`;
+  }
+
+  /* ---------- Élő XML a tesztesetekhez ---------- */
+  // Teljes, sémahelyes XML-t ad minden esethez, amelyhez van sablon. Ami nem küldhető, null-t ad indoklással.
+  const SKIP = { 'AES-P02': 'A robot CC615C-mintája az AES 1.10 XSD szerint hibás (CountryOfRoutingOfConsignment helye); javított sablon kell.' };
+  function setTag(xml, tag, val, all) { const re = new RegExp(`(<(?:\\w+:)?${tag}>)[^<]*(</(?:\\w+:)?${tag}>)`, all ? 'g' : ''); return xml.replace(re, `$1${val}$2`); }
+  function header(xml, g, user, eori) {
+    xml = xml.replace(/(<vp:MessageID>uuid:)[^<]+/, `$1${g}`).replace(/(<vp:Created>)[^<]+/, `$1${locStamp(new Date())}`);
+    if (user) xml = xml.replace(/(<vp:From>user:)[^<]+/, `$1${user}`);
+    if (eori) xml = xml.replace(/(<vp:OnBehalfOf>)[^<]+/, `$1eori:${eori}`);
+    return xml;
+  }
+  function liveXml(c, g, l, prev) {
+    if (SKIP[c.id]) return { skip: SKIP[c.id] };
+    const d = new Date();
+    if (c.ag === 'AES') {
+      let x = header(window.TPL_AES, g, null, c.id === 'NEG-10' ? 'HU9999999999' : null);
+      x = setTag(x, 'LRN', l);
+      x = setTag(x, 'messageIdentification', ('M' + utcStamp(d).replace(/[-:T]/g, '') + String(lrnSeq % 100).padStart(2, '0')).slice(0, 35));
+      x = setTag(x, 'preparationDateAndTime', c.id === 'NEG-08' ? utcStamp(d) + '+01:00' : utcStamp(d));
+      x = setTag(x, 'presentationOfTheGoodsDateAndTime', utcStamp(d));
+      if (c.id === 'NEG-03') x = x.replace(/(<CustomsOfficeOfExport>\s*<referenceNumber>)[^<]+/, '$1HU999999');
+      if (c.id === 'NEG-05') x = setTag(x, 'natureOfTransaction', '99');
+      if (c.id === 'NEG-11') x = x.replace(/(<Exporter>\s*<identificationNumber>)[^<]+/, '$1HU9999999999');
+      return { xml: x, allowInvalid: c.id === 'NEG-08' };
+    }
+    if (c.ag === 'EVAM') {
+      let x = header(window.TPL_H7, g);
+      x = setTag(x, 'LRN', l);
+      x = setTag(x, 'UCR', ('LX' + String(Date.now()).slice(-9) + 'CN'));
+      x = x.replace(/(<n0:IntrinsicValue>\s*<Currency>EUR<\/Currency>\s*<Amount>)[^<]+/, `$1${c.id === 'NEG-06' ? '151' : '42.90'}`);
+      x = x.replace(/(<n0:TotalAmountInvoiced>)[^<]+/, `$1${c.id === 'NEG-06' ? '151' : '42.90'}`);
+      x = setTag(x, 'AdditionalProcedure', c.id === 'H7-P02' ? 'F49' : 'F48');
+      if (c.id === 'NEG-07') x = setTag(x, 'HarmonizedSystemSubheadingCode', '220300');
+      return { xml: x };
+    }
+    // AIS: a sémán ellenőrzött kerékpáros CC415 az alap (bikeBody az index.html-ben)
+    const base = c.bike ? c : { ...c, bike: 'TW' };
+    let x = genXml(base, g, l, d).replace(/\s*<!--[^>]*-->\n?/, '\n');
+    if (c.id === 'AIS-P02') x = x.replace(/<totalAmountInvoiced>1000</, '<totalAmountInvoiced>151<').replace(/<itemAmountInvoiced>1000</, '<itemAmountInvoiced>151<').replace(/<statisticalValue>365280</, '<statisticalValue>55157<');
+    if (c.id === 'NEG-04') x = x.replace('<previousProcedure>00</previousProcedure>', '<previousProcedure>71</previousProcedure>');
+    if (c.id === 'NEG-09' && prev) x = x.replace(/(<LRN>)[^<]+/, `$1${prev.lrn}`);
+    if (c.id === 'NEG-02') return { xml: x.replace('<vp:From>user:10000242</vp:From>', '<vp:From>user:10000999</vp:From>'), asUser: '10000242' };
+    return { xml: x };
+  }
+  window.liveXml = liveXml;
+
+  /* ---------- Válaszok kiértékelése az elvárt lánc szerint ---------- */
+  const typeOf = tok => tok.split(/[ :→]/)[0];
+  function matchTok(tok, it) {
+    const rs = it.responses || [], up = it.upload || {};
+    if (tok.startsWith('Upload')) { const want = +tok.split(': ')[1]; return up.upload && up.upload.statusId === want ? { at: up.at } : null; }
+    if (tok.startsWith('CC446')) return null;                                     // kézi/automatikus válaszlépés, külön követjük
+    const t = typeOf(tok);
+    const code = tok.split(' ')[1];
+    const r = rs.find(x => x.type === t || (t === 'VPFault' && x.type === 'VPFault'));
+    if (!r) return null;
+    if (code && !/^okmány$/.test(code) && !(r.errors || []).some(e => e.includes(code))) return { at: r.downloadedAt, partial: true };
+    return { at: r.downloadedAt };
+  }
+  const ERRTYPES = ['CD916', 'CC556C', 'CC557C', 'IM416', 'IM917', 'CC451', 'IM451', 'VPFault'];
+  function evaluate(c, it, sentAt) {
+    const e = EXP[c.id] || { to: 30, tol: 0 };
+    const steps = []; let partial = false;
+    for (const tok of c.ch) { const m = matchTok(tok, it); if (!m) break; if (m.partial) partial = true; steps.push({ s: tok, t: new Date(m.at) }); }
+    const rs = it.responses || [], up = it.upload || {};
+    const age = (Date.now() - (sentAt || Date.now())) / 60000;
+    let outcome = 'pending', note = '';
+    if (up.ok === false && up.stage !== 'upload') { outcome = 'bad'; note = `Nem ment el (${up.stage}): ${up.error || ''} ${(up.errors || []).slice(0, 2).map(x => x.message).join(' ')}`.trim(); }
+    else if (steps.length === c.ch.length) {
+      outcome = partial ? 'bad' : 'ok'; if (partial) note = 'A válasz megjött, de a hibakód eltér az elvárttól: ' + rs.flatMap(r => r.errors || []).join(', ');
+      if (c.duty && outcome === 'ok') {
+        const cch = rs.find(r => r.type === 'CCH10' || r.type === 'IMH10');
+        if (cch) {
+          const dutyWant = Math.round(((c.duty.A00 || 0) + (c.duty.A30 || 0)) / 100) * 100, taxWant = c.duty.B00 || 0;
+          const dGot = cch.amounts.dutyAmount, tGot = cch.amounts.taxAmount, tol = (e.tol || 0) / 100;
+          const off = (got, want) => got != null && Math.abs(got - want) > Math.max(1, want * tol) + (want ? 0 : 0.5);
+          if (off(dGot, dutyWant) || off(tGot, taxWant)) { outcome = 'bad'; note = `CCH10: vám ${huf(dGot ?? 0)} Ft (elvárt ${huf(dutyWant)} Ft), áfa ${huf(tGot ?? 0)} Ft (elvárt ${huf(taxWant)} Ft), tűrés ${e.tol}%.`; }
+        }
+      }
+    } else {
+      const err = rs.find(r => ERRTYPES.includes(r.type));
+      if (c.t === 'poz' && err) { outcome = 'bad'; note = `Hibaválasz: ${err.type} ${(err.errors || []).join(', ')}`; }
+      else if (c.t === 'poz' && up.upload && !up.ok) { outcome = 'bad'; note = `Upload status.ID=${up.upload.statusId} ${up.upload.statusText || ''}`; }
+      else if (age > e.to) { outcome = 'timeout'; note = `A(z) ${c.ch.slice(steps.length).join(', ')} válasz nem érkezett meg ${e.to} percen belül.`; }
+      else note = 'Válaszra vár.';
+    }
+    const m = (rs.find(r => r.mrn) || {}).mrn || '';
+    const last = steps.length ? steps[steps.length - 1].t : new Date(sentAt || Date.now());
+    return { c, g: it.guid, l: it.lrn, steps, outcome, note, m, dur: Math.max(0, Math.round((last - (sentAt || last)) / 60000)) };
+  }
+
+  /* ---------- Regressziós futás élesben ---------- */
+  function buildItems(n) {
+    const items = [], skipped = {};
+    for (let i = 0; i < n; i++) {
+      const c = CASES[i % CASES.length];
+      const prev = [...items].reverse().find(x => x.ag === c.ag);
+      if (c.id === 'NEG-01') {                              // ugyanaz a GUID és XML még egyszer → 10507
+        const p = [...items].reverse().find(x => x.ag === 'AES' && x.caseId !== 'NEG-01');
+        if (p) { items.push({ ...p, caseId: 'NEG-01', resendOf: items.indexOf(p) }); continue; }
+      }
+      const g = uuid().toUpperCase(), l = lrn(c.msg === 'IM415' ? 'H7' : c.ag === 'AES' ? 'EX' : 'IM');
+      const r = liveXml(c, g, l, prev);
+      if (r.skip) { skipped[c.id] = r.skip; continue; }
+      items.push({ caseId: c.id, ag: c.ag, xml: r.xml, lrn: l, allowInvalid: !!r.allowInvalid, asUser: r.asUser || null });
+    }
+    return { items, skipped };
+  }
+  async function startRun(n) {
+    const { items, skipped } = buildItems(n);
+    const sk = Object.entries(skipped);
+    $('#run-state').textContent = `Futás létrehozása: ${items.length} tétel${sk.length ? `, kihagyva: ${sk.map(s => s[0]).join(', ')}` : ''}…`;
+    const r = await api('/api/runs', { method: 'POST', body: { label: `Regressziós futás (${n})`, items: items.map(({ ag, ...x }) => x) } });
+    if (!r.ok) { $('#run-state').innerHTML = `<span class="err">${esc(r.data.error || 'A futás nem indult el.')}</span>`; return; }
+    LIVE.runId = r.data.runId; LIVE.skipped = skipped; localStorageSet('lv-run', LIVE.runId);
+    $('#run-state').textContent = `Futás elindítva (${LIVE.runId}). A beküldés a háttérben megy, a válaszokat percenként tölti le a szerver.`;
+    poll();
+  }
+  async function poll() {
+    clearTimeout(LIVE.timer);
+    if (!LIVE.runId) return;
+    const r = await api('/api/runs/' + LIVE.runId).catch(() => null);
+    if (!r || !r.ok) { $('#run-state').textContent = 'A futás állapota nem kérdezhető le.'; return; }
+    const run = r.data; LIVE.items = run.items;
+    const list = run.items.map(it => { const c = CASES.find(x => x.id === it.caseId) || { id: it.caseId, ag: '', msg: '', t: 'poz', ch: ['Receive', 'Delivery'] }; return evaluate(c, it, it.upload && it.upload.at); });
+    const sent = run.items.filter(i => i.upload).length, pend = list.filter(x => x.outcome === 'pending').length;
+    LAST = list; list.forEach(x => RESULTS[x.c.id] = x);
+    drawRun(list, `Élő futás ${new Date(run.createdAt).toLocaleString('hu-HU')}`);
+    $('#run-bar').style.width = (sent / run.items.length * 100) + '%';
+    $('#run-state').textContent = `${run.status} · elküldve ${sent}/${run.items.length} · válaszra vár ${pend}${Object.keys(LIVE.skipped || {}).length ? ' · kihagyott esetek: ' + Object.keys(LIVE.skipped).join(', ') : ''}`;
+    try { ovDraw(); tcDraw(); if (window.jkReset && !JK) aiReqDraw(); } catch (_) {}
+    const done = sent === run.items.length && pend === 0 || /leállítva|megszakadt/.test(run.status);
+    if (!done) LIVE.timer = setTimeout(poll, 20000);
+  }
+  const localStorageSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+  const localStorageGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+
+  /* ---------- Napló, Teendők ---------- */
+  async function loadLog() {
+    const r = await api('/api/log').catch(() => null);
+    if (!r || !r.ok) return;
+    LOG.length = 0; r.data.lines.forEach(l => LOG.push(l)); renderLog();
+  }
+  async function loadInbox() {
+    const r = await api('/api/inbox').catch(() => null);
+    if (!r || !r.ok) return;
+    INBOX.length = 0;
+    for (const x of r.data.items) {
+      const kind = x.type === 'CC460' ? (String(x.notification) === '2' ? 'áru' : 'okmány') : x.type === 'CC403' || x.type === 'IMH06' ? 'meghallgatás' : x.type === 'CCH19' ? 'közbenső' : 'okmány';
+      const reply = x.type === 'CC460' ? (kind === 'okmány' ? 'CC446' : '') : x.type === 'CC403' ? 'CCH07' : x.type === 'CC560C' ? 'CCH46' : x.type === 'IM482' ? 'IM483' : '';
+      INBOX.push({ id: x.key, in: x.type, kind, reply, c: x.caseId || '—', mrn: x.mrn, lrn: x.lrn, due: '', office: '', txt: (x.errors || []).join(' ') || 'A NAV üzenete a letöltött XML-ben (nyers üzenet a szerveren).', docs: (x.docs || []).map(d => ({ type: d.type, ref: d.ref, desc: d.desc || d.type })), chg: [], st: x.status === 'elküldve' ? 'elküldve' : reply ? 'vár' : 'tudomásul', files: {}, ans: 'ACCEPTED', rem: '', live: true });
+    }
+    if (!INBOX.length) { $('#td-body').innerHTML = '<tr><td colspan="4" class="note">Nincs válaszra váró NAV-üzenet. A letöltött CC460, CC403, CC560C és IM482 üzenetek itt jelennek meg.</td></tr>'; $('#td-det').innerHTML = ''; $('#nav-todo').textContent = ''; $('#td-title').textContent = 'Teendők: nincs válaszra váró NAV-üzenet'; return; }
+    if (!INBOX.some(x => x.id === tdSel)) tdSel = INBOX[0].id;
+    tdDraw();
+  }
+
+  /* ---------- Bekötés ---------- */
+  function wire() {
+    const s = LIVE.status;
+    // Profilok jelszóállapota a szerverről
+    PROFILES.length = 0; s.profiles.forEach(p => PROFILES.push({ ...p, st: null, probe: { AES: 'AES-P01', AIS: 'AIS-P01', EVAM: 'H7-P01' }[p.ch] })); pfDraw();
+    const add = document.getElementById('pf-add'); if (add) { add.disabled = true; add.title = 'Profilt a KKK2_PROFILES környezeti változóban kell felvenni.'; }
+
+    // Kapcsolatteszt és jogosultság-ellenőrzés (ConnectionTest valódi; a csatornajogot az első próbaüzenet igazolja)
+    const ct = async () => {
+      say($('#st-conn-r'), 'ConnectionTest folyamatban…');
+      const r = await api('/api/connection-test', { method: 'POST' });
+      const res = r.data.results || [];
+      PROFILES.forEach(p => { const x = res.find(y => y.user === p.user); p.st = x && x.id === 0 ? { ok: true } : { ok: false, short: x ? `status ${x.id}` : 'nincs válasz', fix: x ? x.message : '' }; });
+      pfDraw();
+      say($('#st-conn-r'), res.map(x => `user:${esc(x.user)}: ${x.id === 0 ? 'rendben' : esc(x.id + ' ' + x.message)}`).join(' · '));
+      $('#pf-res').innerHTML = '<p class="note">A csatornajogot és a képviseletet az adott csatorna első pozitív tesztüzenete igazolja (Receive nyugta, nincs InvalidDelegation).</p>';
+      loadLog();
+    };
+    const b1 = swap('st-conn'); if (b1) b1.addEventListener('click', ct);
+    const b2 = swap('pf-check'); if (b2) b2.addEventListener('click', ct);
+
+    // Gemini-kulcs: a megadott kulcsot a szerver csak ellenőrzi, nem tárolja
+    const kc = swap('st-keychk');
+    if (kc) kc.addEventListener('click', async () => {
+      const r0 = $('#st-key-r'); say(r0, 'Ellenőrzés…');
+      const r = await api('/api/gemini-check', { method: 'POST', body: { key: $('#st-key').value.trim() } });
+      const d = r.data; say(r0, d.state === 'érvényes' ? `Érvényes${d.fromEnv ? ' (környezeti változó)' : ''}. Modellek: ${esc((d.models || []).slice(0, 8).join(', '))}` : `${esc(d.state || 'hiba')}: ${esc(d.detail || d.error || '')}`, d.state === 'érvényes' ? 't-ok' : 'err');
+      if (d.models && $('#jk-model')) $('#jk-model').innerHTML = d.models.map(m => `<option>${esc(m)}</option>`).join('');
+    });
+    if (s.gemini && s.gemini.keySet) say($('#st-key-r'), 'A szerveren be van állítva Gemini-kulcs (GEMINI_API_KEY).', 't-ok');
+
+    // Számlából XML: Küldés most
+    const is = swap('inv-send');
+    if (is) is.addEventListener('click', async () => {
+      if (!invReady()) return;
+      const x = $('#inv-xml').textContent;
+      say($('#inv-msg'), 'Ellenőrzés és beküldés…');
+      const r = await api('/api/send', { method: 'POST', body: { xml: x, caseId: 'SZAMLA', label: 'Küldés most (számla)' } });
+      if (r.ok) say($('#inv-msg'), `Elküldve. status.ID=${r.data.upload.statusId}. A válaszok percenként töltődnek le (Napló).`, 't-ok');
+      else say($('#inv-msg'), esc(r.data.error || 'Nem ment el.') + ' ' + esc((r.data.errors || []).slice(0, 3).map(e => e.message).join(' | ')), 'err');
+      loadLog();
+    });
+
+    // Regressziós futás
+    const rg = swap('run-go');
+    if (rg) rg.addEventListener('click', () => startRun(+$('#run-n').value));
+
+    // Terheléses teszt
+    const lf = swap('ld-form');
+    if (lf) lf.addEventListener('submit', async e => {
+      e.preventDefault();
+      const n = +$('#ld-n').value, every = +$('#ld-int').value, batch = +$('#ld-batch').value;
+      const c = CASES.find(x => x.id === $('#ld-case').value) || CASES[0];
+      const r0 = liveXml(c, uuid().toUpperCase(), lrn('LD'));
+      if (r0.skip) { $('#ld-state').textContent = r0.skip; return; }
+      const r = await api('/api/load', { method: 'POST', body: { caseId: c.id, xml: r0.xml, n, every, batch } });
+      $('#ld-state').innerHTML = r.ok ? `<span class="t-ok">Elindítva (${esc(r.data.id)}): ${n} db, ${batch} db/köteg, ${every} percenként. Az ütemező ötpercenként indítja a kötegeket.</span>` : `<span class="err">${esc(r.data.error)}</span>`;
+    });
+
+    // AI-értékelés a jegyzőkönyvhöz
+    const at = swap('jk-aitry');
+    if (at) at.addEventListener('click', async () => {
+      if (!$('#jk-aion').checked) { say($('#jk-aistate'), 'Az AI-értékelés ki van kapcsolva.', 'err'); return; }
+      say($('#jk-aistate'), 'Kérés a Gemini felé…');
+      const model = $('#jk-model').value;
+      const r = await api('/api/ai-evaluate', { method: 'POST', body: { prompt: $('#jk-prompt').value, input: aiInput(), schema: SCHEMA, model: /listázott/.test(model) ? undefined : model } });
+      if (r.ok) { AIRES = r.data; aiRespDraw(); say($('#jk-aistate'), 'Válasz megérkezett, a séma szerint érvényes.', 't-ok'); }
+      else say($('#jk-aistate'), esc(r.data.error || 'Az AI-hívás nem sikerült; a jegyzőkönyv AI nélkül is elkészül.'), 'err');
+    });
+
+    // Ellenőri döntés mentése a szerverre is
+    const obs = new MutationObserver(() => { const b = document.getElementById('rv-save'); if (b && !b.dataset.live) { b.dataset.live = '1'; b.addEventListener('click', () => setTimeout(() => { if (!LIVE.runId) return; for (const [caseId, r] of Object.entries(REV)) api('/api/reviews?runId=' + LIVE.runId, { method: 'POST', body: { caseId, ...r } }).catch(() => {}); }, 50)); } });
+    obs.observe(document.getElementById('rv-form'), { childList: true, subtree: true });
+
+    // Teendők: valódi beküldés a válaszra
+    const origBind = bindTd;
+    bindTd = function (t) {
+      origBind(t);
+      const sd = swap('td-send'); if (!sd) return;
+      sd.addEventListener('click', async () => {
+        const m = $('#td-msg');
+        if (t.reply !== 'CCH07' && t.docs.some((d, i) => !t.files[i])) { m.textContent = 'Minden kért okmányhoz tölts fel fájlt, vagy generálj tesztokmányt.'; return; }
+        window.FULLB64 = true; const x = replyXml(t); window.FULLB64 = false;
+        m.textContent = 'Beküldés…';
+        const r = await api('/api/send', { method: 'POST', body: { xml: x, caseId: t.c, label: `${t.reply} válasz (${t.in})`, allowInvalid: t.reply === 'CCH46' || t.reply === 'IM483' } });
+        if (r.ok) { t.st = 'elküldve'; if (t.live) api('/api/inbox/' + t.id, { method: 'POST', body: { status: 'elküldve', replyRunId: r.data.runId } }); tdDraw(); say($('#td-msg'), `Elküldve, status.ID=${r.data.upload.statusId}. A CCH29/CD916 a letöltés után jelenik meg.`, 't-ok'); }
+        else m.textContent = (r.data.error || 'Nem ment el.') + ' ' + (r.data.errors || []).slice(0, 3).map(e => e.message).join(' | ');
+      });
+    };
+
+    // AI-számla a szerveren (Gemini), ha a böngészőben nincs Claude-kapcsolat
+    if (!window.SMP_SERVER) window.SMP_SERVER = true;
+
+    // Ütemezés panel a Beállításokban
+    scheduleUI();
+
+    // Navigáció: napló és teendők frissítése megnyitáskor
+    window.addEventListener('hashchange', () => { if (location.hash === '#naplo') loadLog(); if (location.hash === '#teendok') loadInbox(); });
+    loadLog(); loadInbox();
+    const last = localStorageGet('lv-run'); if (last) { LIVE.runId = last; poll(); }
+    else { $('#ov-title').textContent = 'Még nincs élő futás'; $('#ov-sub').textContent = 'Indíts regressziós futást a Regressziós futás oldalon. Addig a lenti számok a demó adatai.'; $('#run-title').textContent = 'Még nincs élő futás'; }
+  }
+
+  async function scheduleUI() {
+    const host = document.querySelector('#v-beallitasok .grid2 > div') || document.getElementById('v-beallitasok');
+    if (!host || document.getElementById('sc-panel')) return;
+    const p = document.createElement('div'); p.className = 'panel'; p.id = 'sc-panel';
+    const days = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+    p.innerHTML = `<h3>Ütemezett regressziós futás</h3><p class="note">A szerver ötpercenként nézi, esedékes-e a futás (budapesti idő).</p>
+      <div class="row" style="margin-top:8px">${days.map((d, i) => `<label style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-d="${i}">${d}</label>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><label class="f">Időpont<input id="sc-time" value="06:30" style="width:6em"></label><label class="f">Esetszám<select id="sc-n"><option>10</option><option selected>100</option></select></label><label style="display:flex;gap:6px;align-items:center;margin-top:18px"><input type="checkbox" id="sc-on"> bekapcsolva</label></div>
+      <div class="row" style="margin-top:10px"><button id="sc-save">Mentés</button><span class="note" id="sc-r"></span></div>`;
+    host.appendChild(p);
+    const cur = await api('/api/schedule').catch(() => null);
+    if (cur && cur.ok) { const d = cur.data; (d.days || []).forEach(i => { const c = p.querySelector(`[data-d="${i}"]`); if (c) c.checked = true; }); if (d.time) $('#sc-time').value = d.time; if (d.n) $('#sc-n').value = d.n; $('#sc-on').checked = !!d.enabled; }
+    $('#sc-save').addEventListener('click', async () => {
+      const ds = [...p.querySelectorAll('[data-d]')].filter(c => c.checked).map(c => +c.dataset.d);
+      const cases = []; for (const c of CASES) { const r = liveXml(c, uuid().toUpperCase(), lrn('SC')); if (!r.skip && c.id !== 'NEG-01') cases.push({ caseId: c.id, xml: r.xml, allowInvalid: !!r.allowInvalid, asUser: r.asUser || null }); }
+      const r = await api('/api/schedule', { method: 'POST', body: { enabled: $('#sc-on').checked, days: ds, time: $('#sc-time').value.trim(), n: +$('#sc-n').value, cases } });
+      say($('#sc-r'), r.ok ? `Mentve (${r.data.cases} teszteset sablonja).` : esc(r.data.error), r.ok ? 't-ok' : 'err');
+    });
+  }
+
+  /* ---------- Indulás ---------- */
+  async function boot() {
+    let r;
+    try { r = await fetch('/api/status', { credentials: 'same-origin' }); } catch (_) { r = null; }
+    if (!r || r.status === 404 || !(r.headers.get('content-type') || '').includes('json')) { badge('Demó mód: szimuláció, nincs szerver', 't-mut'); return; }
+    if (r.status === 401) { badge('Élő mód: belépés szükséges', 't-warn'); showLogin(); return; }
+    const s = await r.json().catch(() => null);
+    if (!s || !s.live) { badge('Demó mód', 't-mut'); return; }
+    if (!s.testLock) { badge('TESZTZÁR HIBA: a végpont nem a NAV tesztkörnyezete', 't-bad'); return; }
+    LIVE.on = true; LIVE.status = s;
+    badge('Élő mód: NAV KKK2 ügyfél-tesztkörnyezet', 't-ok');
+    const lo = document.createElement('button'); lo.textContent = 'Kilépés'; lo.style.marginTop = '6px';
+    lo.addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); location.reload(); });
+    document.getElementById('lv-mode').appendChild(lo);
+    wire();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

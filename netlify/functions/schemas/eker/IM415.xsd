@@ -1,0 +1,822 @@
+<!-- edited with XMLSpy v2016 sp1 (x64) (http://www.altova.com) by NAV (Hungarian Tax Authority) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/IM415/1.0" xmlns:tcl="http://schemas.nav.gov.hu/EVAM/tcl/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/IM415/1.0" elementFormDefault="qualified" version="1.00">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/complex/1.0" schemaLocation="AIS_complex.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/tcl/1.0" schemaLocation="AIS_tcl.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/doc/1.0" schemaLocation="AIS_doc.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="IM415" type="IM415">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Customs Declaration/Vámáru-nyilatkozat"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="IM415">
+		<xs:sequence>
+			<xs:element name="Declaration" type="DeclarationType">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Declaration"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="GoodsShipment" type="GoodsShipmentType">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Goods Shipment"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="DeclarationType">
+		<xs:sequence>
+			<xs:element name="MsgType" type="tcl:CL001" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Message Declaration Type/Árunyilatkozat fajták"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="IsPreArrivaldeclaration" type="simple:YesNo_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Előzetes árunyilatkozat-e? True-előzetes/False-Nem előzetes, normál"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Source" type="simple:Source_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Message Source/Árunyilatkozat forrás (Web,KKK)"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EVAM_ID" type="simple:EVAM_ID_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="eVám ID/vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Version" type="simple:Version_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="customs declaration version number/árunyilatkozat verziószám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CommondGoodsFlag" type="simple:YesNo_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Choosen from the list of common goods/A leggyakoribb áruk listájáról választva jelző (Igen/Nem)"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DeclarationType" type="simple:DeclarationType_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="'1101000000: Declaration type/Árunyilatkozat típus"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="AdditionalDeclarationType" type="simple:AdditionalDeclarationType_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="'1102000000: Additional declaration type/Kiegészítő árunyilatkozat típus"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="simple:LRN_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1209000000: LRN"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DeferredPayment" type="simple:DeferredPayment_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1210000000: Deferred payment/Halasztott fizetés"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<!--
+			<xs:element name="GuaranteeType" type="base:Alphanumeric_1" minOccurs="0" maxOccurs="9">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="9902000000: Deferred payment/Halasztott fizetés"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+-->
+			<xs:element name="GuaranteeType" minOccurs="0" maxOccurs="9">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="9902000000: Deferred payment/Halasztott fizetés"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:simpleContent>
+						<xs:extension base="base:Alphanumeric_1">
+							<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+						</xs:extension>
+					</xs:simpleContent>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GuaranteeReference" type="complex:GuaranteeReference_type" minOccurs="0" maxOccurs="99">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="9903000000:Guarantee reference"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ValuationInformation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 4: Valuation Information"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="PostalCharges" type="complex:TransportCosts_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1413000000:Postal charges/Postaköltségek a szállítás költségei a rendeltetési helyig"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="CustomsOfficeLodgement" type="simple:CustomsOffice_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Customs office of lodgement"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeOfPresentation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1709000000: Customs office of presentation"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="1">
+						<xs:element name="ReferenceNumber" type="base:Alphanumeric_8" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1709001000: Reference number/Identification of location"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="SupervisingCustomsOffice" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1710000000: Supervising customs office"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="1">
+						<xs:element name="ReferenceNumber" type="base:Alphanumeric_8" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1710001000: Reference number/Identification of location"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Parties" minOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Parties"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="1">
+						<xs:element name="AddresseeTaxId" type="simple:AddresseeTaxId_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="Címzett adóazonosító száma"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Exporter" type="complex:Exporter_type" minOccurs="1" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1301000000: Exporter/Exportőr"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Importer" type="complex:Importer_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1304000000:Importer/Importőr"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Declarant" type="complex:Declarant_type" minOccurs="1" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1305000000: Declarant/Nyilatkozattevő"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Representative" type="complex:Representative_Optional_type" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1306000000: Representative/Képviselő"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PersonProvidingGuarantee" type="complex:GuaranteeTraderIdentification_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1320000000: Person providing a guarantee identification No."/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Authorisation" type="complex:Authorisation_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1212000000: Authorisation/Engedélyes"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PersonPayingCustomsDuty" type="complex:PayingCustomDutyTraderIdentification_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1321000000: Person paying the customs duty identification No./Vámot megfizető személy azonosítószáma"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+	</xs:complexType>
+	<!-- GoodsShipmentType -->
+	<xs:complexType name="GoodsShipmentType">
+		<xs:sequence>
+			<xs:element name="UCR" type="simple:UCR_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1208000000: Reference number/UCR/Hivatkozási szám/"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DocumentsAuthorisations" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 2: Documents, certificates, authorisations"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="PreviousDocuments" type="complex:SimplifiedDeclarationDocumentWritingOff_Header_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1201000000: Egyszerűsített árunyilatkozat/ Előokmányok"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalInformation" type="complex:AdditionalInformation_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1202000000: Additional Information/Különleges megjegyzések"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SupportingDocument" type="complex:ProducedDocumentsWritingOff__Header_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1203000000: Supporting document/Benyújtott okmányok"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalReference" type="complex:AdditionalReference_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="'1204000000: AdditionalReference"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TransportDocument" type="complex:TransportDocument_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="'1205000000: Transport document/Fuvarokmányok"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Parties" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 3: Parties"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="AdditionalSupplyChainActor" type="complex:SupplyChainActor_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1314000000: Additional supply chain actor/Az ellátási láncban részt vevő további szereplő(k) azonosító száma"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalFiscalReference" type="complex:AdditionalFiscalReference_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1316000000: Additional fiscal reference/Kiegészítő adóügyi hivatkozások azonosítószáma - IOSS azonosító"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="ValuationInformation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 4: Valuation Information"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="InvoiceCurrency" type="simple:Currency_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1405000000: Invoice currency/Számlán feltüntetett pénznem"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TotalAmountInvoiced" type="simple:Amount_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1406000000: Total amount invoiced/Számlán feltüntetett teljes összeg"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TransportCosts" type="complex:TransportCosts_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1415000000: Transport  and insurance costs to the destination/Postaköltségek a szállítás költségei a rendeltetési helyig"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="DatesPlaces" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 5: Dates/Times/Periods/Places/Countries/Regions"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="CountryDispatch" type="simple:CountryCode_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1606000000: Country of dispatch/export code  Feladó/Kiviteli ország kódja"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="LocationGoods" type="complex:GoodsLocation_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1615000000: Location Of Goods/Áruhely"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="TransportEquipment" minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1907000000: Transport Equipment"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="GoodsReference" minOccurs="0" maxOccurs="unbounded">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1907044000: Goods reference"/>
+								</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:simpleContent>
+									<xs:extension base="base:Numeric_Max5">
+										<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+									</xs:extension>
+								</xs:simpleContent>
+							</xs:complexType>
+						</xs:element>
+						<xs:element name="ContainerIdentificationNumber" type="simple:ContainerIdentificationNumber_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1907063000: Container Identification Number/Szállítótartály azonosító száma"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+					<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GoodsInformation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Goods Information"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="GrossMass" type="simple:Quantity_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1804000000: Gross mass (kg)/Brutto tömeg (kg)"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GoodsShipmentItem" type="GoodsShipmentItemType" maxOccurs="999">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Goods Shipment Item/Tétel szintű adatelemek"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+	</xs:complexType>
+	<!-- GoodsShipmenItemtType-->
+	<xs:complexType name="GoodsShipmentItemType">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Goods Shipment Item"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="GoodsItemNumber" type="simple:GoodsItemNumber_type">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1103000000: Goods item number/Árutétel sorszáma"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Procedure" type="complex:Procedure_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1109000000: Procedure/Eljárás"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="AdditionalProcedure" minOccurs="0" maxOccurs="99">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1110000000: Additional Procedure/Kiegészítő eljárás"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:simpleContent>
+						<xs:extension base="simple:CustomsProcedure_type">
+							<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+						</xs:extension>
+					</xs:simpleContent>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="DocumentsAuthorisations" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 2: Documents, certificates, authorisations"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="PreviousDocuments" type="complex:SimplifiedDeclarationDocumentWritingOff_Item_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1201000000:Egyszerűsített árunyilatkozat/ Előokmányok"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalInformation" type="complex:AdditionalInformation_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1202000000: Különleges megjegyzések"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SupportingDocument" type="complex:ProducedDocumentsWritingOff_Item_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1203000000: Supporting document/Benyújtott okmányok"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalReference" type="complex:AdditionalReference_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="'1204000000: AdditionalReference"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TransportDocument" type="complex:TransportDocument_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="'1205000000: Transport document/Fuvarokmányok"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Parties" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 3: Parties"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="Authorisation" type="complex:Authorisation_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1212000000: Authorisation/Engedélyes"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Exporter" type="complex:Exporter_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1301000000: Exporter/Exportőr"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalSupplyChainActor" type="complex:SupplyChainActor_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1314000000: Additional supply chain actor/Az ellátási láncban részt vevő további szereplő(k) azonosító száma"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="AdditionalFiscalReference" type="complex:AdditionalFiscalReference_type" minOccurs="0" maxOccurs="99">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1316000000: Additional fiscal reference/Kiegészítő adóügyi hivatkozások azonosítószáma - IOSS azonosító"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Taxes" type="complex:Taxes_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Taxes"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ValuationInformation" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Group 4: Valuation Information"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="ItemAmountInvoiced" type="simple:Amount_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1408000000: Item Amount Invoiced/Tételsor ára/összeg"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<!-- Preferencia (4/17) -->
+						<xs:element name="Preference" type="simple:Preference_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1411000000: Preference/Preferencia"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="PostalValue" type="complex:PostalValue_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1412000000: Postalvalue/Postai érték"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="IntrinsicValue" type="complex:IntrinsicValue_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1414000000: IntrinsicValue"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TransportCosts" type="complex:TransportCosts_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1415000000: Transport  and insurance costs to the destination/Postaköltségek a szállítás költségei a rendeltetési helyig"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="DatesPlaces" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Dates/Times/Periods/Places/Countries/Regions"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence minOccurs="0">
+						<xs:element name="CountryDispatch" type="simple:CountryCode_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1606000000: Country of dispatch/export code  Feladó/Kiviteli ország kódja"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CountryOrigin" type="simple:CountryCode_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1608000000: Country of origin code/ Származási ország kódja"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CountryOfPreferentialOrigin" type="simple:CountryCode_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1609000000: Country Of Preferential Origin"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="GoodsInformation">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Goods Information"/>
+					</xs:documentation>
+				</xs:annotation>
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="NetMass" type="simple:Quantity_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1801000000: Net mass (kg)/Nettó tömeg kg"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="SupplementaryUnits" type="simple:Quantity_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1802000000: Supplementary units/Kiegészítő mértékegység"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="GrossMass" type="simple:Quantity_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1804000000: Gross mass (kg)/Bruttó tömeg kg"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="DescriptionOfGoods" type="simple:FreeText512_type" minOccurs="1" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1805000000: Description of goods/Árumegnevezés"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="TypeOfGoods" type="base:Alpha_1" minOccurs="0">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1810000000: Type of goods/Árutípus"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="Packaging" type="Packages" minOccurs="0" maxOccurs="99"/>
+						<xs:element name="CusCode" type="simple:CUSCode_type" minOccurs="0" maxOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1808000000: CUS code"/>
+								</xs:documentation>
+							</xs:annotation>
+						</xs:element>
+						<xs:element name="CommodityCode" minOccurs="1">
+							<xs:annotation>
+								<xs:documentation>
+									<doc:description value="1809000000: Commodity Code/Vámtarifaszám"/>
+								</xs:documentation>
+							</xs:annotation>
+							<xs:complexType>
+								<xs:sequence minOccurs="0">
+									<xs:element name="HarmonizedSystemSubheadingCode" type="simple:HarmonizedSystemSubheadingCode_type" minOccurs="1" maxOccurs="1">
+										<xs:annotation>
+											<xs:documentation>
+												<doc:description value="1809056000: Harmonized System sub-heading code"/>
+											</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="CombinedNomenclatureCode" type="simple:CombinedNomenclatureCode_type" minOccurs="0" maxOccurs="1">
+										<xs:annotation>
+											<xs:documentation>
+												<doc:description value="'1809057000: Commodity code - Combined Nomenclature code/Vámtarifaszám, kombinált nómenklatúra kód"/>
+											</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="TaricCode" type="simple:TARICCode_type" minOccurs="0" maxOccurs="1">
+										<xs:annotation>
+											<xs:documentation>
+												<doc:description value="1809058000: Commodity code - TARIC code/Vámtarifaszám – TARIC kód"/>
+											</xs:documentation>
+										</xs:annotation>
+									</xs:element>
+									<xs:element name="TaricAdditionalCode" minOccurs="0" maxOccurs="99">
+										<xs:annotation>
+											<xs:documentation>
+												<doc:description value="1809059000: Commodity code - TARIC additional code(s)/Vámtarifaszám – TARIC kiegészítő kód"/>
+											</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:simpleContent>
+												<xs:extension base="simple:TARICAdditionalCode_type">
+													<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+												</xs:extension>
+											</xs:simpleContent>
+										</xs:complexType>
+									</xs:element>
+									<xs:element name="NationalAdditionalCommodityCode" minOccurs="0" maxOccurs="99">
+										<xs:annotation>
+											<xs:documentation>
+												<doc:description value="1809060000: National Additional Commodity Code/Nemzeti kiegészítő kód"/>
+											</xs:documentation>
+										</xs:annotation>
+										<xs:complexType>
+											<xs:simpleContent>
+												<xs:extension base="simple:NationalAdditionalCommodityCode_type">
+													<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+												</xs:extension>
+											</xs:simpleContent>
+										</xs:complexType>
+									</xs:element>
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+	</xs:complexType>
+	<xs:complexType name="Packages">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="1806000000: Packaging"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence minOccurs="0">
+			<xs:element name="TypeOfPackages" type="simple:PackageType_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1806003000: Type of packages/A csomagok típusa"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="NumberOfPackages" type="simple:PackageNumber_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1806004000: Number of packages/Csomagok mennyisége"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ShippingMark" type="simple:FreeText512_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="1806054000: Shipping marks/Fuvarozási jelzések"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="tagID" type="simple:tagID_type" use="optional"/>
+	</xs:complexType>
+</xs:schema>

@@ -1,0 +1,182 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/tcl/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/tcl/1.0" elementFormDefault="qualified" version="1.00">
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:simpleType name="CL001">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Msg Declaration Type For Import"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="simple:MsgDeclarationType_type">
+			<xs:enumeration value="H1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Declaration for release for free circulation and Special procedure –– specific use –– declaration for end-use"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H2">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Special procedure –– storage –– declaration for customs warehousing"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H3">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Special procedure –– specific use –– declaration for temporary admission"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H4">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Special procedure –– processing –– declaration for inward processing"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H5">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Declaration for the introduction of goods in the context of trade with special fiscal territories"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H6">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Customs declaration in postal traffic for release for free circulation/PCSEV"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H7">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Customs declaration for release for free circulation in respect of a consignment which benefits from a relief from import duty in accordance with Article 23(1) or Article 25(1) of Regulation (EC) No 1186/2009./CSEV"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="I1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Import Simplified declaration/EEV"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="I2">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Presentation of goods to customs in case of entry in the declarant's records"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CL002">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Msg Declaration Type For Temporary"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="simple:MsgDeclarationType_type">
+			<xs:enumeration value="G4">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Temporary storage declaration"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="G4G3">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Temporary storage declaration and presentation notification"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CLUCRState">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="UCR/csomagazonosító státusz"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="simple:UCRState_type">
+			<xs:enumeration value="NOT_FOUND">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Nincs ilyen csomagazonosítójú árunyilatkozat rögzítve a E-Vámban."/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="FOUND">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Már rögzített csomagazonosító."/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CLSupplementaryUnitsUnit">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Kiegészítő mennyiség mértékegysége"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="base:Alphanumeric_Max35">
+			<xs:enumeration value="DARAB"/>
+			<xs:enumeration value="PIECE"/>
+			<xs:enumeration value="LITER"/>
+			<xs:enumeration value="GRAMM"/>
+			<xs:enumeration value="GRAM"/>
+			<xs:enumeration value="MILLILITER"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CLProposedAmendmentReplyMessage">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Módosítási javaslat elfogadására/elutasítására vonatkozó információ"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="base:Alphanumeric_Max15">
+			<xs:enumeration value="ACCEPTED"/>
+			<xs:enumeration value="REJECTED"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UniAcknowledgment_type">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Általános nyugta válasz"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="base:Alphanumeric_Max15">
+			<xs:enumeration value="ACCEPTED"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EBUKAllapot_type">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="EBUK állapot"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="base:Alphanumeric_Max15">
+			<xs:enumeration value="ELOIRNINCS"/>
+			<xs:enumeration value="ELOIRNEMLESZ"/>
+			<xs:enumeration value="ELOIRJON"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Kocka2Kuldes_type">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Kocka2 beküldés típusa"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="base:Alphanumeric_Max14">
+			<xs:enumeration value="ELOZETES"/>
+			<xs:enumeration value="NORMAL"/>
+			<xs:enumeration value="VAMELEALLITOTT"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

@@ -1,0 +1,80 @@
+// Felületi teszt (jsdom):  a NAV KKK2 teszt-végpontot ebben a folyamatban utánozzuk (fetch elfogása),
+// a tesztzár címe nem változik. Futtatás: npm test
+import { readFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const dir = mkdtempSync(join(tmpdir(), 'tp-'));
+Object.assign(process.env, { BLOBS_LOCAL_DIR: dir, APP_PASSWORD: 'teszt-jelszo', SESSION_SECRET: 'x'.repeat(40), KKK2_PASS_10000242: 'pw', KKK2_PASS_106064: 'pw', KKK2_PASS_10000231: 'pw', KKK2_PASS_10000519: 'pw', SEND_GAP_MS: '0' });
+const TEST = 'https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx';
+const sent = []; const outbox = { 'http://vam.gov.hu/AIS': [], 'http://vam.gov.hu/AES': [], 'http://vam.gov.hu/EVAM': [] };
+const soap = inner => `<?xml version="1.0"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>${inner}</soap:Body></soap:Envelope>`;
+const NS = 'http://soap.vam.gov.hu/KKK/messagehandler/1.0';
+const realFetch = globalThis.fetch;
+const handlers = {};
+globalThis.fetch = async (url, opt = {}) => {
+  url = String(url);
+  if (url.includes('/.netlify/functions/run-worker-background')) { await handlers.worker(new Request('https://x.test/.netlify/functions/run-worker-background', opt)); return new Response(null, { status: 202 }); }
+  if (url !== TEST) throw new Error('Tesztben nem várt cím: ' + url);
+  const body = opt.body; const op = opt.headers.SOAPAction.split('/').pop().replace('"', '');
+  assert.match(opt.headers.authorization, /^Basic /);
+  if (op === 'ConnectionTest') return new Response(soap(`<ConnectionTestResponse xmlns="${NS}"><status><ID>0</ID><Message>OK</Message></status></ConnectionTestResponse>`));
+  if (op === 'Upload') {
+    const id = body.match(/<ID>([^<]+)/)[1]; const xml = Buffer.from(body.match(/<Content>([^<]+)/)[1], 'base64').toString();
+    const dup = sent.includes(id); sent.push(id);
+    const lrn = (xml.match(/<LRN>([^<]+)/) || [])[1];
+    if (!dup) {
+      const rel = `<vp:RelatesTo>uuid:${id}</vp:RelatesTo>`;
+      const env = (t, b) => Buffer.from(`<vp:VPEnvelope xmlns:vp="http://schemas.vam.gov.hu/VPEnvelope/1.0"><vp:Header><vp:MessageID>uuid:${crypto.randomUUID()}</vp:MessageID>${rel}<vp:MessageType>${t}</vp:MessageType></vp:Header><vp:Body>${b}</vp:Body></vp:VPEnvelope>`).toString('base64');
+      const to = (xml.match(/<vp:To>([^<]+)/)||[])[1]; const q = (outbox[to] = outbox[to] || []);
+      q.push(env('R', '<vpr:Receipt xmlns:vpr="http://schemas.vam.gov.hu/VPReceipt/1.0"><vpr:Event>Receive</vpr:Event></vpr:Receipt>'));
+      q.push(env('R', '<vpr:Receipt xmlns:vpr="http://schemas.vam.gov.hu/VPReceipt/1.0"><vpr:Event>Delivery</vpr:Event></vpr:Receipt>'));
+      q.push(env('CC428', `<n0:CC428 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC428/1.0"><n0:ImportOperation><LRN>${lrn}</LRN><MRN>26HU121000A0AB12R3</MRN></n0:ImportOperation></n0:CC428>`));
+      q.push(env('CC429', `<n0:CC429 xmlns:n0="x"><n0:MRN>26HU121000A0AB12R3</n0:MRN></n0:CC429>`));
+      q.push(env('CCH10', `<n0:CCH10 xmlns:n0="x"><n0:MRN>26HU121000A0AB12R3</n0:MRN><n0:dutyAmount>51100</n0:dutyAmount><n0:taxAmount>112433</n0:taxAmount></n0:CCH10>`));
+    }
+    return new Response(soap(`<UploadResponse xmlns="${NS}"><status><ID>${dup ? 10507 : 0}</ID><Message>${dup ? 'Dup' : 'OK'}</Message></status></UploadResponse>`));
+  }
+  if (op === 'Download') {
+    const ch = body.match(/<channelName>([^<]+)/)[1]; const q = outbox[ch] || []; const take = q.splice(0, 50);
+    return new Response(soap(`<DownloadResponse xmlns="${NS}"><messages>${take.map((c, i) => `<Message><ID>m${Date.now()}${i}</ID><CreatedAt>2026-11-29T10:00:00</CreatedAt><Content>${c}</Content></Message>`).join('')}</messages><status><ID>0</ID><Message>OK</Message></status></DownloadResponse>`));
+  }
+  if (op === 'Delete') return new Response(soap(`<DeleteResponse xmlns="${NS}"><statuses><Status><ID>0</ID></Status></statuses></DeleteResponse>`));
+  throw new Error('ismeretlen művelet ' + op);
+};
+
+
+const F = n => import(`../netlify/functions/${n}.mjs`).then(m => m.default);
+handlers.worker = await F('run-worker-background');
+const H = { login: await F('api-login'), status: await F('api-status'), runs: await F('api-runs'), send: await F('api-send'), conn: await F('api-connection'), misc: await F('api-misc'), sched: await F('api-schedules'), ai: await F('api-ai') };
+const poll = await F('poll');
+const route = p => p.startsWith('/api/login') || p.startsWith('/api/logout') ? H.login : p.startsWith('/api/status') ? H.status : p.startsWith('/api/runs') ? H.runs : p.startsWith('/api/send') ? H.send : p.startsWith('/api/connection') ? H.conn : /^\/api\/(log|inbox|reviews)/.test(p) ? H.misc : /^\/api\/(schedule|load)/.test(p) ? H.sched : H.ai;
+let jar = '';
+const html = readFileSync('public/index.html', 'utf8').replace("if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();", 'window.__boot=boot;');
+const errs = [];
+const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://tp.test/#futas', beforeParse(w) { w.scrollTo = () => {}; w.addEventListener('error', e => errs.push(e.message));
+  w.fetch = async (path, opt = {}) => { const req = new Request('https://tp.test' + path, { method: opt.method || 'GET', headers: { ...(opt.headers || {}), cookie: jar }, body: opt.body }); const res = await route(path)(req); const sc = res.headers.get('set-cookie'); if (sc) jar = sc.split(';')[0]; return res; }; } });
+const w = dom.window, d = w.document, q = s => d.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+await sleep(200); await w.__boot(); await sleep(50);
+assert.ok(q('#lv-login'), 'belépő ablak'); q('#lv-pw').value = 'teszt-jelszo';
+q('#lv-login form').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(300);
+assert.ok(jar.startsWith('tp_session='));
+q('#lv-login').remove(); await w.__boot(); await sleep(400);
+console.log('mód:', q('#lv-mode').textContent);
+assert.match(q('#lv-mode').textContent, /Élő mód/);
+q('#st-conn').click(); await sleep(300); console.log('kapcsolatteszt:', q('#st-conn-r').textContent);
+q('#run-n').value = '10'; q('#run-go').click(); await sleep(4000);
+console.log('futás:', q('#run-state').textContent);
+await poll(); await poll(); await sleep(100);
+
+await w.__pollNow(); await sleep(500);
+console.log('cím:', q('#run-title').textContent);
+console.log('sorok:', [...d.querySelectorAll('#run-body tr')].slice(0,12).map(t => t.textContent.replace(/\s+/g,' ').slice(0,110)).join('\n'));
+assert.deepEqual(errs, []); assert.match(q('#run-title').textContent, /egyezett/);
+console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós futás, kiértékelés');
+globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
+process.exit(0);
+

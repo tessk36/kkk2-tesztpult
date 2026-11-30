@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CCH29/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH29/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CCH29/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="CCH29" type="CCH29">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Message Acknowledgment"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="CCH29">
+		<xs:sequence>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Local reference Number / Ügyfél saját, egyedi EV azonosítója"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN / vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Acknowledgment" type="stypes:UniAcknowledgmentType" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Acknowledgment / Nyugta válasz"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

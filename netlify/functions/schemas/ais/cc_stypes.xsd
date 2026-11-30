@@ -1,0 +1,1557 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/stypes/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="40.80">
+	<xs:simpleType name="LRNContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD449A CC444A CC447A CC438A CC431A CD427A CC428A CD407A CC456A CD403A CC413A CD402A CC429A CD443A CD434A CD435A CD436A CD425A CC426A CC460A CC410A CD401A CC446A CD437A CC432A CC415A CD406A CC404A CC414A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="22"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,22}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MRNContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD449A CC444A CC447A CC438A CC431A CD453A CD441A CD440A CD917A CC451A CD468A CD427A CC428A CD407A CC456A CD403A CC413A CD402A CD494A CC429A CD443A CD434A CD435A CD436A CD425A CC426A CC460A CC410A CD916A CD401A CC446A CD437A CD445A CD406A CC404A CC414A CD454A CD442A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="18"/>
+			<xs:pattern value="[0-9]{2}[A-Z]{2}[A-Z0-9]{12}[R|V][0-9]"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DateTimeType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD449A CD070D CD071D CD427A CC428A CD407A CC456A CD402A CD434A CD435A CD436A CD971D CD425A CC426A CC410A CD437A CD406A CC404A CC414A CD454A CD442A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="19"/>
+			<xs:pattern value="\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CORefNumType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC415A CC456A CC404A CC413A CC428A CC426A CC431A CC432A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="8"/>
+			<xs:pattern value="[A-Z]{2}[A-Z0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EOIDContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="17"/>
+			<xs:pattern value="[A-Z]{2}[!-~]{1,15}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EONameContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="70"/>
+			<xs:pattern value=".{1,70}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StreetAndNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="70"/>
+			<xs:pattern value=".{1,70}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PostcodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="\P{Z}(.*\P{Z})?"/>
+			<xs:maxLength value="17"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CityContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CountryCodeType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A CD453A CC446A CD070D CD071D CD903E CD971D CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[A-Z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PhoneNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="EmailAddressContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="256"/>
+			<xs:pattern value="[^@]+@[^\.]+\..+"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RepStatusCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC447A CC451A CD468A CD403A CC429A CC460A CC438A CC410A CD401A CD443A CC432A CC415A CC456A CC414A CC404A CC413A CC428A CC426A CC431A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ControlResultContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DateType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A CD403A CD401A CD425A CC426A CC460A CC438A CC415A CC413A CC431A KJIR_ADORAKT_KESZLET CC410</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="10"/>
+			<xs:pattern value="\d{4}-\d{2}-\d{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FreeTextContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A CD453A CC460A CC446A CD070D CD071D CD403A CD401A CD436A CD903E CD407A CC456A CD434A CD916A CD971D CD445A CC410A CC415A CC414A CC413A CD906D CC431A CD442A CD917A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="512"/>
+			<xs:pattern value=".{1,512}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FlagContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD070D CD071D CD403A CD401A CD971D CC410A CC446A CD445A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SequenceNrContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A CD453A CC460A CC446A CD403A CD401A CC415A CC413A CD070D CD071D CD436A CD434A CD916A CC456A CD971D CD445A CC432A CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="5"/>
+			<xs:pattern value="[0-9]{1,5}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ItemNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A CD403A CD401A CD436A CC432A CD445A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="5"/>
+			<xs:pattern value="[1-9]{1}[0-9]{0,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RiskAreaCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A CD436A CD445A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="7"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,7}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ControlTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A CD436A CC460A CD445A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="3"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DiscrepanciesContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC444A CC451A CD468A CC429A CD443A CD441A CC447A CD440A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DocumentTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD453A CC460A CC446A CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DeclarationTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC413A CC429A CD443A CD401A CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="5"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,5}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AdditionalDeclarationTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC413A CC429A CD443A CD401A CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AuthorisationTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AuthorisationNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A CC432A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9/-]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TypeOfGuaranteeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GRNContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="24"/>
+			<xs:pattern value="[0-9]{2}[A-Z]{2}[A-Z0-9]{12}[0-9]([A-Z][0-9]{6})?"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AccessCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CurrencyContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[a-zA-Z]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AmountContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="16"/>
+			<xs:fractionDigits value="2"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AmountContentType3">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="16"/>
+			<xs:fractionDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GuaranteeReferenceContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ExchangeRateContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="12"/>
+			<xs:fractionDigits value="5"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DeferredPaymentContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CD468A CD403A CC429A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NatureOfTransactionContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RoleCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="3"/>
+			<xs:pattern value="[a-zA-Z]{1,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IncotermCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[a-zA-Z]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UNLOCODEContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="17"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,17}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="LocationNameContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RegionContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TypeOfWarehouseContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="WarehouseIDContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DocumentRefNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="70"/>
+			<xs:pattern value=".{1,70}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IssuingAuthorityNameContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="70"/>
+			<xs:pattern value=".{1,70}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AdditionalInfoCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="5"/>
+			<xs:pattern value="[a-zA-Z0-9]{5}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ValuationCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[a-zA-Z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FiscalRoleContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[a-zA-Z0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="VATIdentificationContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="17"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,17}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransportModeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="QuantityContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="16"/>
+			<xs:fractionDigits value="6"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ReferenceNumberUCRContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ContainerIdentificationNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="17"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,17}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TypeOfLocationContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="LocationIDQualifierContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AdditionalIdentifierContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GNSSContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="17"/>
+			<xs:pattern value="[+-]?([0-8]?[0-9]\.[0-9]{5,7}|90.000000?0?)"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="HouseNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC432A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransportMeansIdentificationTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TransportMeansIDContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="\P{Z}(.*\P{Z})?"/>
+			<xs:maxLength value="35"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ProcedureCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AdditionalProcedureContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[a-zA-Z0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PreferentialOriginContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CUSCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="9"/>
+			<xs:pattern value=".{1,9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="QuotaOrderNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="6"/>
+			<xs:pattern value="[a-zA-Z0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="HarmonizedSysCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="6"/>
+			<xs:pattern value="[a-zA-Z0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CombinedNomenclatureCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TaricContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TaricAdditionalCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NationalComCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PreferenceContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TaxTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[a-zA-Z0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MethodOfPaymentContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TaxRateContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="17"/>
+			<xs:fractionDigits value="3"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MeasurementUnitContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TypeOfPackagesContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NumberOfPackagesContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="8"/>
+			<xs:pattern value="[0-9]{1,8}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ValuationMethodContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ValuationIndicatorContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451A CC429A CD468A CD403A CD401A CD443A CC415A CC413A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="OperationContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD070D CD071D CD971D CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[A-Za-z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="SystemUnavailabilityContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD070D CD071D CD971D </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FunctionalityContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD070D CD071D CD971D </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[A-Za-z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ExplanationContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD070D CD071D CD971D </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value=".{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RiskAnalysisIndicatorContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD468A CD436A CD440A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FRCContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD468A CD436A CD440A CD445A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="17"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,17}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MessageTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD903E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="6"/>
+			<xs:pattern value=".{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="YearType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD903E CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="4"/>
+			<xs:pattern value="[2][0][1-9][0-9]"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MonthType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD903E CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value=".{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="WarningPointerContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD903E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="512"/>
+			<xs:pattern value=".{1,512}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="WarningCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD903E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="6"/>
+			<xs:pattern value=".{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RejectionTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD407A CC456A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="3"/>
+			<xs:pattern value="[a-zA-Z0-9]{3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RejectionCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD407A CC456A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ErrorCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD434A CD916A CC456A CD906D CD917A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ErrorReasonContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD434A CD916A CC456A CD906D </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="10"/>
+			<xs:pattern value=".{1,10}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NotificationTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC460A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FileTypeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC446A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="200"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,200}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DocumentImageContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC446A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:base64Binary"/>
+	</xs:simpleType>
+	<xs:simpleType name="SystemCodeContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StatisticsType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="4"/>
+			<xs:pattern value="[a-zA-Z0-9]{4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="StatisticsTypeSupport">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="OtherCountryContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="2"/>
+			<xs:pattern value="[A-Za-z]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CounterContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD411E </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="9"/>
+			<xs:pattern value="[0-9]{1,9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="XMLErrorContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD917A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="9"/>
+			<xs:pattern value="[0-9]{1,9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MsgTypeType">
+		<xs:annotation>
+			<xs:documentation>
+				Msg Declaration Type For Import
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:enumeration value="H1">
+				<xs:annotation>
+					<xs:documentation>
+						Declaration for release for free circulation and Special procedure –– specific use –– declaration for end-use
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H2">
+				<xs:annotation>
+					<xs:documentation>
+						Special procedure –– storage –– declaration for customs warehousing
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H3">
+				<xs:annotation>
+					<xs:documentation>
+						Special procedure –– specific use –– declaration for temporary admission
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H4">
+				<xs:annotation>
+					<xs:documentation>
+						Special procedure –– processing –– declaration for inward processing
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H5">
+				<xs:annotation>
+					<xs:documentation>
+						Declaration for the introduction of goods in the context of trade with special fiscal territories
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H6">
+				<xs:annotation>
+					<xs:documentation>
+						Customs declaration in postal traffic for release for free circulation/PCSEV
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="H7">
+				<xs:annotation>
+					<xs:documentation>
+						Customs declaration for release for free circulation in respect of a consignment which benefits from a relief from import duty in accordance with Article 23(1) or Article 25(1) of Regulation (EC) No 1186/2009./CSEV
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="I1">
+				<xs:annotation>
+					<xs:documentation>
+						Import Simplified declaration/EEV
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="I2">
+				<xs:annotation>
+					<xs:documentation>
+						Presentation of goods to customs in case of entry in the declarant's records
+					</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="OwnerOfTheGoodsNameType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:string">
+			<xs:pattern value="\P{Z}(.*\P{Z})?"/>
+			<xs:maxLength value="70"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IdentificationOfLocation_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="QualifierIdentification_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GoodsLocationAddIdentifier_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="3"/>
+			<xs:pattern value="[0-9]{1,3}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GoodsLocationLocationTypeCode_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[a-zA-Z]"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CustomsOffice_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="8"/>
+			<xs:pattern value="[a-zA-Z]{2}[a-zA-Z0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="Period_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="YesNo_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A, CC410 </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:boolean"/>
+	</xs:simpleType>
+	<xs:simpleType name="FreeText512_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="512"/>
+			<xs:pattern value=".{1,512}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CombinedNomenclatureCNCode_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="8"/>
+			<xs:pattern value=".{1,8}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="IdentificationOfGoodsCode_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="1"/>
+			<xs:pattern value="[0-9]{1}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ProcessingProcedureCode_type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC415A </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="ErrorMessageType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CD916A CC410 CCH19</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="1000"/>
+			<xs:pattern value=".{1,1000}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="MessageType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC428, CC429, ...</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="1000"/>
+			<xs:pattern value=".{1,1000}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="LanguageIDType">
+		<xs:restriction base="xs:language"/>
+	</xs:simpleType>
+	<xs:simpleType name="BarcodeType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC428</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:length value="10"/>
+			<xs:pattern value="[0-9]{10}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PaymentReferenceNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC10H </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="20"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="AccountNumberContentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH10</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="26"/>
+			<xs:pattern value="[0-9]{8}\-[0-9]{8}\-[0-9]{8}|[0-9]{8}\-[0-9]{8}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="TypeofIntermediateProcedureType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH19</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="25"/>
+			<xs:pattern value="[a-zA-Z0-9]{1,25}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RemarksType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH19</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="512"/>
+			<xs:pattern value=".{1,512}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="FreeText350Type">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC414 CC410</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="350"/>
+			<xs:pattern value=".{1,350}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="InvalidationReasonType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC414</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value=".{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DocumentIdentifier">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC414</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="70"/>
+			<xs:pattern value=".{1,70}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PreviousDocumentType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC414</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="4"/>
+			<xs:pattern value=".{1,4}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="VersionType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC403, CCH01</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[0-9]{1,2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="CLProposedAmendmentReplyMessage">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH07</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:enumeration value="ACCEPTED"/>
+			<xs:enumeration value="REJECTED"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="DecisionNumberType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="20"/>
+			<xs:pattern value=".{1,20}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="RejectionReasonType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CC451</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="35"/>
+			<xs:pattern value=".{1,35}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="UniAcknowledgmentType">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Módosítási javaslat elfogadására/elutasítására vonatkozó információ"/>
+				<usedBy> Used by CCH29</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:enumeration value="ACCEPTED"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="NotificationTypeType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH01</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="2"/>
+			<xs:pattern value="[a-zA-Z0-9]{2}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="PlaceOfContolType">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Vizsgálat helyszíne"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="256"/>
+			<xs:pattern value=".{1,256}"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="quotaOrderNumberType">
+		<xs:restriction base="xs:string">
+			<xs:maxLength value="6"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="commodityCodeQuotaType">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="10"/>
+			<xs:pattern value=".{1,10}"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

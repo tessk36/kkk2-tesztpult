@@ -1,0 +1,8 @@
+import { guard, json } from './lib/auth.mjs';
+import { profiles, endpoint, env, TEST_ENDPOINT } from './lib/config.mjs';
+export default async (req) => {
+  const g = guard(req); if (g) return g;
+  let ep, lock = true; try { ep = endpoint(); } catch (e) { ep = e.message; lock = false; }
+  return json({ live: true, version: '0.1.0', endpoint: ep, testLock: lock && ep === TEST_ENDPOINT, profiles: profiles(), gemini: { keySet: !!env('GEMINI_API_KEY'), model: env('GEMINI_MODEL', null) }, autoReply: env('AUTO_REPLY', 'manual') });
+};
+export const config = { path: '/api/status' };

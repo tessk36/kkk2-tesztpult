@@ -1,0 +1,18 @@
+[build]
+  command = "node scripts/build.mjs"
+  publish = "public"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Az XSD-sémák a függvények mellé kerülnek (XSD-ellenőrzés a szerveren).
+  included_files = ["netlify/functions/schemas/**"]
+  external_node_modules = ["xmllint-wasm"]
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"

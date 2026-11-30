@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://ecs.dgtaxud.ec" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://ecs.dgtaxud.ec" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="51.8.6" vc:minVersion="1.1">
+  <!--================================================================================-->
+  <!--===== CCH01                                                                           -->
+  <!--================================================================================-->
+  <!--================================================================================-->
+  <!--===== Includes                                                                        -->
+  <!--================================================================================-->
+  <xs:include schemaLocation="ctypes.xsd" />
+  <xs:include schemaLocation="htypes.xsd" />
+  <!--================================================================================-->
+  <!--===== Root Element                                                                    -->
+  <!--================================================================================-->
+  <xs:element name="CCH01" type="CCH01Type" />
+  <!--================================================================================-->
+  <!--===== Root Element Content                                                            -->
+  <!--================================================================================-->
+  <xs:complexType name="CCH01Type">
+    <xs:sequence>
+      <xs:group ref="MESSAGE" />
+      <xs:element name="LRN" type="LRNContentType01" minOccurs="0" maxOccurs="1">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="LRN"/>
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="MRN" type="MRNContentType01" minOccurs="0" maxOccurs="1">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="MRN/vámhatósági azonosító"/>
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="notificationType" type="NotificationTypeContentType">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="Értesítés típus"/>
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="message" type="AlphaNumeric_MAX512" maxOccurs="unbounded">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="Message/Üzenet szövege"/>
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="PhaseID" type="phaseIDtype" />
+  </xs:complexType>
+</xs:schema>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CC451/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH451/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CC451/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="CC451" type="CC451Type">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Release Rejection/Elutasító üzenet"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="CC451Type">
+		<xs:sequence>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN / vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Local reference Number / Ügyfél saját, egyedi EV azonosítója"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="decisionNumber" type="stypes:DecisionNumberType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Decision number / Határozatszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="rejectionReason" type="stypes:RejectionReasonType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Rejection reason / Elutasítás indoka"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="remarks" type="stypes:RemarksType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Remarks / Megjegyzések"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Message" type="ctypes:MessageMultilanguageType" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message / Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

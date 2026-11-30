@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CD916/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CD916/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--=================================================================================================================-->
+	<!--===== IE916: C_FUN_NCK                                                                                           -->
+	<!--===== Functional Nack                                                                                            -->
+	<!--===== CCI Phase 1                                                                                                -->
+	<!--===== XSD version 40.80                                                                                          -->
+	<!--=================================================================================================================-->
+	<!--===== Import                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CD916" type="CD916Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CD916Type">
+		<xs:sequence>
+			<xs:element name="ImportOperation" type="ctypes:MCciOperationType03" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="IMPORT OPERATION"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="FunctionalError" type="ctypes:MFunctionalErrorType01" maxOccurs="9999">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="FUNCTIONAL ERROR"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="message" type="ctypes:MessageMultilanguageType" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

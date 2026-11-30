@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CCH02/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH02/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" xmlns:cc415="http://schemas.nav.gov.hu/AIS/CC415/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CCH02/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/CC415/1.0" schemaLocation="CC415.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="CCH02" type="CCH02">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="TQS kvóta igénylés eredmény értesítő üzenet/TQS quota result notification"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="CCH02">
+		<xs:sequence>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="LRN"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="GoodsShipmentItem" type="MQuotaGoodsShipmentItemType" minOccurs="1" maxOccurs="9999">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="vámkontingensel érintett árunyilatkozat tételek"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="cc415" type="cc415:CC415" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Teljes árunyilatkozat"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="message" type="ctypes:MessageMultilanguageType" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="MQuotaGoodsShipmentItemType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH02 </usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="declarationGoodsItemNumber" type="stypes:ItemNumberContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Hivatkozott tételsorszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dateOfDecision" type="stypes:DateType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Döntés megérkezésének dátuma"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="quotaOrderNumber" type="stypes:quotaOrderNumberType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Kvóta szám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="harmonizedSystemSubheadingCode" type="stypes:HarmonizedSysCodeContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Harmonized system subheading code"/>
+						<codeList code="CL152" type="stypes:business" name="CL HSCode"/>
+						<format value="an6"/>
+						<optionality value="R"/>
+						<Rule>R0996</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="combinedNomenclatureCode" type="stypes:CombinedNomenclatureCodeContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Combined nomenclature code"/>
+						<format value="an2"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="taricCode" type="stypes:TaricContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="TARIC code"/>
+						<format value="an2"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="countryOfOrigin" type="stypes:CountryCodeType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Származási ország"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="requiredQuantity" type="stypes:QuantityContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Igényelni kívánt mennyiség"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="measurementUnitAndQualifier" type="stypes:MeasurementUnitContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Igényelni kívánt mennyiség mennyiségi egysége és kvalifikátor"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="approvedQuantity" type="stypes:QuantityContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Megkapott mennyiség"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="declarationAcceptanceDateAndTime" type="stypes:DateTimeType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Árunyilatkozat elfogadási dátuma"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="quotaReply" type="QuotaReply_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Kontingens kiosztás válasz"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="QuotaReply_type">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Kontingens kiosztás válasz - teljesült (ACCEPTED), részben teljesült (PARTIALLY_ACCEPTED), visszautasított (DECLINED)"/>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="an_max25">
+			<xs:enumeration value="ACCEPTED"/>
+			<xs:enumeration value="PARTIALLY_ACCEPTED"/>
+			<xs:enumeration value="DECLINED"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="an_max25">
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="25"/>
+			<xs:pattern value=".{1,25}"/>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>

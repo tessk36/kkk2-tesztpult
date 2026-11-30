@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CC460/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CC460/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--=================================================================================================================-->
+	<!--===== IE460: E_IMP_CTR                                                                                           -->
+    <!--===== Import Control Decision Notification                                                                       -->
+    <!--===== CCI Phase 1                                                                                                -->
+    <!--===== XSD version 40.80                                                                                          -->
+	<!--=================================================================================================================-->
+	<!--===== Import                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CC460" type="CC460Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CC460Type">
+		<xs:sequence>
+            <xs:element name="ImportOperation" minOccurs="1" maxOccurs="1" type="ctypes:MCciOperationType13">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="IMPORT OPERATION"/>
+                        <optionality value="R"/>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="SupervisingCustomsOffice" minOccurs="0" maxOccurs="1" type="ctypes:MScoType">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="SUPERVISING CUSTOMS OFFICE"/>
+                        <optionality value="R"/>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="Declarant" minOccurs="1" maxOccurs="1" type="ctypes:MDeclarantType">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="DECLARANT"/>
+                        <optionality value="R"/>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="Representative" minOccurs="0" maxOccurs="1" type="ctypes:MRepresentativeType">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="REPRESENTATIVE"/>
+                        <optionality value="O"/>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="TypeOfControls" minOccurs="0" maxOccurs="99" type="ctypes:MControlDecisionType">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="TYPE OF CONTROLS"/>
+                        <optionality value="D"/>
+                        <Condition>C0452</Condition>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="RequestedDocuments" minOccurs="0" maxOccurs="99" type="ctypes:MRequestedDocumentsType02">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="REQUESTED DOCUMENTS"/>
+                        <optionality value="D"/>
+                        <Condition>C0455</Condition>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+            <xs:element name="Message" type="ctypes:MessageMultilanguageType" minOccurs="1" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+        </xs:sequence>
+	</xs:complexType>
+</xs:schema>

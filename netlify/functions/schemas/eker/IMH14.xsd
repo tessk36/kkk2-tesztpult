@@ -1,0 +1,47 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/IMH14/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/IMH14/1.0" elementFormDefault="qualified" version="1.00">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/complex/1.0" schemaLocation="AIS_complex.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="IMH14" type="IMH14">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Amendment Request procedure revocation request message/Utólagos eljárás visszavonása kérés üzenet"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="IMH14">
+		<xs:sequence>
+			<xs:element name="UCR" type="simple:UCR_type">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Reference number/UCR"/>
+						<doc:description value="Hivatkozási szám/UCR"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EVAM_ID" type="simple:EVAM_ID_type">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="eVám ID/vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="RevocationJustifaction" type="simple:FreeText350_type" >
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Visszavonás indoklása"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="RevocationReason" type="simple:FreeText350_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Visszavonás jogcíme"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

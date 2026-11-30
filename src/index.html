@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KKK2 vámos tesztpult</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: egy vámos tesztlabor műszerfala, pontos és nyugodt
+   IDEA vámáru-nyilatkozat és tesztjegyzőkönyv: rovatok, pecsétszerű állapotjelek, sorszámozott tételek
+   PICTURE az áttekintésen a regressziós futások sávdiagramja, a futtatásnál élő válaszlánc tesztesetenként
+   COLOUR fehér alap, tinta #101418, egyetlen sárga mező (#ffd84a) a fő számnál, pala és egy állítható kiemelőszín
+   TYPE Manrope 800 címek + Manrope szöveg, JetBrains Mono az azonosítókhoz
+   LAYOUT laptopon bal oldali menü és munkaterület, telefonon felső görgethető menü és egymás alá rendezett blokkok */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#26303a);--panel:light-dark(#f5f7f9,#161d24);--yel:#ffd84a;--yelink:#3a2f00;--acc:#2e6f8e;--ok:light-dark(#1f7a4a,#5fd39a);--bad:light-dark(#c2361f,#ff8a73);--warn:light-dark(#9a6a00,#ffc94a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px;font-weight:700}
+h3{font-size:16px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 10px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+.side{border-right:1px solid var(--line);padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;background:var(--bg)}
+.brand{font-weight:800;font-size:17px;line-height:1.2;margin:0 6px 4px}
+.zar{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:var(--yel);color:var(--yelink);border-radius:6px;padding:3px 8px;margin:0 6px 14px;width:max-content}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
+.nav a:hover{background:var(--panel)}
+.nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.side .foot{margin-top:auto;font-size:13px;color:var(--mut);padding:0 6px}
+main{padding:28px max(4vw,16px) 48px;max-width:1240px;width:100%}
+.view{display:none}
+.view.on{display:block}
+.sub{color:var(--mut);margin-bottom:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px;margin:18px 0 22px}
+.kpi{border-top:2px solid var(--ink);padding-top:8px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.hot{background:var(--yel);color:var(--yelink);border-top-color:var(--yelink);padding:10px 12px;border-radius:0 0 10px 10px}
+.kpi.hot span{color:var(--yelink)}
+button,.btn{font:600 15px Manrope,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button.pri{background:var(--ink);color:var(--bg)}
+button.pri:hover{opacity:.88}
+button.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:16px Manrope,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=checkbox]{min-height:auto;width:18px;height:18px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+label.f small{font-weight:400;color:var(--mut)}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.t-ok{color:var(--ok)}.t-bad{color:var(--bad)}.t-warn{color:var(--warn)}.t-mut{color:var(--mut)}.t-acc{color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:1px solid var(--ink);padding:8px 8px 6px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:13px}
+.bar .tr{height:22px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex}
+.bar .p{background:var(--ink)}.bar .q{background:var(--bad)}.bar .w{background:var(--warn)}
+.bar.last .p{background:var(--acc)}
+.chain{display:flex;flex-wrap:wrap;gap:4px}
+.st{font:500 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:5px;border:1px solid var(--line);white-space:nowrap;color:var(--mut)}
+.st.ok{border-color:var(--ok);color:var(--ok)}
+.st.bad{border-color:var(--bad);color:var(--bad)}
+.st.run{border-color:var(--acc);color:var(--acc)}
+.src{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.s-sz{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.s-gen{background:var(--panel);color:var(--mut)}
+.s-al{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.s-hi{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.s-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.s-mod{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:12.5px/1.5 "JetBrains Mono",monospace;margin:0;max-height:440px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.steps li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px}
+.prog{height:10px;background:var(--panel);border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.log{font:12.5px/1.6 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:520px;overflow:auto;white-space:pre}
+.sw{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sw button{border:0;border-radius:0;min-height:38px;font-size:14px;padding:0 12px}
+.sw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ai{border-left:3px solid var(--acc);padding:4px 0 4px 14px}
+.note{font-size:13px;color:var(--mut)}
+.sec{margin-top:28px}
+.dots{display:flex;gap:8px}
+.dots button{width:36px;min-height:36px;padding:0;border-radius:50%}
+.doc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:28px clamp(16px,4vw,44px);max-width:900px}
+.doc h2{font-size:18px;margin:22px 0 8px;border-bottom:1px solid var(--ink);padding-bottom:4px}
+.doc .hd{display:grid;grid-template-columns:12em minmax(0,1fr);gap:4px 14px;font-size:14px}
+.doc .hd span:nth-child(odd){color:var(--mut)}
+.doc .verdict{display:inline-block;font-weight:800;font-size:18px;padding:6px 14px;border:2px solid currentColor;border-radius:8px;transform:rotate(-1.5deg)}
+.doc .sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:20px;margin-top:28px}
+.doc .sign div{border-top:1px solid var(--ink);padding-top:6px;font-size:13px;color:var(--mut)}
+@media print{.side,#jk-tabs,.view:not(#v-jegyzokonyv),#v-jegyzokonyv>h1,#v-jegyzokonyv>.sub,#jk-doc>.panel,#jk-docmsg{display:none!important}main{padding:0}.doc{border:0;padding:0}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;z-index:5}.brand{margin:0}.zar{margin:0}.nav{display:flex;overflow-x:auto;width:100%;gap:2px}.nav a{white-space:nowrap;min-height:40px;padding:8px 10px;font-size:14px}.side .foot{display:none}main{padding-top:18px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand">KKK2 vámos tesztpult</div>
+<div class="zar" title="Csak a NAV ügyfél-tesztkörnyezetébe küld">● Tesztkörnyezet (UAT)</div>
+<nav class="nav" aria-label="Fő menü">
+<a href="#attekintes">Áttekintés</a>
+<a href="#szamla">Számlából XML</a>
+<a href="#ugyfelek">Ügyfelek</a>
+<a href="#tesztek">Tesztesetek</a>
+<a href="#futas">Regressziós futás</a>
+<a href="#jegyzokonyv">Jegyzőkönyv</a>
+<a href="#teendok">Teendők <span class="tag t-bad" id="nav-todo" style="margin-left:auto"></span></a>
+<a href="#terheles">Terheléses teszt</a>
+<a href="#naplo">Napló</a>
+<a href="#beallitasok">Beállítások</a>
+</nav>
+<div class="foot">Prototípus: a NAV-válaszok szimuláltak, semmi nem megy ki a KKK2-re.</div>
+</aside>
+<main>
+
+<section class="view" id="v-attekintes">
+<h1 id="ov-title">A legutóbbi regressziós futás 100 esetből 97-et az elvárt módon zárt le</h1>
+<p class="sub" id="ov-sub"></p>
+<div class="kpis" id="ov-kpis"></div>
+<div class="grid2">
+<div>
+<h2>Regressziós futások, egyező esetek aránya</h2>
+<div class="bars" id="ov-bars"></div>
+<p class="note" style="margin-top:8px">Sötét: egyezett · piros: eltérés · sárga: időtúllépés. A legutóbbi futás a kiemelőszínnel.</p>
+</div>
+<div class="panel">
+<h3>Eltérések a legutóbbi futásban</h3>
+<div id="ov-dev"></div>
+<div class="row" style="margin-top:12px"><button class="pri" onclick="location.hash='jegyzokonyv'">Jegyzőkönyv megnyitása</button></div>
+</div>
+</div>
+<div class="sec panel">
+<div class="row" style="justify-content:space-between">
+<div><h3 style="margin:0">Következő ütemezett futás</h3><span class="note" id="ov-next"></span></div>
+<div class="row"><span class="tag t-mut" id="ov-queue"></span><button class="acc" id="ov-now">Küldés most</button></div>
+</div>
+<p class="err" id="ov-msg" style="margin:8px 0 0"></p>
+</div>
+</section>
+
+<section class="view" id="v-szamla">
+<h1>Számlából beküldhető XML</h1>
+<p class="sub">A rendszer a számlából eldönti az ágat, kitölti a mezőket, és jelzi, mi hiányzik. Számla háromféleképpen jöhet: fájlból, fájlból AI-kiolvasással, vagy AI által generált tesztszámlaként. Csak teszt- vagy anonimizált számlát tölts fel.</p>
+<div class="sw" role="group" aria-label="Számla forrása" id="src-tabs" style="margin-bottom:12px;flex-wrap:wrap">
+<button data-s="minta" aria-pressed="true">Mintaszámlák</button><button data-s="file" aria-pressed="false">1 · Fájl (CSV, XML)</button><button data-s="aifile" aria-pressed="false">2 · Fájl AI-val (kép, PDF)</button><button data-s="gen" aria-pressed="false">3 · Generálás AI-val</button>
+</div>
+<div class="panel src" id="src-minta" style="margin-bottom:16px"><p class="note" style="margin:0">A minta-XML-ekből összeállított számlák. Az alábbi listában a feltöltött és generált számlák is megjelennek.</p></div>
+<div class="panel src" id="src-file" style="margin-bottom:16px" hidden>
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">Fájl feltöltése AI nélkül</h3><p class="note" style="margin:4px 0 0">Pontosvesszős CSV (egy sor egy tétel, a számlaszám köti össze a tételeket) vagy XML ugyanezekkel a mezőnevekkel. A fájl a böngészőben marad. Élesben XLSX is.</p></div><button id="src-tpl">Mintasablon letöltése</button></div>
+<div class="row" style="margin-top:12px"><input type="file" id="src-f" accept=".csv,.txt,.xml,text/csv,text/xml"></div>
+<details style="margin-top:10px"><summary class="note" style="cursor:pointer">Vagy illeszd be a tartalmat</summary><textarea id="src-paste" rows="5" style="width:100%;margin-top:8px;font:12.5px/1.5 'JetBrains Mono',monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea><div class="row" style="margin-top:8px"><button id="src-pastego">Beolvasás</button><button id="src-pastedemo">Példa betöltése</button></div></details>
+<p class="note" id="src-file-r" style="margin:10px 0 0"></p>
+</div>
+<div class="panel src" id="src-aifile" style="margin-bottom:16px" hidden>
+<h3 style="margin:0">Fájl feltöltése AI-kiolvasással</h3>
+<p class="note" style="margin:4px 0 10px">Fotó vagy szkennelt kép (JPG, PNG, WebP), illetve szöveges fájl. Élesben a Gemini a PDF-et is közvetlenül olvassa a Netlify-függvényen keresztül; a prototípusban a kiolvasást Claude végzi a te Claude-fiókodon, és PDF helyett képet kér.</p>
+<div class="row"><input type="file" id="src-af" accept="image/jpeg,image/png,image/webp,.txt,.pdf"><button class="pri" id="src-afgo">Kiolvasás</button><button id="src-afstop" hidden>Leállítás</button></div>
+<p class="note" id="src-af-r" style="margin:10px 0 0"></p>
+</div>
+<div class="panel src" id="src-gen" style="margin-bottom:16px" hidden>
+<h3 style="margin:0">Tesztszámla generálása AI-val</h3>
+<p class="note" style="margin:4px 0 10px">Írd le pár szóban. Az ügyfelek a minta-XML-ek tesztügyfelei közül kerülnek bele; az eladó kitalált külföldi cég.</p>
+<textarea id="src-gp" rows="3" style="width:100%;font:15px/1.5 Manrope,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">1000 EUR, 2 férfi kerékpár Tajvanból, házhoz szállítva (DDP)</textarea>
+<div class="row" style="margin-top:10px">
+<label class="f">Változat<select id="src-gv"><option value="poz">pozitív (helyes adatok)</option><option value="hiany">hiányos (Hiánypótlás próbája)</option><option value="neg">negatív (szándékos hiba)</option></select></label>
+<label class="f">Darab<select id="src-gn"><option>1</option><option>3</option><option>5</option></select></label>
+</div>
+<div class="row" style="margin-top:12px"><button class="pri" id="src-ggo">Generálás</button><button id="src-gstop" hidden>Leállítás</button><span class="note" id="src-g-r"></span></div>
+</div>
+<div class="row" id="inv-pick" style="margin-bottom:16px"></div>
+<div class="grid2">
+<div>
+<div class="panel" id="inv-card"></div>
+<div class="sec" style="margin-top:16px">
+<h3>Ágválasztás</h3>
+<ol class="steps" id="inv-route"></ol>
+</div>
+<div class="sec">
+<div class="row" style="justify-content:space-between"><h3 style="margin:0">Mezők</h3><span id="inv-status"></span></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Adat</th><th>Érték</th><th>Forrás</th></tr></thead><tbody id="inv-fields"></tbody></table></div>
+<div class="row" style="margin-top:12px">
+<button id="inv-mod">Módosítás</button>
+<button class="pri" id="inv-queue">Sorba állítás</button>
+<button class="acc" id="inv-send">Küldés most</button>
+</div>
+<p class="err" id="inv-msg" style="margin-top:8px"></p>
+</div>
+</div>
+<div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">XML-előnézet</h3><button id="inv-copy">Másolás</button></div>
+<pre id="inv-xml"></pre>
+<div class="sec" style="margin-top:16px">
+<h3>Ellenőrzés beküldés előtt</h3>
+<ul class="steps" id="inv-checks"></ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-ugyfelek">
+<h1 id="cl-title">Ügyféltörzs a minta-XML-ekből</h1>
+<p class="sub">Az ügyfelek a robotcsomag anonimizált minta-XML-jeiből jönnek. Hogy a tesztrendszerben léteznek-e, azt csak a NAV válasza dönti el: az ügyfélpróba ügyfelenként egy pozitív üzenetet küld. Amit a teszt elutasít (pl. InvalidDelegation), az a negatív tesztadatok közé kerül.</p>
+<div class="panel row" style="justify-content:space-between;margin-bottom:14px"><span class="note" id="cl-sum"></span><button class="pri" id="cl-go">Ügyfélpróba indítása</button></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Azonosító</th><th>Név a mintában</th><th>Csatorna</th><th>Szerep</th><th>Forrás</th><th>Állapot a teszten</th></tr></thead><tbody id="cl-body"></tbody></table></div>
+<p class="note" style="margin-top:10px">A From mezőnek egyeznie kell a bejelentkezett felhasználóval, az OnBehalfOf ügyfelet pedig a felhasználónak képviselnie kell. A szerepekben (exportőr, nyilatkozattevő stb.) szereplő azonosítókat a szakmai rendszer ellenőrzi.</p>
+</section>
+
+<section class="view" id="v-tesztek">
+<h1>Tesztesetek</h1>
+<p class="sub">Minden eset egy beküldést és az arra elvárt válaszláncot írja le. A pozitív ág AES-ben és AIS-ben 7-es szállítási móddal (csővezeték) fut, előzmény-ellenőrzés nélkül.</p>
+<div class="row" style="margin-bottom:12px">
+<div class="sw" role="group" aria-label="Szűrés" id="tc-filter"><button aria-pressed="true" data-f="all">Mind</button><button aria-pressed="false" data-f="poz">Pozitív</button><button aria-pressed="false" data-f="neg">Negatív</button></div>
+<input id="tc-q" placeholder="Keresés: CC415, R9008, H7" style="flex:1;min-width:12em">
+</div>
+<div class="scroll"><table class="stack"><thead><tr><th>Azonosító</th><th>Ág / üzenet</th><th>Leírás</th><th>Elvárt válaszlánc</th><th>Utolsó eredmény</th></tr></thead><tbody id="tc-body"></tbody></table></div>
+</section>
+
+<section class="view" id="v-futas">
+<h1 id="run-title">Regressziós futás</h1>
+<p class="sub">A futás minden esetet beküld, összegyűjti a válaszokat, és GUID-onként összeveti őket az elvárt lánccal. Az eredményt a szabályalapú ellenőrzés adja, az AI-értékelés magyarázatot és jegyzőkönyvet ír hozzá.</p>
+<div class="panel row" style="justify-content:space-between">
+<div class="row"><label class="f">Esetszám<select id="run-n"><option value="10">10 eset</option><option value="100" selected>100 eset</option></select></label>
+<label class="f">Ütem<select id="run-speed"><option value="1">gyorsított szimuláció</option></select></label></div>
+<div class="row"><button class="pri" id="run-go">Regresszió indítása</button></div>
+</div>
+<div class="prog" style="margin:14px 0 6px"><i id="run-bar"></i></div>
+<p class="note" id="run-state">Legutóbbi futás betöltve.</p>
+<div class="kpis" id="run-kpis"></div>
+<div class="grid2">
+<div>
+<h2>Esetek</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Eset</th><th>LRN</th><th>Válaszlánc</th><th>Eredmény</th></tr></thead><tbody id="run-body"></tbody></table></div>
+</div>
+<div>
+<h2>Összegzés</h2>
+<div class="panel" id="run-report"></div>
+<div class="row" style="margin-top:12px"><button class="pri" onclick="location.hash='jegyzokonyv'">Jegyzőkönyv elkészítése</button></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-jegyzokonyv">
+<h1 id="jk-title">Tesztjegyzőkönyv</h1>
+<p class="sub">A jegyzőkönyv négy lépésből áll össze: az esetek elvárt működése, a beküldött XML-ek, a futás eredménye a szabályalapú összevetéssel, végül az AI-magyarázat. A megfelelt / nem felelt meg döntést mindig a szabályalapú összevetés hozza.</p>
+<div class="sw" role="group" aria-label="Jegyzőkönyv lépései" id="jk-tabs" style="margin-bottom:16px;flex-wrap:wrap">
+<button data-s="exp" aria-pressed="true">1 · Elvárt működés</button><button data-s="xml" aria-pressed="false">2 · XML-készítés</button><button data-s="ai" aria-pressed="false">3 · AI-bekötés</button><button data-s="doc" aria-pressed="false">4 · Jegyzőkönyv</button>
+</div>
+
+<div class="jk" id="jk-exp">
+<div class="grid2">
+<div>
+<h2>Esetek és elvárások</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Eset</th><th>Elvárt lánc</th><th>Elvárt értékek</th></tr></thead><tbody id="jk-exp-body"></tbody></table></div>
+</div>
+<div class="panel" id="jk-exp-edit"></div>
+</div>
+</div>
+
+<div class="jk" id="jk-xml" hidden>
+<div class="panel row" style="justify-content:space-between;margin-bottom:14px">
+<div class="row"><label class="f">Esetszám<select id="jk-xn"><option value="10">10 eset</option><option value="100" selected>100 eset</option></select></label></div>
+<div class="row"><button class="pri" id="jk-xgen">XML-csomag generálása</button></div>
+</div>
+<div class="kpis" id="jk-xkpis" style="margin-top:0"></div>
+<div class="grid2">
+<div><h2>Csomag</h2><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Eset</th><th>GUID / LRN</th><th>XSD</th></tr></thead><tbody id="jk-xbody"></tbody></table></div></div>
+<div><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0" id="jk-xprev-t">XML-előnézet</h2><button id="jk-xcopy">Másolás</button></div><pre id="jk-xprev"></pre>
+<p class="note" style="margin-top:8px">Minden XML saját GUID-ot és LRN-t kap; a NEG-01 és a NEG-09 szándékosan az előző példány azonosítóját ismétli. Élesben az XSD-ellenőrzés a szerveren fut a csatorna aktuális sémájával (AES 1.10, AIS 1.7, eKER 1.10).</p></div>
+</div>
+</div>
+
+<div class="jk" id="jk-ai" hidden>
+<div class="grid2">
+<div style="display:grid;gap:16px">
+<div class="panel"><h3>Bekötés</h3>
+<p style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="jk-aion" checked> AI-értékelés a jegyzőkönyvben</label></p>
+<p style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked disabled> Nevek, címek, e-mail-címek kitakarása a kérésből (mindig be)</label></p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px">
+<label class="f">Modell<select id="jk-model"><option>a kulcsellenőrzéskor listázott gyors modell</option><option>a kulcsellenőrzéskor listázott alapos modell</option></select></label>
+<label class="f">Időkorlát (mp)<input id="jk-aito" inputmode="numeric" value="60"></label>
+</div>
+<ol class="steps" style="margin-top:14px">
+<li><span><b>1</b></span><span>A szabályalapú összevetés eldönti esetenként: egyezett, eltérés vagy időtúllépés.</span></li>
+<li><span><b>2</b></span><span>A szerver adatminimalizált JSON-t állít össze: elvárt és tényleges lánc, hibakódok, összegek. Jelszó, kulcs és személyes adat nem kerül bele.</span></li>
+<li><span><b>3</b></span><span>Netlify-függvény hívja: <span class="mono">POST /v1beta/models/{modell}:generateContent</span>, a kulcs az <span class="mono">x-goog-api-key</span> fejlécben, JSON-sémához kötött válasz.</span></li>
+<li><span><b>4</b></span><span>A választ séma szerint ellenőrzi. Ha hibás vagy nem érkezik meg, a jegyzőkönyv AI-rész nélkül készül el, és ezt jelzi.</span></li>
+</ol>
+</div>
+<div class="panel"><h3>Utasítás a modellnek</h3><textarea id="jk-prompt" rows="9" style="width:100%;font:14px/1.5 Manrope,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)"></textarea>
+<div class="row" style="margin-top:10px"><button class="pri" id="jk-aitry">Próba-értékelés</button><span class="note" id="jk-aistate"></span></div></div>
+</div>
+<div style="display:grid;gap:16px">
+<div><h2>Kérés (a legutóbbi futásból)</h2><pre id="jk-aireq"></pre></div>
+<div><h2>Válasz</h2><div class="panel" id="jk-airesp"><p class="note">Még nem futott próba-értékelés.</p></div></div>
+</div>
+</div>
+</div>
+
+<div class="jk" id="jk-doc" hidden>
+<div class="panel row" style="justify-content:space-between;margin-bottom:14px">
+<div class="row"><label class="f">Elfogadási küszöb<select id="jk-thr"><option value="100">100% egyezés</option><option value="98" selected>legalább 98%</option><option value="95">legalább 95%</option></select></label>
+<label class="f">Készítette<input id="jk-who" placeholder="Név" value=""></label></div>
+<div class="row"><button class="pri" id="jk-gen">Jegyzőkönyv generálása</button><button id="jk-dl">Letöltés (HTML)</button><button id="jk-json">Export (JSON)</button><button id="jk-print">Nyomtatás / PDF</button></div>
+</div>
+<div class="panel" id="rv-panel" style="margin-bottom:14px"><h3>Ellenőri vizsgálat</h3><p class="note" style="margin:0 0 10px">Az ellenőr kézzel adja be a vizsgálat eredményét. Az ellenőri döntés felülbírálhatja az automatikus eredményt, az AI-értékelés nem. Indoklás és név nélkül nem rögzíthető.</p><div class="scroll"><table class="stack"><thead><tr><th>Eset</th><th>Automatikus</th><th>Ellenőri eredmény</th><th></th></tr></thead><tbody id="rv-body"></tbody></table></div>
+<div class="row" style="margin-top:10px"><label class="f">További eset felülvizsgálata<select id="rv-add"></select></label><button id="rv-addgo">Hozzáadás</button></div>
+<div id="rv-form" style="margin-top:12px"></div></div>
+<p class="err" id="jk-docmsg"></p>
+<article class="doc" id="jk-paper"><p class="note">A „Jegyzőkönyv generálása” gombbal a legutóbbi futásból készül el.</p></article>
+</div>
+</section>
+
+<section class="view" id="v-teendok">
+<h1 id="td-title">Teendők: válaszra váró NAV-üzenetek</h1>
+<p class="sub">Itt válaszolsz okmánybekérésre, áruvizsgálat elrendelésére és meghallgatási értesítésre. A válasz XML-t a rendszer szabály szerint állítja elő a bejövő üzenetből; az AI a feltöltött okmányok párosításában és a szövegezésben segít, a döntés a tiéd.</p>
+<div class="grid2">
+<div><div class="scroll"><table class="stack"><thead><tr><th>Bejövő</th><th>Eset / MRN</th><th>Határidő</th><th>Válasz</th></tr></thead><tbody id="td-body"></tbody></table></div>
+<p class="note" style="margin-top:8px">AIS: CC460 okmánybekérés → CC446 (okmányok a KKK2-boríték csatolmányaként), CC460 áruvizsgálat → nincs XML-válasz, CC403 → CCH07, CCH19 → nincs válasz. AES: CC560C → CCH46. H7: IM482 → IM483.</p></div>
+<div class="panel" id="td-det"></div>
+</div>
+</section>
+
+<section class="view" id="v-terheles">
+<h1>Terheléses teszt</h1>
+<p class="sub">Ugyanaz a teszteset sokszor, ütemezve. Minden példány saját GUID-ot, LRN-t, UCR-t és UTC-időbélyeget kap.</p>
+<div class="grid2">
+<form class="panel" id="ld-form" novalidate>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px">
+<label class="f">Teszteset<select id="ld-case"></select></label>
+<label class="f">Darabszám <small>alapból 100, legfeljebb 500 000</small><input id="ld-n" inputmode="numeric" value="100"><span class="err" id="ld-n-e"></span></label>
+<label class="f">Időköz (perc)<input id="ld-int" inputmode="numeric" value="5"><span class="err" id="ld-int-e"></span></label>
+<label class="f">Kötegméret<input id="ld-batch" inputmode="numeric" value="20"><span class="err" id="ld-batch-e"></span></label>
+<label class="f">Párhuzamosság<input id="ld-par" inputmode="numeric" value="4"><span class="err" id="ld-par-e"></span></label>
+<label class="f">Vészfék hibaarány (%)<input id="ld-brake" inputmode="numeric" value="5"><span class="err" id="ld-brake-e"></span></label>
+</div>
+<div class="row" style="margin-top:14px"><button class="pri" type="submit">Terheléses teszt indítása</button><button type="button" id="ld-stop">Leállítás</button></div>
+</form>
+<div>
+<div class="kpis" id="ld-kpis" style="margin-top:0"></div>
+<div class="prog"><i id="ld-bar"></i></div>
+<p class="note" id="ld-state" style="margin-top:6px">Állítsd be a paramétereket, majd indítsd el.</p>
+<h3 class="sec" style="margin-top:16px">Kötegenkénti válaszidő (mp)</h3>
+<div class="bars" id="ld-bars"></div>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-naplo">
+<h1>Interakciós napló</h1>
+<p class="sub">A KKK2-specifikáció szerinti szöveges napló: soronként egy esemény, ÉÉÉÉ.HH.NN. óó:pp:mm időbélyeggel. Jelszó soha nem kerül bele.</p>
+<div class="row" style="margin-bottom:10px"><input id="lg-q" placeholder="Szűrés GUID-ra, LRN-re vagy hibakódra" style="flex:1;min-width:12em"><button id="lg-copy">Másolás</button></div>
+<div class="log" id="lg"></div>
+</section>
+
+<section class="view" id="v-beallitasok">
+<h1>Beállítások</h1>
+<p class="sub">A titkos adatok (KKK2-jelszavak, Gemini-kulcs) éles üzemben a Netlify környezeti változóiban vannak, a böngészőbe nem kerülnek le.</p>
+<div class="grid2">
+<div style="display:grid;gap:16px">
+<div class="panel"><h3>Kapcsolat (KKK2)</h3>
+<p class="note">Engedélyezett címek, nem szerkeszthető:</p>
+<p class="mono">https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx</p><p class="note" style="margin-top:4px">KKK2 ügyfél-tesztkörnyezet, felhasználónév és jelszó (Basic), SOAP 1.1. Minden beküldés ezen megy.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Csatorna</th><th>Felhasználó</th><th>Képviselt</th><th>Jelszó</th><th>Jogosultság</th><th></th></tr></thead><tbody id="pf-body"></tbody></table></div>
+<details style="margin-top:10px"><summary class="note" style="cursor:pointer">Profil hozzáadása</summary>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:10px;margin-top:10px">
+<label class="f">Csatorna<select id="pf-ch"><option value="AES">AES (http://vam.gov.hu/AES)</option><option value="AIS">AIS, CCI (http://vam.gov.hu/AIS)</option><option value="EVAM">EVAM, H7 (http://vam.gov.hu/EVAM)</option></select></label>
+<label class="f">Üzenetek<input id="pf-msg" placeholder="pl. CC515C"></label>
+<label class="f">KKK2-felhasználó<input id="pf-user" inputmode="numeric" placeholder="csak számjegy"></label>
+<label class="f">Képviselt EORI (OnBehalfOf)<input id="pf-eori" placeholder="HU0000000000"></label>
+</div>
+<p class="note" style="margin:8px 0 0">A jelszót nem itt kell megadni: a Netlify környezeti változójába kerül (<span class="mono" id="pf-env">KKK2_PASS_…</span>), a felület csak azt látja, hogy be van-e állítva.</p>
+<div class="row" style="margin-top:10px"><button id="pf-add">Hozzáadás</button><span class="note" id="pf-add-r"></span></div>
+</details>
+<p class="note" style="margin-top:8px">A robot mintái között van egy <span class="mono">Enveloped_MIRROR</span> mappa (user:202102, eori:HU0009345674). Ez a NAV fejlesztői tükörkörnyezetéhez (<span class="mono">dev_mirror</span>) tartozik, azt a tesztzár tiltja, ezért ez a profil itt nem szerepel.</p>
+<div class="row" style="margin-top:10px"><button id="st-conn">Kapcsolatteszt</button><button class="pri" id="pf-check">Jogosultság-ellenőrzés</button><span class="note" id="st-conn-r"></span></div>
+<div id="pf-res" style="margin-top:10px"></div>
+<p class="note" style="margin-top:8px">A csatornajogot és a képviseleti meghatalmazást a NAV adja meg a tesztkörnyezetben (igénylés a NAV Helpdesken; a másodlagos felhasználókat és jogaikat a KKK2-webén az elsődleges felhasználó kezeli). A tesztpult nem állít jogot, csak ellenőrzi: kapcsolatteszttel és csatornánként egy pozitív mintaüzenettel.</p>
+</div>
+<div class="panel"><h3>Profil</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px">
+<label class="f">Szállítási mód (AES, AIS)<select><option selected>7 – helyhez kötött (csővezeték)</option><option>3 – közúti</option><option>4 – légi</option></select></label>
+<label class="f">Import alapértelmezett ága<select><option selected>H7, 150 EUR felett H1</option><option>mindig H1</option></select></label>
+<label class="f">Vámhivatal (AES kivitel / kilépés)<input value="HU140010"></label>
+<label class="f">Vámhivatal (AIS benyújtás)<input value="HU102000"></label>
+<label class="f">Vámhivatal (H7 benyújtás)<input value="HU015000"></label>
+</div>
+<label class="f" style="margin-top:12px">Válasz NAV-kérésekre a regresszióban<select id="st-autorep"><option value="auto" selected>automatikus, tesztokmánnyal (CC446, CCH46, IM483, CCH07 elfogadás)</option><option value="kezi">kézi, a Teendők oldalon</option></select></label>
+<p style="margin-top:12px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked> Automatikus feldolgozás, ha nincs hiány (a következő ütemezett futásban megy be)</label></p>
+</div>
+</div>
+<div style="display:grid;gap:16px">
+<div class="panel"><h3>Ellenőrzések</h3><div id="st-checks" style="display:grid;gap:10px"></div></div>
+<div class="panel"><h3>Számlafeldolgozás (Gemini)</h3>
+<p style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="st-ai" checked> AI-kiolvasás feltöltött számlából és tesztszámla-generálás (csak teszt- vagy anonimizált számla)</label></p>
+<label class="f">API-kulcs<input id="st-key" type="password" autocomplete="off" placeholder="A kulcs a szerveren tárolódik"></label>
+<div class="row" style="margin-top:10px"><button id="st-keychk">Kulcs ellenőrzése</button><span class="note" id="st-key-r"></span></div>
+<p class="note" style="margin-top:8px">Az ellenőrzés éles üzemben a szerveren fut: <span class="mono">GET /v1beta/models</span>, a kulcs az x-goog-api-key fejlécben megy.</p>
+</div>
+<div class="panel"><h3>Megjelenés</h3>
+<div class="row" style="gap:16px"><div><div class="note" style="margin-bottom:4px">Téma</div><div class="sw" role="group" aria-label="Téma" id="st-theme"><button data-t="" aria-pressed="true">Rendszer</button><button data-t="light" aria-pressed="false">Világos</button><button data-t="dark" aria-pressed="false">Sötét</button></div></div>
+<div><div class="note" style="margin-bottom:4px">Kiemelőszín</div><div class="dots" id="st-acc"></div></div></div>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let seed=20261128;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();
+const utcStamp=d=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+const off=-now.getTimezoneOffset();
+const locStamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${off>=0?'+':'-'}${pad(Math.floor(Math.abs(off)/60))}:${pad(Math.abs(off)%60)}`;
+const h7Stamp=d=>utcStamp(d).replace(/[-:T]/g,'')+'Z';
+const logStamp=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}. ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const uuid=()=>'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.floor(rnd()*16);return(c==='x'?r:(r&3|8)).toString(16)});
+let lrnSeq=1;
+const lrn=p=>(p+utcStamp(now).slice(2,10).replace(/-/g,'')+String(lrnSeq++).padStart(6,'0')).slice(0,22);
+const AL='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+const mrn=(k)=>'26HU'+Array.from({length:12},()=>AL[Math.floor(rnd()*AL.length)]).join('')+(k==='AES'?'E':'R')+Math.floor(rnd()*10);
+
+const CASES=[
+{id:'AES-P01',ag:'AES',msg:'CC515C',t:'poz',d:'Kiviteli árunyilatkozat, 7-es szállítási mód, 2 tétel',ch:['Receive','Delivery','CC528C','CC529C']},
+{id:'AES-P02',ag:'AES',msg:'CC615C',t:'poz',d:'Kilépési gyűjtő árunyilatkozat (EXS)',ch:['Receive','Delivery','CC628C']},
+{id:'AIS-P01',ag:'AIS',msg:'CC415',t:'poz',d:'H1 szabad forgalomba bocsátás, 4000/000, 7-es mód',ch:['Receive','Delivery','CC428','CC429','CCH10']},
+{id:'AIS-P02',ag:'AIS',msg:'CC415',t:'poz',d:'H1, 151 EUR-s számla (H7 helyett automatikusan H1)',ch:['Receive','Delivery','CC428','CC429','CCH10']},
+{id:'H7-P01',ag:'EVAM',msg:'IM415',t:'poz',d:'H7 IOSS-szal (F48), 42,90 EUR',ch:['Receive','Delivery','IMH29','IM428','IM429','IMH10']},
+{id:'H7-P02',ag:'EVAM',msg:'IM415',t:'poz',d:'H7 SA-val (F49), 3 tétel, termékazonosítók C127/C128/C129',ch:['Receive','Delivery','IMH29','IM428','IM429','IMH10']},
+{id:'NEG-01',ag:'AES',msg:'CC515C',t:'neg',d:'Ismételt GUID (újraküldés ugyanazzal az azonosítóval)',ch:['Upload: 10507']},
+{id:'NEG-02',ag:'AIS',msg:'CC415',t:'neg',d:'A From nem a bejelentkezett felhasználó',ch:['Upload: 9508']},
+{id:'NEG-03',ag:'AES',msg:'CC515C',t:'neg',d:'Érvénytelen kiviteli vámhivatal',ch:['Receive','Delivery','CC556C R9008']},
+{id:'NEG-04',ag:'AIS',msg:'CC415',t:'neg',d:'Hibás eljáráskód-kombináció',ch:['Receive','Delivery','CD916 R9017']},
+{id:'NEG-05',ag:'AES',msg:'CC515C',t:'neg',d:'Nem összetartozó kért eljárás és ügyletkód',ch:['Receive','Delivery','CC556C R9024']},
+{id:'NEG-06',ag:'EVAM',msg:'IM415',t:'neg',d:'H7 151 EUR belső értékkel',ch:['Receive','Delivery','IM416']},
+{id:'NEG-07',ag:'EVAM',msg:'IM415',t:'neg',d:'H7 jövedéki termékkel (2203, sör)',ch:['Receive','Delivery','IM416']},
+{id:'NEG-08',ag:'AES',msg:'CC515C',t:'neg',d:'Sémahiba: időzóna a preparationDateAndTime mezőben',ch:['Receive','VPFault InvalidXml']},
+{id:'NEG-09',ag:'AIS',msg:'CC415',t:'neg',d:'Ismételt LRN',ch:['Receive','Delivery','CD916']},
+{id:'NEG-10',ag:'AES',msg:'CC515C',t:'neg',d:'Nem létező képviselt ügyfél (OnBehalfOf)',ch:['Receive','VPFault InvalidDelegation']},
+{id:'NEG-11',ag:'AES',msg:'CC515C',t:'neg',d:'Nem létező exportőr-EORI (kódot az első futás rögzíti)',ch:['Receive','Delivery','CC556C']},
+{id:'AIS-P03',ag:'AIS',msg:'CC415',t:'poz',d:'H1, 2 férfi kerékpár Tajvanból, 1000 EUR, DDP Budapest, 8712 00 30 90',ch:['Receive','Delivery','CC428','CC429','CCH10'],bike:'TW',duty:{A00:51139,B00:112433}},
+{id:'AIS-P04',ag:'AIS',msg:'CC415',t:'poz',d:'H1, 2 férfi kerékpár az USA-ból, 1000 EUR, DDP Budapest, 8712 00 30 90',ch:['Receive','Delivery','CC428','CC429','CCH10'],bike:'US',duty:{A00:51139,B00:112433}},
+{id:'AIS-P05',ag:'AIS',msg:'CC415',t:'poz',d:'H1, 2 férfi kerékpár Kínából, dömpingvám (B999, A30), 1000 EUR, DDP Budapest',ch:['Receive','Delivery','CC428','CC429','CCH10'],bike:'CN',duty:{A00:51139,A30:177161,B00:160267}},
+{id:'AIS-P06',ag:'AIS',msg:'CC415',t:'poz',d:'H1 okmánybekéréssel: CC460-ra automatikus CC446 tesztokmánnyal',ch:['Receive','Delivery','CC428','CC460 okmány','CC446 → CCH29','CC429','CCH10']},
+{id:'NEG-12',ag:'AIS',msg:'CC415',t:'neg',d:'CC460-ra CC446 a kért okmány nélkül',ch:['Receive','Delivery','CC428','CC460 okmány','CC446 → CD916']},
+{id:'AIS-P07',ag:'AIS',msg:'CC415',t:'poz',d:'H1, amerikai kerékpár U190 származási igazolással, preferencia 300 (EU TARIC: 0%, 2026.11.30-ig)',ch:['Receive','Delivery','CC428','CC429','CCH10'],bike:'US',pref:'300',u190:true,duty:{A00:0,B00:98626}},
+{id:'NEG-13',ag:'AIS',msg:'CC415',t:'neg',d:'Preferencia 300 U190 igazolás nélkül (kódot az első futás rögzíti)',ch:['Receive','Delivery','CD916'],bike:'US',pref:'300'},
+{id:'NEG-14',ag:'AIS',msg:'CC415',t:'neg',d:'U190 és preferencia 300 tajvani származású árura (kódot az első futás rögzíti)',ch:['Receive','Delivery','CD916'],bike:'US',pref:'300',u190:true,orig:'TW'}
+];
+const RESULTS={};
+const huf=n=>Math.round(n).toLocaleString('hu-HU');
+
+const views=['attekintes','szamla','ugyfelek','tesztek','futas','jegyzokonyv','teendok','terheles','naplo','beallitasok'];
+const route=()=>{const h=(location.hash||'#attekintes').slice(1);const v=views.includes(h)?h:'attekintes';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);
+
+const LOG=[];
+const log=(t,s)=>LOG.push(logStamp(t)+'  '+s);
+const renderLog=()=>{const q=$('#lg-q').value.trim().toLowerCase();$('#lg').textContent=LOG.filter(l=>!q||l.toLowerCase().includes(q)).slice(-400).join('\n')};
+$('#lg-q').addEventListener('input',renderLog);
+$('#lg-copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#lg').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
+
+const HIST=[{w:'10.05.',p:94,q:4,w2:2},{w:'10.12.',p:96,q:3,w2:1},{w:'10.19.',p:95,q:5,w2:0},{w:'10.26.',p:97,q:2,w2:1},{w:'11.02.',p:91,q:7,w2:2},{w:'11.09.',p:98,q:2,w2:0},{w:'11.16.',p:98,q:1,w2:1},{w:'11.29.',p:97,q:2,w2:1}];
+const drawHist=()=>{$('#ov-bars').innerHTML=HIST.map((h,i)=>`<div class="bar${i===HIST.length-1?' last':''}"><span>${esc(h.w)}</span><span class="tr"><i class="p" style="width:${h.p}%"></i><i class="q" style="width:${h.q}%"></i><i class="w" style="width:${h.w2}%"></i></span><span class="n" style="text-align:right">${h.p}/100</span></div>`).join('')};
+
+function simulateCase(c,i,t0,dev){
+ const g=uuid(),pre=c.msg==='IM415'?'H7':c.ag==='AES'?'EX':'IM',l=lrn(pre);
+ const steps=[];let t=new Date(t0.getTime()+i*4000);
+ log(t,`[T${(i%4)+1}] Upload kezdete  message.ID=${g}  LRN=${l}  ${c.msg}`);
+ let outcome='ok',note='';
+ c.ch.forEach((s,k)=>{t=new Date(t.getTime()+(k===0?800:(s.startsWith('CC529')||s.startsWith('CC429')||s.startsWith('IM429')?95000:40000))*(0.6+rnd()*0.8));steps.push({s,t,ok:!/R9|InvalidXml|IM416|CD916|10507|9508|CC556/.test(s)||c.t==='neg'})});
+ if(dev==='timeout'){const miss=steps.splice(-1).map(s=>s.s);outcome='timeout';note=`A(z) ${miss.join(', ')} válasz nem érkezett meg 30 percen belül.`}
+ if(dev==='amount'){outcome='bad';note=c.duty?`CCH10: kiszabott vám (A00) ${huf(Math.round(c.duty.A00*1.076))} Ft, az elvárt ${huf(c.duty.A00)} Ft (eltérés 7,6%, tűrés 1%).`:'CCH10: kiszabott vám 18 400 Ft, az előkalkuláció 17 100 Ft (eltérés 7,6%, tűrés 1%).'}
+ if(c.ch[0].startsWith('Upload')){log(new Date(t0.getTime()+i*4000+600),`[T${(i%4)+1}] Upload vége  status.ID=${c.ch[0].split(': ')[1]}`)}else{log(new Date(t0.getTime()+i*4000+600),`[T${(i%4)+1}] Upload vége  status.ID=0`)}
+ steps.forEach(s=>{if(!s.s.startsWith('Upload'))log(s.t,`[DL] Download  ${s.s}  RelatesTo=uuid:${g}`)});
+ const m=(c.t==='poz'&&outcome!=='timeout')?mrn(c.ag):'';
+ return {c,g,l,steps,outcome,note,m,dur:steps.length?Math.round((steps.at(-1).t-t0)/60000):0};
+}
+function runSet(n,devs){
+ const t0=new Date(now.getTime()-3*3600e3);log(t0,'Alkalmazás indítása  KKK2 vámos tesztpult 0.1.0 (prototípus)');log(t0,'SOAP-kapcsolat  URL=https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx  auth=Basic');
+ const out=[];for(let i=0;i<n;i++){const c=CASES[i%CASES.length];out.push(simulateCase(c,i,t0,devs[i]||''))}
+ return out;
+}
+let LAST=runSet(100,{17:'amount',76:'timeout',92:'amount'});
+LAST.forEach(r=>RESULTS[r.c.id]=r);
+
+const chainHtml=r=>`<div class="chain">${r.c.ch.map((s,k)=>{const got=r.steps[k];const cls=!got?'st bad':(r.c.t==='neg'&&k===r.c.ch.length-1)?'st ok':'st ok';const diff=r.outcome==='bad'&&k===r.c.ch.length-1;return `<span class="${!got||diff?'st bad':cls}">${esc(s)}${!got?' ✕':diff?' ≠':''}</span>`}).join('')}</div>`;
+const resTag=r=>r.outcome==='pending'?'<span class="tag t-mut">folyamatban</span>':r.outcome==='ok'?'<span class="tag t-ok">egyezett</span>':r.outcome==='timeout'?'<span class="tag t-warn">időtúllépés</span>':'<span class="tag t-bad">eltérés</span>';
+
+const aiText=devs=>{const am=devs.filter(r=>r.outcome==='bad'),to=devs.filter(r=>r.outcome==='timeout');const ps=[];
+ if(!devs.length)ps.push('Minden eset az elvárt lánccal és értékekkel zárult; az előző futáshoz képest nincs változás.');
+ if(am.length)ps.push(`${am.length} esetben (${[...new Set(am.map(r=>r.c.id))].join(', ')}) a CCH10-ben kiszabott vám több mint 1%-kal eltér az elvárt összegtől. A minta alapján valószínűleg a NAV az árunyilatkozat elfogadásának napjára érvényes árfolyammal számol, nem a számla dátumáéval. Javaslat: az elvárt összeg is az elfogadás napjának árfolyamával készüljön.`);
+ if(to.length)ps.push(`${to.length} esetben (${[...new Set(to.map(r=>r.c.id))].join(', ')}) az utolsó válasz nem érkezett meg az időkorláton belül, miközben ugyanennek az esetnek a többi példánya rendben volt. Ez valószínűleg átmeneti késés; javaslat: hosszabb időkorlát ennél az esetnél, és ellenőrzés a következő futásban.`);
+ ps.push('A negatív esetek mind az elvárt hibakóddal zárultak.');
+ return '<div class="ai">'+ps.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>'};
+function drawRun(list,label){
+ const ok=list.filter(r=>r.outcome==='ok').length,bad=list.filter(r=>r.outcome==='bad').length,to=list.filter(r=>r.outcome==='timeout').length;
+ const poz=list.filter(r=>r.c.t==='poz'&&r.outcome==='ok');const avg=poz.length?Math.round(poz.reduce((a,r)=>a+r.dur,0)/poz.length):0;
+ const pend=list.filter(r=>r.outcome==='pending').length;$('#run-title').textContent=`${label}: ${list.length} esetből ${ok} egyezett, ${bad+to} eltér${pend?`, ${pend} folyamatban`:''}`;
+ $('#run-kpis').innerHTML=[['Egyezett',ok,'az elvárt lánccal',true],['Eltérés',bad,'hibás érték vagy kód'],['Időtúllépés',to,'30 percen belül nem jött válasz'],['Átlagos átfutás',avg+' perc','beküldéstől az utolsó válaszig']].map(k=>`<div class="kpi${k[3]?' hot':''}"><b>${k[1]}</b><span>${k[0]} · ${k[2]}</span></div>`).join('');
+ const shown=list.filter(r=>r.outcome!=='ok').concat(list.filter(r=>r.outcome==='ok').slice(0,12));
+ $('#run-body').innerHTML=shown.map(r=>`<tr><td data-l="#" class="n">${list.indexOf(r)+1}</td><td data-l="Eset"><b>${esc(r.c.id)}</b><br><span class="note">${esc(r.c.msg)}</span></td><td data-l="LRN" class="mono">${esc(r.l)}</td><td data-l="Válaszlánc">${chainHtml(r)}</td><td data-l="Eredmény">${resTag(r)}</td></tr>`).join('')+`<tr><td colspan="5" class="note">A többi ${list.length-shown.length} egyező eset a teljes jegyzőkönyvben szerepel.</td></tr>`;
+ const devs=list.filter(r=>r.outcome!=='ok');
+ $('#run-report').innerHTML=`<p><b>Futtatás:</b> ${esc(logStamp(new Date(now.getTime()-3*3600e3)))} · ${list.length} eset · beállítások: XSD be, TARIC-érvényesség tiltó, okmányok figyelmeztető · sémák: AES 1.10, AIS 1.7, eKER 1.10 · törzsadat 2026.11.28.</p>
+<h3>Eltérések</h3><ul class="steps">${devs.map(r=>`<li><span>${r.outcome==='timeout'?'⏱':'✕'}</span><span><b>${esc(r.c.id)}</b> (${esc(r.l)}): ${esc(r.note)}</span></li>`).join('')||'<li><span>✓</span><span>Nincs eltérés.</span></li>'}</ul>
+<h3 class="sec" style="margin-top:16px">AI-értékelés</h3>
+${aiText(devs)}
+<p class="note" style="margin-top:8px">Az eredményt a szabályalapú összevetés adja; az AI-szöveg magyarázat. Demó módban a szöveg előre megírt minta; élő módban a Jegyzőkönyv oldalon kérhető Gemini-értékelés.</p>`;
+}
+drawRun(LAST,'Legutóbbi futás');
+
+const ovDraw=()=>{
+ const ok=LAST.filter(r=>r.outcome==='ok').length;
+ $('#ov-title').textContent=`A legutóbbi regressziós futás ${LAST.length} esetből ${ok}-et az elvárt módon zárt le`;
+ $('#ov-sub').textContent='Legutóbbi futás: '+logStamp(new Date(now.getTime()-3*3600e3)).slice(0,17)+'. A pozitív ágak 7-es szállítási móddal végigmentek az áruátengedésig és a CCH10-ig.';
+ const poz=LAST.filter(r=>r.c.t==='poz'&&r.outcome==='ok');const avg=Math.round(poz.reduce((a,r)=>a+r.dur,0)/poz.length);
+ $('#ov-kpis').innerHTML=[['Egyezett',ok+'/'+LAST.length,'előző futás: 98/100',true],['Átlagos átfutás',avg+' perc','beküldéstől az utolsó válaszig'],['Negatív esetek',LAST.filter(r=>r.c.t==='neg').length,'mind az elvárt hibakóddal'],['Beküldés a futásban',LAST.length,'0 tesztzár-riasztás']].map(k=>`<div class="kpi${k[3]?' hot':''}"><b>${esc(k[1])}</b><span>${esc(k[0])} · ${esc(k[2])}</span></div>`).join('');
+ $('#ov-dev').innerHTML='<ul class="steps">'+LAST.filter(r=>r.outcome!=='ok').map(r=>`<li><span>${r.outcome==='timeout'?'⏱':'✕'}</span><span><b>${esc(r.c.id)}</b> · ${esc(r.note)}</span></li>`).join('')+'</ul>';
+ const nx=new Date(now);nx.setDate(nx.getDate()+((8-nx.getDay())%7||7));nx.setHours(6,30,0,0);
+ $('#ov-next').textContent='Ütemezett regressziós futás: '+logStamp(nx).slice(0,11)+' 06:30, 100 eset';
+ $('#ov-queue').textContent=QUEUE.length+' tétel a sorban';
+};
+const QUEUE=[];
+$('#ov-now').addEventListener('click',()=>{if(!QUEUE.length){$('#ov-msg').textContent='A sor üres. Állíts sorba egy tételt a Számlából XML oldalon.';return}const t=new Date();QUEUE.splice(0).forEach(q=>log(t,`[T1] Upload kezdete  message.ID=${q.g}  LRN=${q.l}  ${q.msg}  (Küldés most)`));$('#ov-msg').textContent='Elküldve (szimuláció). A válaszok a Naplóban jelennek meg.';ovDraw();renderLog()});
+
+const INV=[
+{id:'ex',nev:'Export · CC515C-minta',ag:'AES',msg:'CC515C',dir:'Magyar exportőr, rendeltetés: US → export',val:10000.18,cur:'EUR',inv:[['Exportőr','HU0001092419'],['Nyilatkozattevő','Kontak Józsi Declarant · HU0002165253'],['Képviselő','Represent Gyuszi · HU0002143699'],['Címzett','HU0000008828'],['Számla','10 000,18 EUR · rendeltetés US'],['Tétel','ALMA (HS 010121, KN kiegészítés hiányzik)']]},
+{id:'im',nev:'Import · CC415-minta, H1',ag:'AIS',msg:'CC415',dir:'Származás US, importőr magyar → import',val:123,cur:'EUR',forceH1:true,inv:[['Importőr','HU0000008828'],['Nyilatkozattevő','Gobbi Hilda · HU0000005582'],['Képviselő','HU0002165633'],['Számla','123,00 EUR'],['Tétel','Sebességváltók és ezek alkatrészei · származás US · 240 kg']]},
+{id:'h7',nev:'Kis értékű · IM415-minta',ag:'EVAM',msg:'IM415',dir:'Feladás CN, importőr magyar → import',val:150,cur:'EUR',inv:[['Exportőr','Kangaroo · CN'],['Importőr','HU0001062018'],['Nyilatkozattevő','Névtelen senki · HU0001062018'],['Képviselő','Prospect'],['Érték','150,00 EUR belső érték · 200 EUR szállítás'],['Tétel','ülés (HS 940110) · küldemény UCRKKK2ZSP001']]},
+{id:'h7x',nev:'151 EUR · negatív H7',ag:'EVAM',msg:'IM415',dir:'Feladás CN, importőr magyar → import',val:151,cur:'EUR',neg:true,inv:[['Exportőr','Kangaroo · CN'],['Importőr','HU0001062018'],['Nyilatkozattevő','Névtelen senki · HU0001062018'],['Érték','151,00 EUR belső érték'],['Tétel','ülés (HS 940110)']]}
+];
+let curInv=INV[0],editAll=false;const vals={};const ORIG={};
+const RX={eori:/^[A-Z]{2}[A-Z0-9]{1,15}$/,office:/^[A-Z]{2}[A-Z0-9]{6}$/,cn8:/^\d{8}$/,num:/^\d+(\.\d+)?$/,ucr:/^[A-Za-z0-9]{1,35}$/,int:/^\d+$/};
+const FIELDS={
+AES:[['Exportőr EORI','HU0001092419','sz','eori'],['Nyilatkozattevő EORI','HU0002165253','sz','eori'],['Képviselő EORI','HU0002143699','sz','eori'],['Kiviteli vámhivatal','HU140010','al','office'],['Kilépési vámhivatal','HU140010','al','office'],['Szállítási mód a határon','7 – csővezeték','al',''],['Kért / előző eljárás','10 / 00','al',''],['Ügylet jellege','11','al',''],['HS-kód','010121','sz',''],['KN-kiegészítés (2 jegy)','','sz','int'],['Bruttó tömeg (kg)','300','sz','num'],['Csomagok száma','','kg','int']],
+AIS:[['Üzenettípus','H1 (kézzel; 123 EUR ≤ 150 EUR)','al',''],['Importőr EORI','HU0000008828','sz','eori'],['Nyilatkozattevő EORI','HU0000005582','sz','eori'],['Képviselő EORI','HU0002165633','sz','eori'],['Címzett vámhivatal','HU102000','al','office'],['Szállítási mód a határon','7 – csővezeték','al',''],['Eljáráskód','4000 / 000','al',''],['TARIC-kód (10 jegy)','','kg',''],['Származási ország','US','sz',''],['Bruttó tömeg (kg)','240','sz','num']],
+EVAM:[['Árunyilatkozat fajta','H7','gen',''],['Eljáráskód','40 / 00','al',''],['Importőr azonosító','1:HU0001062018','sz',''],['Nyilatkozattevő azonosító','1:HU0001062018','sz',''],['Küldeményazonosító (UCR)','UCRKKK2ZSP001','sz','ucr'],['Benyújtási vámhivatal','HU015000','sz','office'],['HS-kód','940110','sz',''],['Termékazonosító (C129)','','kg',''],['Bruttó tömeg (kg)','120','sz','num']]
+};
+const key=(f)=>curInv.id+':'+f[0];
+const fieldVal=f=>vals[key(f)]!==undefined?vals[key(f)]:f[1];
+const fieldOk=f=>{const v=fieldVal(f);return !!v&&(!f[3]||RX[f[3]].test(v.split(' ')[0]))};
+function invDraw(){
+ $('#inv-pick').innerHTML=INV.map(v=>`<button ${v===curInv?'class="pri"':''} data-i="${v.id}">${esc(v.nev)}</button>`).join('');
+ $('#inv-card').innerHTML=`<h3>${esc(curInv.nev)}</h3>`+curInv.inv.map(r=>`<div style="display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;font-size:14px;padding:3px 0"><span class="note">${esc(r[0])}</span><span>${esc(r[1])}</span></div>`).join('')+'<p class="note" style="margin:8px 0 0">'+(curInv.why?'Forrás: '+esc(curInv.nev.split(' · ')[0])+'.':'Mintaszámla.')+'</p>';
+ const h7=curInv.ag==='EVAM';
+ const rt=[['✓',esc(curInv.dir)],[curInv.why?(curInv.whyWarn?'!':'✓'):(curInv.val>150&&h7)||curInv.forceH1?'!':'✓',curInv.why?esc(curInv.why):h7?(curInv.val>150?`Belső érték ${curInv.val} EUR > 150 EUR: az automatikus döntés H1 lenne. Kézzel H7 maradt, negatív tesztként (elvárt: IM416).`:`Belső érték ${curInv.val} EUR ≤ 150 EUR → H7 (alapértelmezés).`):curInv.ag==='AIS'?(curInv.forceH1?`Érték ${curInv.val} EUR ≤ 150 EUR: az alapszabály H7-et adna, a mintaügyfél H1-et használ, ezért kézzel H1.`:`Érték ${curInv.val} EUR > 150 EUR → H1.`):'Export → AES, CC515C.'],['✓','TARIC: a kódok érvényességét a mai törzsadat alapján ellenőrzi a rendszer; jövedéki intézkedés nincs.'],['✓',h7?'H7-ben nincs szállítási mód mező; IsPreArrivaldeclaration = false.':'Szállítási mód: 7 (csővezeték), előzmény-ellenőrzés nélkül.']];
+ $('#inv-route').innerHTML=rt.map(r=>`<li><span class="${r[0]==='!'?'t-warn':'t-ok'}"><b>${r[0]}</b></span><span>${r[1]}</span></li>`).join('');
+ const fs=FIELDS[curInv.ag];
+ $('#inv-fields').innerHTML=fs.map((f,i)=>{const o=ORIG[key(f)],v=fieldVal(f),ok=fieldOk(f),mod=o?vals[key(f)]!==o.v:(vals[key(f)]!==undefined&&vals[key(f)]!==f[1]&&f[1]!=='');const fs2=o?o.src:f[2];const input=editAll||!ok||f[2]==='kg';
+ const src=mod?'<span class="src s-mod">Módosítva</span>':!ok?'<span class="src s-hi">Hiányzik</span>':fs2==='sz'?'<span class="src s-sz">Számlából</span>':fs2==='gen'?'<span class="src s-gen">Generált</span>':fs2==='al'?'<span class="src s-al">Alapérték</span>':'<span class="src s-ok">Megadva</span>';
+ return `<tr><td data-l="Adat">${esc(f[0])}</td><td data-l="Érték">${input?`<input data-k="${i}" value="${esc(v)}" style="width:100%;min-height:36px">`:`<span>${esc(v)}</span>`}</td><td data-l="Forrás">${src}</td></tr>`}).join('');
+ const miss=fs.filter(f=>!fieldOk(f)).length;
+ $('#inv-status').innerHTML=miss?`<span class="tag t-bad">Hiánypótlás szükséges · ${miss} adat</span>`:'<span class="tag t-ok">Kész</span>';
+ $('#inv-mod').textContent=editAll?'Szerkesztés vége':'Módosítás';
+ $('#inv-fields').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{const f=fs[+e.target.dataset.k];vals[key(f)]=e.target.value.trim();invDraw()}));
+ xmlDraw();checksDraw(miss);
+}
+function xmlDraw(){
+ const g=uuid(),d=new Date(),fs=FIELDS[curInv.ag],v=n=>esc(fieldVal(fs.find(f=>f[0]===n)||['','']));
+ const head=(user,to,type,eori)=>`<?xml version="1.0" encoding="UTF-8"?>\n<vp:VPEnvelope xmlns:vp="http://schemas.vam.gov.hu/VPEnvelope/1.0">\n  <vp:Header>\n    <vp:MessageID>uuid:${g}</vp:MessageID>\n    <vp:MessageType>${type}</vp:MessageType>\n    <vp:From>user:${user}</vp:From>\n    <vp:To>${to}</vp:To>\n    <vp:OnBehalfOf>eori:${eori}</vp:OnBehalfOf>\n    <vp:Created>${locStamp(d)}</vp:Created>\n  </vp:Header>\n  <vp:Body>\n`;
+ let x='';
+ if(curInv.ag==='AES')x=head('106064','http://vam.gov.hu/AES','http://ecs.dgtaxud.ec#CC515C','HU0001087662')+`    <n0:CC515C xmlns:n0="http://ecs.dgtaxud.ec" PhaseID="AES1.0">\n      <messageSender>GAZD.HU</messageSender>\n      <messageRecipient>NECA.HU</messageRecipient>\n      <preparationDateAndTime>${utcStamp(d)}</preparationDateAndTime>\n      <messageIdentification>M${utcStamp(d).replace(/[-:T]/g,'')}01</messageIdentification>\n      <messageType>CC515C</messageType>\n      <ExportOperation>\n        <LRN>${lrn('EX')}</LRN>\n        <declarationType>EX</declarationType>\n        <additionalDeclarationType>A</additionalDeclarationType>\n        <totalAmountInvoiced>10000.18</totalAmountInvoiced>\n        <invoiceCurrency>EUR</invoiceCurrency>\n      </ExportOperation>\n      <CustomsOfficeOfExport><referenceNumber>${v('Kiviteli vámhivatal')}</referenceNumber></CustomsOfficeOfExport>\n      <CustomsOfficeOfExitDeclared><referenceNumber>${v('Kilépési vámhivatal')}</referenceNumber></CustomsOfficeOfExitDeclared>\n      <Exporter><identificationNumber>${v('Exportőr EORI')}</identificationNumber></Exporter>\n      <Declarant><identificationNumber>${v('Nyilatkozattevő EORI')}</identificationNumber></Declarant>\n      <GoodsShipment>\n        <Consignment>\n          <modeOfTransportAtTheBorder>7</modeOfTransportAtTheBorder>\n          <grossMass>${v('Bruttó tömeg (kg)')}</grossMass>\n        </Consignment>\n        …\n      </GoodsShipment>\n    </n0:CC515C>\n  </vp:Body>\n</vp:VPEnvelope>`;
+ if(curInv.ag==='AIS')x=head('10000242','http://vam.gov.hu/AIS','http://schemas.nav.gov.hu/AIS/CC415/1.0#CC415','HU0000915681')+`    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">\n      <n0:msgType>H1</n0:msgType>\n      <n0:ImportOperation>\n        <LRN>${lrn('IM')}</LRN>\n        <declarationType>IM</declarationType>\n        <additionalDeclarationType>A</additionalDeclarationType>\n      </n0:ImportOperation>\n      <n0:CustomsOfficeLodgement><referenceNumber>${v('Címzett vámhivatal')}</referenceNumber></n0:CustomsOfficeLodgement>\n      <n0:Importer><identificationNumber>${v('Importőr EORI')}</identificationNumber></n0:Importer>\n      <n0:Declarant><identificationNumber>${v('Nyilatkozattevő EORI')}</identificationNumber></n0:Declarant>\n      <n0:GoodsShipment>\n        <Consignment><modeOfTransportAtTheBorder>7</modeOfTransportAtTheBorder></Consignment>\n        …\n      </n0:GoodsShipment>\n    </n0:CC415>\n  </vp:Body>\n</vp:VPEnvelope>`;
+ if(curInv.ag==='EVAM')x=head('10000231','http://vam.gov.hu/EVAM','http://schemas.nav.gov.hu/EVAM/IM415/1.0#IM415','HU0000005582')+`    <n0:IM415 xmlns:n0="http://schemas.nav.gov.hu/EVAM/IM415/1.0">\n      <n0:Declaration>\n        <n0:MsgType>H7</n0:MsgType>\n        <n0:IsPreArrivaldeclaration>false</n0:IsPreArrivaldeclaration>\n        <n0:LRN>${lrn('H7')}</n0:LRN>\n        <n0:CustomsOfficeLodgement>${v('Benyújtási vámhivatal')}</n0:CustomsOfficeLodgement>\n      </n0:Declaration>\n      <n0:GoodsShipment>\n        <n0:UCR>${v('Küldeményazonosító (UCR)')||'?'}</n0:UCR>\n        <n0:GoodsShipmentItem>\n          <n0:Procedure><ProcedureCode>40</ProcedureCode><PreviousProcedureCode>00</PreviousProcedureCode></n0:Procedure>\n          <n0:ValuationInformation><n0:IntrinsicValue><Currency>EUR</Currency><Amount>${curInv.val.toFixed(2)}</Amount></n0:IntrinsicValue></n0:ValuationInformation>\n          <n0:DocumentsAuthorisations><n0:SupportingDocument><ReferenceNumber>${v('Termékazonosító (C129)')||'?'}</ReferenceNumber><Type>C129</Type><DateOfValidity>${h7Stamp(d)}</DateOfValidity></n0:SupportingDocument></n0:DocumentsAuthorisations>\n          …\n        </n0:GoodsShipmentItem>\n      </n0:GoodsShipment>\n    </n0:IM415>\n  </vp:Body>\n</vp:VPEnvelope>`;
+ $('#inv-xml').textContent=x;
+}
+function checksDraw(miss){
+ const c=[['XSD ('+(curInv.ag==='AES'?'AES 1.10':curInv.ag==='AIS'?'AIS 1.7':'eKER 1.10')+')',miss?'warn':'ok',miss?'A hiányzó mezők kitöltése után fut le.':'Érvényes.'],['Időbélyegek',curInv.ag==='EVAM'?'ok':'ok',curInv.ag==='EVAM'?'Dátum-idő Z utótaggal (H7).':'UTC, időzóna nélkül; boríték: helyi idő időzónával.'],['LRN','ok','Csak betű és szám, legfeljebb 22 karakter, a nyilvántartás szerint egyedi.'],['Törzsadat','ok','Vámhivatal, ország, pénznem érvényes 2026.11.28-án.'],['TARIC',curInv.neg?'warn':'ok',curInv.neg?'Érvényes kód; az érték miatt a H7 elutasítása várható (negatív teszt).':(curInv.ag==='AIS'?(/^\d{10}$/.test(fieldVal(FIELDS.AIS.find(f=>f[0].startsWith('TARIC')))||'')?'A TARIC-kód formailag rendben; érvényességét a törzsadat-ellenőrzés adja.':'A 10 jegyű TARIC-kód még hiányzik.'):curInv.ag==='AES'?'A KN-kiegészítés hiányzik (HS 010121 + 2 jegy).':'Érvényes; H7-ben 2026.11.01-től kötelező a termékazonosító.')]];
+ $('#inv-checks').innerHTML=c.map(r=>`<li><span class="${r[1]==='ok'?'t-ok':'t-warn'}"><b>${r[1]==='ok'?'✓':'!'}</b></span><span><b>${esc(r[0])}</b> · ${esc(r[2])}</span></li>`).join('');
+}
+$('#inv-pick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;curInv=INV.find(v=>v.id===b.dataset.i);editAll=false;$('#inv-msg').textContent='';invDraw()});
+$('#inv-mod').addEventListener('click',()=>{editAll=!editAll;invDraw()});
+const invReady=()=>{const miss=FIELDS[curInv.ag].filter(f=>!fieldOk(f));if(miss.length){$('#inv-msg').textContent='Előbb pótold: '+miss.map(f=>f[0]).join(', ')+'.';return false}return true};
+$('#inv-queue').addEventListener('click',()=>{if(!invReady())return;QUEUE.push({g:uuid(),l:lrn(curInv.ag==='EVAM'?'H7':curInv.ag==='AES'?'EX':'IM'),msg:curInv.msg});$('#inv-msg').textContent='';$('#inv-msg').innerHTML='<span class="t-ok">Sorba állítva: a következő ütemezett futásban megy be. Az Áttekintésen „Küldés most” gombbal azonnal is elküldhető.</span>';ovDraw()});
+$('#inv-send').addEventListener('click',()=>{if(!invReady())return;const t=new Date(),g=uuid(),l=lrn('X');log(t,`[T1] Upload kezdete  message.ID=${g}  LRN=${l}  ${curInv.msg}  (Küldés most)`);log(t,'[T1] Upload vége  status.ID=0');$('#inv-msg').innerHTML='<span class="t-ok">Elküldve (szimuláció). A válaszok a Naplóban és a tesztesetnél jelennek meg.</span>';renderLog()});
+$('#inv-copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#inv-xml').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
+
+
+/* ===== Számla forrásai: fájl, fájl AI-val, AI-generálás ===== */
+const COLS=['szamlaszam','datum','deviza','osszeg','paritas','elado_nev','elado_orszag','elado_eori','vevo_nev','vevo_orszag','vevo_eori','leiras','vtsz','szarmazas','db','brutto_kg','netto_kg','ucr'];
+const DEMO_CSV=COLS.join(';')+'\nTW-2026-0457;2026-11-27;EUR;1000;DDP;Formosa Cycle Works Co., Ltd.;TW;;Rozmaring Bt.;HU;HU0000008828;Férfi kerékpár golyóscsapággyal;8712003090;TW;2;34;28;\nUS-26-3318;2026-11-27;EUR;1000;DDP;Lakeshore Bicycle Company Inc.;US;;Rozmaring Bt.;HU;HU0000008828;Férfi kerékpár golyóscsapággyal;8712003090;US;2;34;28;\nCN-H7-0091;2026-11-28;EUR;42.90;DAP;Kangaroo Trading Ltd.;CN;;Kis Anna;HU;;Bőr pénztárca;4202310000;CN;1;0.3;0.2;LX123456789CN\nEX-2026-118;2026-11-28;EUR;10000.18;FCA;Bazsalikom Kft.;HU;HU0001092419;Lakeshore Bicycle Company Inc.;US;;Alma friss;0808108090;HU;400;320;300;';
+const EU=['AT','BE','BG','CY','CZ','DE','DK','EE','ES','FI','FR','GR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK'];
+const TESTCL={importer:'HU0000008828',declarant:'HU0000005582',repr:'HU0002165633',exporter:'HU0001092419',h7imp:'HU0001062018'};
+let invSeq=1;
+const num=x=>{const v=parseFloat(String(x??'').replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:NaN};
+function rowsToInvoices(rows){const by={};rows.forEach(r=>{const k=r.szamlaszam||('sorszám '+(Object.keys(by).length+1));const b=by[k]=by[k]||{szamlaszam:r.szamlaszam||'',datum:r.datum||'',deviza:(r.deviza||'').toUpperCase(),osszeg:num(r.osszeg),paritas:(r.paritas||'').toUpperCase(),elado:{nev:r.elado_nev||'',orszag:(r.elado_orszag||'').toUpperCase(),eori:r.elado_eori||''},vevo:{nev:r.vevo_nev||'',orszag:(r.vevo_orszag||'').toUpperCase(),eori:r.vevo_eori||''},ucr:r.ucr||'',tetelek:[]};
+ b.tetelek.push({leiras:r.leiras||'',vtsz:String(r.vtsz||'').replace(/\D/g,''),szarmazas:(r.szarmazas||'').toUpperCase(),db:num(r.db),brutto_kg:num(r.brutto_kg),netto_kg:num(r.netto_kg)})});return Object.values(by)}
+function parseCsv(t){const lines=t.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(lines.length<2)throw new Error('A fájlban nincs adatsor a fejléc után.');const sep=lines[0].includes(';')?';':',';const h=lines[0].split(sep).map(x=>x.trim().toLowerCase());const miss=['osszeg','deviza','leiras'].filter(c=>!h.includes(c));if(miss.length)throw new Error('Hiányzó oszlop: '+miss.join(', ')+'.');return lines.slice(1).map(l=>{const v=l.split(sep);const o={};h.forEach((k,i)=>o[k]=(v[i]||'').trim());return o})}
+function parseXmlInv(t){const d=new DOMParser().parseFromString(t,'application/xml');if(d.querySelector('parsererror'))throw new Error('Az XML nem jól formált.');const out=[];d.querySelectorAll('szamla').forEach(sz=>{const g=n=>{const e=[...sz.children].find(c=>c.localName===n);return e?e.textContent.trim():''};const its=[...sz.querySelectorAll('tetel')];(its.length?its:[sz]).forEach(it=>{const o={};COLS.forEach(c=>{const e=[...it.children].find(x=>x.localName===c);o[c]=e?e.textContent.trim():g(c)});out.push(o)})});if(!out.length)throw new Error('Nincs <szamla> elem a fájlban.');return out}
+function decide(j){const eur=j.deviza==='EUR'?j.osszeg:NaN;const sellerEU=EU.includes(j.elado.orszag),buyerEU=EU.includes(j.vevo.orszag);
+ const ex=j.tetelek.some(t=>/^(22|24|27)/.test(t.vtsz));
+ if(j.elado.orszag==='HU'&&!buyerEU)return {ag:'AES',msg:'CC515C',why:`Eladó HU, vevő ${j.vevo.orszag||'?'} (nem EU) → export, AES CC515C.`};
+ if(!sellerEU&&(j.vevo.orszag==='HU'||!j.vevo.orszag)){
+  if(isNaN(eur))return {ag:'AIS',msg:'CC415',why:`A számla pénzneme ${j.deviza||'?'}: az EUR-érték az AIS_arfolyamok alapján számolandó; addig H1.`,warn:true};
+  if(eur<=150&&!ex)return {ag:'EVAM',msg:'IM415',why:`Érték ${eur} EUR ≤ 150 EUR → H7 (alapértelmezés).`};
+  if(eur<=150&&ex)return {ag:'EVAM',msg:'IM415',why:`Érték ${eur} EUR ≤ 150 EUR, de jövedéki termék (${j.tetelek.find(t=>/^(22|24|27)/.test(t.vtsz)).vtsz}): H7-ben elutasítás várható (negatív teszt).`,warn:true};
+  return {ag:'AIS',msg:'CC415',why:`Érték ${eur} EUR > 150 EUR → H1, AIS CC415.`}}
+ return {ag:'AIS',msg:'CC415',why:`Eladó ${j.elado.orszag||'?'}, vevő ${j.vevo.orszag||'?'}: az ág nem egyértelmű, H1-re állítva; ellenőrizd.`,warn:true}}
+function addInvoice(j,src){const d=decide(j);const id='u'+(invSeq++);const t0=j.tetelek[0]||{};const gross=j.tetelek.reduce((a,t)=>a+(isNaN(t.brutto_kg)?0:t.brutto_kg),0);const v=t=>t===undefined||t===null||t===''||(typeof t==='number'&&isNaN(t))?'':String(t);
+ const inv={id,nev:`${src} · ${j.szamlaszam||'számla '+id}`,ag:d.ag,msg:d.msg,val:j.osszeg,cur:j.deviza,why:d.why,whyWarn:!!d.warn,dir:`Eladó ${j.elado.orszag||'?'} → vevő ${j.vevo.orszag||'?'} · forrás: ${src}`,
+  inv:[['Eladó',[j.elado.nev,j.elado.orszag,j.elado.eori].filter(Boolean).join(' · ')||'—'],['Vevő',[j.vevo.nev,j.vevo.orszag,j.vevo.eori].filter(Boolean).join(' · ')||'—'],['Számla',[j.szamlaszam,j.datum,isNaN(j.osszeg)?'':`${j.osszeg} ${j.deviza}`,j.paritas].filter(Boolean).join(' · ')||'—'],...j.tetelek.map((t,i)=>[`${i+1}. tétel`,[t.leiras,t.vtsz,t.szarmazas&&'származás '+t.szarmazas,!isNaN(t.db)&&t.db+' db',!isNaN(t.brutto_kg)&&t.brutto_kg+' kg'].filter(Boolean).join(' · ')])]};
+ INV.push(inv);const set=(n,x,src)=>{vals[id+':'+n]=x;ORIG[id+':'+n]={v:x,src:src||(x?'sz':'kg')}};
+ if(d.ag==='AIS'){set('Üzenettípus','H1 ('+d.why.split(' → ')[0]+')','gen');set('Importőr EORI',v(j.vevo.eori));set('Nyilatkozattevő EORI',TESTCL.declarant,'al');set('Képviselő EORI',TESTCL.repr,'al');set('TARIC-kód (10 jegy)',/^\d{10}$/.test(t0.vtsz||'')?t0.vtsz:'');set('Származási ország',v(t0.szarmazas));set('Bruttó tömeg (kg)',gross?String(gross):'')}
+ if(d.ag==='EVAM'){set('Importőr azonosító',j.vevo.eori?'1:'+j.vevo.eori:'');set('Nyilatkozattevő azonosító','1:'+TESTCL.h7imp,'al');set('Küldeményazonosító (UCR)',v(j.ucr));set('HS-kód',(t0.vtsz||'').slice(0,6));set('Bruttó tömeg (kg)',gross?String(gross):'')}
+ if(d.ag==='AES'){set('Exportőr EORI',v(j.elado.eori));set('Nyilatkozattevő EORI','HU0002165253','al');set('Képviselő EORI','HU0002143699','al');set('HS-kód',(t0.vtsz||'').slice(0,6));set('KN-kiegészítés (2 jegy)',(t0.vtsz||'').slice(6,8));set('Bruttó tömeg (kg)',gross?String(gross):'')}
+ return inv}
+const showInv=inv=>{curInv=inv;editAll=false;$('#inv-msg').textContent='';invDraw()};
+function loadRows(rows,label,out){const list=rowsToInvoices(rows);const made=list.map(j=>addInvoice(j,label));out.innerHTML=`<span class="t-ok">${made.length} számla beolvasva: ${made.map(m=>esc(m.msg)).join(', ')}. A listában kiválaszthatók.</span>`;showInv(made[0])}
+const readFile=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>no(new Error('A fájl nem olvasható.'));r.readAsText(f,'utf-8')});
+$('#src-f').addEventListener('change',async e=>{const f=e.target.files[0],out=$('#src-file-r');if(!f)return;try{const t=await readFile(f);const rows=/^\s*</.test(t)?parseXmlInv(t):parseCsv(t);loadRows(rows,f.name,out)}catch(err){out.innerHTML='<span class="err">'+esc(err.message)+'</span>'}});
+$('#src-pastego').addEventListener('click',()=>{const t=$('#src-paste').value,out=$('#src-file-r');try{loadRows(/^\s*</.test(t)?parseXmlInv(t):parseCsv(t),'Beillesztett',out)}catch(err){out.innerHTML='<span class="err">'+esc(err.message)+'</span>'}});
+$('#src-pastedemo').addEventListener('click',()=>{$('#src-paste').value=DEMO_CSV});
+$('#src-tpl').addEventListener('click',async()=>{const out=$('#src-file-r');if(!DLS){if(!blobDl('szamla_sablon.csv','text/csv','\ufeff'+DEMO_CSV))out.textContent='A letöltés nem sikerült; a „Példa betöltése” gomb ugyanezt a sablont adja.';return}try{await DLS.save({filename:'szamla_sablon.csv',data:'﻿'+DEMO_CSV});out.innerHTML='<span class="t-ok">Sablon mentve.</span>'}catch(_){out.textContent='A mentés nem történt meg.'}});
+
+/* AI: Claude a prototípusban (sample), élesben Gemini */
+let SMP=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(x=>{SMP=x}).catch(()=>{})}catch(_){}
+const SCHEMA_TXT='{"szamlaszam":string,"datum":"ÉÉÉÉ-HH-NN","deviza":"EUR","osszeg":number,"paritas":"Incoterms kód","elado":{"nev":string,"orszag":"ISO2","eori":string},"vevo":{"nev":string,"orszag":"ISO2","eori":string},"ucr":string,"tetelek":[{"leiras":string,"vtsz":"10 jegyű TARIC-kód vagy üres","szarmazas":"ISO2","db":number,"brutto_kg":number,"netto_kg":number}]}';
+const normJ=j=>{if(!j||typeof j!=='object')throw new Error('A válasz nem számla-objektum.');const o=x=>x&&typeof x==='object'?x:{};const e=o(j.elado),b=o(j.vevo);return {szamlaszam:String(j.szamlaszam??''),datum:String(j.datum??''),deviza:String(j.deviza??'').toUpperCase(),osszeg:num(j.osszeg),paritas:String(j.paritas??'').toUpperCase(),elado:{nev:String(e.nev??''),orszag:String(e.orszag??'').toUpperCase(),eori:String(e.eori??'')},vevo:{nev:String(b.nev??''),orszag:String(b.orszag??'').toUpperCase(),eori:String(b.eori??'')},ucr:String(j.ucr??''),tetelek:(Array.isArray(j.tetelek)?j.tetelek:[]).map(t=>({leiras:String(t?.leiras??''),vtsz:String(t?.vtsz??'').replace(/\D/g,''),szarmazas:String(t?.szarmazas??'').toUpperCase(),db:num(t?.db),brutto_kg:num(t?.brutto_kg),netto_kg:num(t?.netto_kg)}))}};
+const errTxt=e=>({not_granted:'Nem engedélyezted az AI használatát ebben a nézetben.',rate_limited:'Túl sok kérés; próbáld újra kicsit később.',image_rejected:'A képet nem lehetett feldolgozni; próbálj másik fájlt.',images_unavailable:'Ebben a nézetben képet nem lehet küldeni.',invalid_json:'Az AI válasza nem volt értelmezhető; próbáld újra.',refused:'Az AI ezt a kérést nem teljesítette.',cancelled:'Leállítva.'}[e&&e.code]||'Az AI-hívás nem sikerült; próbáld újra.');
+const aiOn=()=>$('#st-ai').checked;
+let afCtl=null;
+$('#src-afstop').addEventListener('click',()=>afCtl&&afCtl.abort());
+$('#src-afgo').addEventListener('click',async()=>{const out=$('#src-af-r'),f=$('#src-af').files[0];
+ if(!aiOn()){out.innerHTML='<span class="err">Az AI-kiolvasás ki van kapcsolva a Beállításokban.</span>';return}
+ if(!f){out.innerHTML='<span class="err">Válassz fájlt.</span>';return}
+ const srv=window.LIVE&&LIVE.on&&!SMP;
+ if(!srv&&(/pdf$/i.test(f.name)||f.type==='application/pdf')){out.innerHTML='<span class="err">PDF-et ebben a nézetben nem lehet AI-nak küldeni (az élő Netlify-oldalon a Gemini olvassa). Mentsd képként (JPG/PNG).</span>';return}
+ if(srv){out.textContent='Kiolvasás a Gemini-vel…';try{const isB=/^image\/|pdf$/i.test(f.type)||/pdf$/i.test(f.name);const data=isB?await fileToB64(f):'';const txt=isB?'':(await readFile(f)).slice(0,20000);const prompt=`Vámügyi adatrögzítő vagy. Olvasd ki a ${isB?'csatolt':'lenti'} számla adatait. Csak azt írd be, ami a számlán szerepel; ami nincs rajta, az legyen üres szöveg vagy null. Ne találj ki EORI-számot, TARIC-kódot vagy tömeget. Válaszolj kizárólag egy JSON-objektummal ebben a szerkezetben:\n${SCHEMA_TXT}`+(isB?'':'\n\nA számla szövege:\n'+txt);const res=await fetch('/api/ai-invoice',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({mode:'extract',prompt,data,mime:isB?(f.type||'application/pdf'):''})});const j=await res.json();if(!res.ok)throw new Error(j.error||'hiba');const inv=addInvoice(normJ(j.result),'AI-kiolvasás');out.innerHTML=`<span class="t-ok">Kiolvasva (Gemini): ${esc(inv.msg)}. A hiányzó mezőket pirossal jelöli.</span>`;showInv(inv)}catch(e){out.innerHTML='<span class="err">'+esc(e.message)+'</span>'}return}
+ if(!SMP){out.innerHTML='<span class="err">Az AI ebben a nézetben nem érhető el. Élesben ez a lépés a szerveren, Gemini-vel fut.</span>';return}
+ const isImg=/^image\//.test(f.type);let txt='';if(!isImg){try{txt=(await readFile(f)).slice(0,20000)}catch(err){out.innerHTML='<span class="err">'+esc(err.message)+'</span>';return}}
+ const prompt=`Vámügyi adatrögzítő vagy. Olvasd ki a ${isImg?'csatolt képen látható':'lenti'} számla adatait. Csak azt írd be, ami a számlán szerepel; ami nincs rajta, az legyen üres szöveg vagy null. Ne találj ki EORI-számot, TARIC-kódot vagy tömeget. Válaszolj kizárólag egy JSON-objektummal ebben a szerkezetben:\n${SCHEMA_TXT}`+(isImg?'':'\n\nA számla szövege:\n'+txt);
+ afCtl=new AbortController();$('#src-afstop').hidden=false;$('#src-afgo').disabled=true;out.textContent='Kiolvasás… (az első alkalommal engedélyt kér)';
+ try{const j=normJ(await SMP.json(prompt,{images:isImg?[f]:undefined,signal:afCtl.signal}));const inv=addInvoice(j,'AI-kiolvasás');out.innerHTML=`<span class="t-ok">Kiolvasva: ${esc(inv.msg)}. A hiányzó mezőket pirossal jelöli; ezeket pótold.</span>`;showInv(inv)}
+ catch(e){out.innerHTML='<span class="err">'+esc(errTxt(e))+'</span>'}finally{$('#src-afstop').hidden=true;$('#src-afgo').disabled=false}});
+
+function localGen(p,variant){const m=p.match(/(\d+(?:[.,]\d+)?)\s*(EUR|USD|€)/i);const amt=m?num(m[1]):1000;const CC={'tajvan':'TW','kína':'CN','kínából':'CN','usa':'US','amerik':'US','japán':'JP','török':'TR','india':'IN','vietnam':'VN'};let o='CN';for(const k in CC)if(p.toLowerCase().includes(k)){o=CC[k];break}
+ const G=[[/kerékpár|bicikli/i,'Férfi kerékpár golyóscsapággyal','8712003090',17],[/pénztárca/i,'Bőr pénztárca','4202310000',0.3],[/telefon/i,'Mobiltelefon','8517130000',0.4],[/sör/i,'Sör palackban','2203000100',12]];const g=G.find(x=>x[0].test(p))||[null,'Ülőbútor-alkatrész','9401990000',5];const n=(p.match(/(\d+)\s*(db|darab)/i)||[0,/kerékpár/i.test(p)?'2':'1'])[1];
+ const par=(p.match(/\b(DDP|DAP|EXW|FCA|CIF|CPT|CIP|FOB)\b/i)||[0,/házhoz/i.test(p)?'DDP':'DAP'])[1].toUpperCase();
+ const j={szamlaszam:o+'-GEN-'+String(invSeq).padStart(4,'0'),datum:utcStamp(new Date()).slice(0,10),deviza:'EUR',osszeg:amt,paritas:par,elado:{nev:{TW:'Formosa Cycle Works Co., Ltd.',US:'Lakeshore Bicycle Company Inc.',CN:'Jiangnan Velo Manufacturing Co., Ltd.'}[o]||'Generic Export Ltd.',orszag:o,eori:''},vevo:{nev:'Rozmaring Bt.',orszag:'HU',eori:amt>150?TESTCL.importer:TESTCL.h7imp},ucr:amt<=150?'LX'+String(Math.floor(rnd()*1e9)).padStart(9,'0')+o:'',tetelek:[{leiras:g[1],vtsz:g[2],szarmazas:o,db:+n,brutto_kg:Math.round(g[3]*n*10)/10,netto_kg:Math.round(g[3]*n*8)/10}]};
+ if(variant==='hiany'){j.vevo.eori='';j.tetelek[0].vtsz='';j.tetelek[0].brutto_kg=NaN}
+ if(variant==='neg'){j.vevo.eori='HU9999999999'}
+ return j}
+let gCtl=null;
+$('#src-gstop').addEventListener('click',()=>gCtl&&gCtl.abort());
+$('#src-ggo').addEventListener('click',async()=>{const out=$('#src-g-r'),p=$('#src-gp').value.trim(),vr=$('#src-gv').value,n=+$('#src-gn').value;
+ if(!p){out.innerHTML='<span class="err">Írd le, milyen számla kell.</span>';return}
+ if(!aiOn()){out.innerHTML='<span class="err">Az AI ki van kapcsolva a Beállításokban.</span>';return}
+ const VR={poz:'Minden adat helyes és teljes legyen.',hiany:'Hagyd üresen a vevő EORI-számát, a TARIC-kódot és a bruttó tömeget (a hiánypótlás próbájához).',neg:'Legyen benne egy szándékos, vámügyileg hibás adat negatív teszthez (pl. nem létező EORI HU9999999999, vagy 150 EUR feletti H7, vagy jövedéki termék H7-ben), és a leírásban ne jelöld.'};
+ const prompt=`Tesztadat-generátor vagy a NAV KKK2 vámos tesztkörnyezetéhez. Készíts ${n} kitalált, de vámügyileg életszerű számlát ehhez a leíráshoz: "${p}". ${VR[vr]}\nSzabályok: az eladó kitalált külföldi cég (export esetén a magyar eladó EORI-ja ${TESTCL.exporter}); a magyar vevő/importőr EORI-ja ${TESTCL.importer} (150 EUR felett) vagy ${TESTCL.h7imp} (150 EUR-ig, magánszemély címzettnél is ezt használd); a TARIC-kód 10 jegyű, létező kód legyen; tömegek kg-ban; 150 EUR-ig adj meg ucr küldeményazonosítót (pl. LX123456789CN). Ha a leírás „házhoz szállítva”, a paritás DDP.\nVálaszolj kizárólag egy JSON-tömbbel, amelynek minden eleme ilyen szerkezetű:\n${SCHEMA_TXT}`;
+ const done=list=>{const made=list.map(j=>addInvoice(j,'AI-generált'));out.innerHTML=`<span class="t-ok">${made.length} tesztszámla elkészült: ${made.map(m=>esc(m.msg)).join(', ')}.</span>`;showInv(made[0])};
+ if(!SMP&&window.LIVE&&LIVE.on){out.textContent='Generálás a Gemini-vel…';try{const res=await fetch('/api/ai-invoice',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({mode:'generate',prompt})});const j=await res.json();if(!res.ok)throw new Error(j.error||'hiba');let r=j.result;if(!Array.isArray(r))r=[r];done(r.slice(0,n).map(normJ))}catch(e){out.innerHTML='<span class="err">'+esc(e.message)+'</span>'}return}
+ if(!SMP){done(Array.from({length:n},()=>normJ(localGen(p,vr))));out.innerHTML+=' <span class="note">(Az AI ebben a nézetben nem érhető el, helyi mintagenerátor futott. Élesben Gemini.)</span>';return}
+ gCtl=new AbortController();$('#src-gstop').hidden=false;$('#src-ggo').disabled=true;out.textContent='Generálás… (az első alkalommal engedélyt kér)';
+ try{let r=await SMP.json(prompt,{signal:gCtl.signal,cache:false});if(!Array.isArray(r))r=[r];done(r.slice(0,n).map(normJ))}catch(e){out.innerHTML='<span class="err">'+esc(errTxt(e))+'</span>'}finally{$('#src-gstop').hidden=true;$('#src-ggo').disabled=false}});
+$('#src-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#src-tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.src').forEach(x=>x.hidden=x.id!=='src-'+b.dataset.s)});
+
+/* ===== Teendők: válasz NAV-kérésekre ===== */
+const dl8=d=>{const x=new Date(now.getTime()+d*864e5);return `${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`};
+const INBOX=[
+{id:'T1',in:'CC460',kind:'okmány',reply:'CC446',c:'AIS-P03',mrn:'26HU121000A0AB12R3',lrn:'IM261128TW000001',due:dl8(3),office:'HU121000',txt:'Az MRN:26HU121000A0AB12R3 azonosítószámú vám-árunyilatkozattal kapcsolatban a vámellenőrzés lefolytatásához a felsorolt okmányok benyújtása szükséges, a megadott formában és határidőn belül.',docs:[{type:'N380',ref:'FCW2026-11-0457',desc:'Kereskedelmi számla'},{type:'Y160',ref:'',desc:'Nyilatkozat: nem tartozik az (EU) 2024/573 hatálya alá'}]},
+{id:'T2',in:'CC460',kind:'áru',reply:'',c:'AIS-P05',mrn:'26HU121000A0AB19R6',lrn:'IM261128CN000001',due:dl8(1),office:'HU121000',txt:'Értesítem, hogy a vámhivatal a szállítmányt vizsgálatra kijelölte. Kérjük, hogy gondoskodjon az áru áruvizsgálatra történő előkészítéséről a megadott időben és vizsgálati helyszínen.',place:'HU121000 vizsgálóhely, Budapest',docs:[]},
+{id:'T3',in:'CC403',kind:'meghallgatás',reply:'CCH07',c:'AIS-P04',mrn:'26HU121000A0AB15R0',lrn:'IM261128US000001',due:dl8(5),office:'HU121000',txt:'A vámhatóság a vám-árunyilatkozat módosítását javasolja. A javasolt módosítást a megadott határidőn belül elfogadhatja vagy elutasíthatja.',chg:[['1. tétel nettó tömeg','28 kg','30 kg'],['1. tétel bruttó tömeg','34 kg','36 kg']],docs:[]},
+{id:'T4',in:'CC560C',kind:'okmány',reply:'CCH46',c:'AES-P01',mrn:'26HU140010E0AB33E1',lrn:'EX261128000001',due:dl8(2),office:'HU140010',txt:'A kiviteli árunyilatkozathoz a felsorolt okmány bemutatása szükséges.',docs:[{type:'N380',ref:'EX-2026-118',desc:'Kereskedelmi számla'}]},
+{id:'T5',in:'IM482',kind:'okmány',reply:'IM483',c:'H7-P01',mrn:'26HU015000H0AB41R2',lrn:'H7261128000001',ucr:'LX123456789CN',due:dl8(2),office:'HU015000',txt:'A H7 árunyilatkozathoz a felsorolt okmány pótlása szükséges.',docs:[{type:'N380',ref:'CN-H7-0091',desc:'Kereskedelmi számla (belső érték igazolása)'}]},
+{id:'T6',in:'CCH19',kind:'közbenső',reply:'',c:'AIS-P03',mrn:'26HU121000A0AB12R3',lrn:'IM261128TW000001',due:'',office:'HU121000',txt:'Közbenső intézkedés: a feldolgozási határidő meghosszabbítva a dokumentumalapú ellenőrzés miatt.',docs:[]}];
+INBOX.forEach(t=>{t.st=t.reply?'vár':'tudomásul';t.files={};t.ans='ACCEPTED';t.rem=''});
+let tdSel='T1';
+const tdOpen=()=>INBOX.filter(t=>t.st==='vár').length;
+const b64=s=>{try{return btoa(unescape(encodeURIComponent(s)))}catch(_){return ''}};
+const testPdf=(t,d)=>{const txt=`TESZTOKMÁNY - ${d.type} - ${d.desc} - MRN ${t.mrn} - csak a NAV ügyfél-tesztkörnyezetbe`;const pdf=`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length ${txt.length+30}>>stream\nBT /F1 11 Tf 40 800 Td (${txt.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[()\\]/g,'')}) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n`;return {name:`TESZT_${d.type}_${t.mrn}.pdf`,mime:'application/pdf',b64:b64(pdf),size:pdf.length,test:true}};
+const fileToB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(new Error('A fájl nem olvasható.'));r.readAsDataURL(f)});
+function replyXml(t){const g=uuid(),d=new Date();const cut=x=>window.FULLB64||x.length<=76?x:x.slice(0,76)+'…';
+ if(t.reply==='CC446'){const files=t.docs.map((x,i)=>({x,i,f:t.files[i]})).filter(o=>o.f);
+  const body=`<n0:CC446 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC446/1.0">\n          <n0:ImportOperation>\n            <LRN>${t.lrn}</LRN>\n            <MRN>${t.mrn}</MRN>\n            <documentsAvailable>${files.length?1:0}</documentsAvailable>\n          </n0:ImportOperation>\n${files.map((o,k)=>`          <n0:RequestedDocuments>\n            <sequenceNumber>${k+1}</sequenceNumber>\n            <type>${o.x.type}</type>${o.x.ref?`\n            <referenceNumber>${esc(o.x.ref)}</referenceNumber>`:''}\n            <documentLineItemNumber>1</documentLineItemNumber>\n            <description>${esc(o.f.desc||o.x.desc)}</description>\n          </n0:RequestedDocuments>`).join('\n')}\n        </n0:CC446>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<vp:VPEnvelope xmlns:vp="http://schemas.vam.gov.hu/VPEnvelope/1.0">\n  <vp:Header>\n    <vp:MessageID>uuid:${g}</vp:MessageID>\n    <vp:MessageType>http://schemas.nav.gov.hu/AIS/CC446/1.0#CC446</vp:MessageType>\n    <vp:From>user:10000242</vp:From>\n    <vp:To>http://vam.gov.hu/AIS</vp:To>\n    <vp:OnBehalfOf>eori:HU0000915681</vp:OnBehalfOf>\n    <vp:Created>${locStamp(d)}</vp:Created>\n  </vp:Header>\n  <vp:Body>\n    <ae:AttachmentEnvelope xmlns:ae="http://schemas.vam.gov.hu/AttachmentEnvelope/1.0">\n      <ae:AttachmentHeaders>\n${files.map((o,k)=>`        <ae:AttachmentHeader>\n          <ae:AttachmentID>${k+1}</ae:AttachmentID>\n          <ae:MimeType>${esc(o.f.mime)}</ae:MimeType>\n          <ae:Format>Binary</ae:Format>\n          <ae:Name>${esc(o.f.name)}</ae:Name>\n          <ae:Comment>${esc(o.x.desc)}</ae:Comment>\n        </ae:AttachmentHeader>`).join('\n')}\n      </ae:AttachmentHeaders>\n      <ae:Body>\n        ${body}\n      </ae:Body>\n      <ae:AttachmentContents>\n${files.map((o,k)=>`        <ae:AttachmentContent attachmentID="${k+1}">\n          <ae:BinaryData>${cut(o.f.b64)}</ae:BinaryData>\n        </ae:AttachmentContent>`).join('\n')}\n      </ae:AttachmentContents>\n    </ae:AttachmentEnvelope>\n  </vp:Body>\n</vp:VPEnvelope>`}
+ if(t.reply==='CCH07')return env(g,d,'10000242','http://vam.gov.hu/AIS','http://schemas.nav.gov.hu/AIS/CCH07/1.0#CCH07','HU0000915681',`    <n0:CCH07 xmlns:n0="http://schemas.nav.gov.hu/AIS/CCH07/1.0">\n      <n0:MRN>${t.mrn}</n0:MRN>\n      <n0:LRN>${t.lrn}</n0:LRN>\n      <n0:proposedAmendmentReplyMessage>${t.ans}</n0:proposedAmendmentReplyMessage>${t.rem?`\n      <n0:remarks>${esc(t.rem)}</n0:remarks>`:''}\n    </n0:CCH07>\n`);
+ if(t.reply==='CCH46')return env(g,d,'106064','http://vam.gov.hu/AES','http://ecs.dgtaxud.ec#CCH46','HU0001087662',`    <n0:CCH46 xmlns:n0="http://ecs.dgtaxud.ec">\n      <messageSender>GAZD.HU</messageSender>\n      <messageRecipient>NECA.HU</messageRecipient>\n      <preparationDateAndTime>${utcStamp(d)}</preparationDateAndTime>\n      <messageIdentification>M${utcStamp(d).replace(/[-:T]/g,'')}46</messageIdentification>\n      <messageType>CCH46</messageType>\n      <MRN>${t.mrn}</MRN>\n      <CustomsOfficeOfExport><referenceNumber>${t.office}</referenceNumber></CustomsOfficeOfExport>\n      <Declarant><identificationNumber>HU0002165253</identificationNumber></Declarant>\n${t.docs.map((x,i)=>`      <Document><sequenceNumber>${i+1}</sequenceNumber><type>${x.type}</type><referenceNumber>${esc(x.ref||'-')}</referenceNumber></Document>`).join('\n')}\n      <!-- vázlat: a csatolmányok a KKK2 AttachmentEnvelope-ban mennek, mint a CC446-nál -->\n    </n0:CCH46>\n`);
+ if(t.reply==='IM483')return env(g,d,'10000231','http://vam.gov.hu/EVAM','http://schemas.nav.gov.hu/EVAM/IM483/1.0#IM483','HU0000005582',`    <n0:IM483 xmlns:n0="http://schemas.nav.gov.hu/EVAM/IM483/1.0">\n      <n0:UCR>${t.ucr}</n0:UCR>\n      <n0:LRN>${t.lrn}</n0:LRN>\n      <n0:EVAM_ID>${t.mrn}</n0:EVAM_ID>\n${t.docs.map((x,i)=>`      <n0:AdditionalInformation><!-- vázlat --><Type>${x.type}</Type><ReferenceNumber>${esc(x.ref)}</ReferenceNumber></n0:AdditionalInformation>`).join('\n')}\n    </n0:IM483>\n`);
+ return ''}
+function tdDraw(){const n=tdOpen();$('#nav-todo').textContent=n||'';$('#td-title').textContent=n?`Teendők: ${n} válaszra váró NAV-üzenet`:'Teendők: nincs válaszra váró NAV-üzenet';
+ $('#td-body').innerHTML=INBOX.map(t=>`<tr data-id="${t.id}" style="cursor:pointer;${t.id===tdSel?'background:var(--panel)':''}"><td data-l="Bejövő"><b>${esc(t.in)}</b><br><span class="note">${esc(t.kind)}</span></td><td data-l="Eset / MRN"><b>${esc(t.c)}</b><br><span class="mono">${esc(t.mrn)}</span></td><td data-l="Határidő">${esc(t.due||'—')}</td><td data-l="Válasz">${t.st==='vár'?`<span class="tag t-warn">${esc(t.reply)} vár</span>`:t.st==='elküldve'?`<span class="tag t-ok">${esc(t.reply)} elküldve</span>`:t.st==='kész'?'<span class="tag t-ok">előkészítve</span>':'<span class="tag t-mut">nincs válasz</span>'}</td></tr>`).join('');
+ const t=INBOX.find(x=>x.id===tdSel);let h=`<h3>${esc(t.in)} · ${esc(t.kind)} · ${esc(t.c)}</h3><p class="note">MRN <span class="mono">${esc(t.mrn)}</span> · LRN <span class="mono">${esc(t.lrn)}</span>${t.due?' · határidő '+esc(t.due):''}</p><div class="ai" style="margin:8px 0 12px"><p>${esc(t.txt)}</p></div>`;
+ if(t.reply==='CC446'||t.reply==='CCH46'||t.reply==='IM483'){h+=`<h3>Kért okmányok</h3><div style="display:grid;gap:10px">${t.docs.map((d,i)=>{const f=t.files[i];return `<div style="border:1px solid var(--line);border-radius:8px;padding:10px"><div class="row" style="justify-content:space-between"><span><b class="mono">${esc(d.type)}</b> ${esc(d.desc)}${d.ref?` · <span class="mono">${esc(d.ref)}</span>`:''}</span>${f?`<span class="tag ${f.test?'t-acc':'t-ok'}">${f.test?'tesztokmány':'feltöltve'}</span>`:'<span class="tag t-bad">hiányzik</span>'}</div>${f?`<p class="note" style="margin:6px 0 0">${esc(f.name)} · ${Math.max(1,Math.round(f.size/1024))} kB${f.desc?' · '+esc(f.desc):''}</p>`:''}<div class="row" style="margin-top:8px"><input type="file" data-up="${i}" accept="application/pdf,image/jpeg,image/png"><button data-tp="${i}">Tesztokmány generálása</button></div></div>`}).join('')}</div>
+ <div class="row" style="margin-top:12px"><button id="td-ai">AI-javaslat: okmányok párosítása</button><span class="note" id="td-ai-r"></span></div>`}
+ if(t.reply==='CCH07'){h+=`<h3>Javasolt módosítás</h3><div class="scroll"><table><thead><tr><th>Adat</th><th>Beküldött</th><th>Javasolt</th></tr></thead><tbody>${t.chg.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><b>${esc(r[2])}</b></td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:10px"><div class="sw" role="group" aria-label="Döntés" id="td-ans"><button data-a="ACCEPTED" aria-pressed="${t.ans==='ACCEPTED'}">Elfogadom</button><button data-a="REJECTED" aria-pressed="${t.ans==='REJECTED'}">Elutasítom</button></div></div>
+ <label class="f" style="margin-top:10px">Megjegyzés <small>legfeljebb 512 karakter</small><textarea id="td-rem" rows="3" maxlength="512" style="width:100%;font:14px Manrope,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">${esc(t.rem)}</textarea></label>
+ <div class="row" style="margin-top:10px"><button id="td-ai">AI-összefoglaló és megjegyzés-javaslat</button><span class="note" id="td-ai-r"></span></div>`}
+ if(t.in==='CC460'&&t.kind==='áru')h+=`<h3>Áruvizsgálat</h3><p>Helyszín: ${esc(t.place)}. Határidő: ${esc(t.due)}.</p><p class="note">Erre nincs XML-válasz: az árut kell előkészíteni. A rendszer ezután CC429 áruátengedést vagy CC451 elutasítást vár.</p><div class="row"><button class="pri" id="td-ready" ${t.st==='kész'?'disabled':''}>Áru előkészítve, rögzítés a naplóban</button></div>`;
+ if(t.in==='CCH19')h+=`<p class="note">Tájékoztató üzenet, a NAV nem vár rá választ. A feldolgozás a kézi ágon folytatódik.</p>`;
+ if(t.reply){const x=replyXml(t);h+=`<div class="row" style="justify-content:space-between;margin:14px 0 6px"><h3 style="margin:0">${esc(t.reply)} XML</h3><span class="note">${t.reply==='CC446'?'séma: AIS 1.7 + AttachmentEnvelope':'vázlat'}</span></div><pre id="td-xml" style="max-height:300px"></pre><div class="row" style="margin-top:10px"><button class="acc" id="td-send" ${t.st==='elküldve'?'disabled':''}>Küldés most</button><button id="td-copy">Másolás</button></div><p class="err" id="td-msg"></p>`;$('#td-det').innerHTML=h;$('#td-xml').textContent=x}else $('#td-det').innerHTML=h;
+ bindTd(t)}
+function bindTd(t){const D=$('#td-det');
+ D.querySelectorAll('input[data-up]').forEach(inp=>inp.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{t.files[+inp.dataset.up]={name:f.name,mime:f.type||'application/octet-stream',b64:await fileToB64(f),size:f.size,blob:f};tdDraw()}catch(err){alertMsg(err.message)}}));
+ D.querySelectorAll('button[data-tp]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.tp;t.files[i]=testPdf(t,t.docs[i]);tdDraw()}));
+ const ans=D.querySelector('#td-ans');if(ans)ans.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;t.ans=b.dataset.a;t.rem=$('#td-rem').value;tdDraw()});
+ const rem=D.querySelector('#td-rem');if(rem)rem.addEventListener('change',()=>{t.rem=rem.value.slice(0,512);tdDraw()});
+ const rd=D.querySelector('#td-ready');if(rd)rd.addEventListener('click',()=>{t.st='kész';log(new Date(),`[TEENDŐ] ${t.in} áruvizsgálat  MRN=${t.mrn}  áru előkészítve: ${t.place}`);renderLog();tdDraw()});
+ const cp=D.querySelector('#td-copy');if(cp)cp.addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#td-xml').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
+ const sd=D.querySelector('#td-send');if(sd)sd.addEventListener('click',()=>{const m=$('#td-msg');if(t.reply!=='CCH07'){const miss=t.docs.filter((d,i)=>!t.files[i]);if(miss.length){m.textContent='Hiányzik: '+miss.map(d=>d.type).join(', ')+'. Tölts fel okmányt, vagy generálj tesztokmányt.';return}}
+  const g=uuid(),tm=new Date();t.st='elküldve';log(tm,`[T1] Upload kezdete  message.ID=${g}  ${t.reply}  MRN=${t.mrn}  csatolmány=${Object.keys(t.files).length}`);log(tm,'[T1] Upload vége  status.ID=0');log(new Date(tm.getTime()+40000),`[DL] Download  CCH29  RelatesTo=uuid:${g}`);renderLog();tdDraw();$('#td-msg').innerHTML='<span class="t-ok">Elküldve (szimuláció). CCH29 nyugta érkezett; a feldolgozás a kézi ágon folytatódik.</span>'});
+ const ai=D.querySelector('#td-ai');if(ai)ai.addEventListener('click',()=>tdAi(t))}
+const alertMsg=m=>{const e=$('#td-msg')||$('#td-ai-r');if(e)e.textContent=m};
+async function tdAi(t){const out=$('#td-ai-r');if(!aiOn()){out.innerHTML='<span class="err">Az AI ki van kapcsolva a Beállításokban.</span>';return}
+ if(t.reply==='CCH07'){const prompt=`Vámügyi ügyintéző asszisztense vagy. A NAV meghallgatási értesítésben (CC403) az alábbi módosítást javasolta egy import vám-árunyilatkozaton:\n${t.chg.map(r=>`- ${r[0]}: ${r[1]} → ${r[2]}`).join('\n')}\nA NAV szövege: "${t.txt}"\nFoglald össze 2 mondatban, mit jelent a módosítás a vámterhekre nézve, és írj egy legfeljebb 300 karakteres, udvarias megjegyzést a CCH07 válaszba elfogadás esetére. Döntést ne hozz. Válaszolj kizárólag JSON-nal: {"osszefoglalo":string,"megjegyzes":string}`;
+  if(!SMP){t.rem='A javasolt tömegadatokat a mérési jegyzőkönyv alapján elfogadjuk.';out.innerHTML='<span class="note">Az AI ebben a nézetben nem érhető el; mintajavaslat került a megjegyzésbe. Élesben Gemini.</span>';tdDraw();return}
+  out.textContent='AI dolgozik…';try{const r=await SMP.json(prompt,{modelTier:'quick'});t.rem=String(r.megjegyzes||'').slice(0,512);tdDraw();$('#td-ai-r').innerHTML='<span class="t-ok">'+esc(String(r.osszefoglalo||''))+'</span>'}catch(e){out.innerHTML='<span class="err">'+esc(errTxt(e))+'</span>'}return}
+ const up=t.docs.map((d,i)=>({i,d,f:t.files[i]}));const imgs=up.filter(o=>o.f&&o.f.blob&&/^image\//.test(o.f.mime));
+ const prompt=`Vámügyi asszisztens vagy. A NAV ezeket az okmányokat kérte: ${t.docs.map((d,i)=>`[${i}] ${d.type} ${d.desc}${d.ref?' ('+d.ref+')':''}`).join('; ')}. Feltöltött fájlok: ${up.filter(o=>o.f).map(o=>`[${o.i}] ${o.f.name}`).join('; ')||'nincs'}.${imgs.length?' A csatolt képek sorrendben: '+imgs.map(o=>o.f.name).join(', ')+'.':''}\nMinden kért okmányhoz írd meg, hogy a hozzá rendelt fájl valóban megfelelőnek látszik-e, és adj legfeljebb 100 karakteres leírást a válaszüzenetbe. Ha nincs fájl, írd, mi kellene. Válaszolj kizárólag JSON-tömbbel: [{"index":number,"megfelel":"igen"|"nem"|"nem eldönthető","leiras":string,"megjegyzes":string}]`;
+ const apply=list=>{let txt=[];(Array.isArray(list)?list:[]).forEach(r=>{const i=+r.index;if(t.files[i])t.files[i].desc=String(r.leiras||'').slice(0,100);txt.push(`${t.docs[i]?t.docs[i].type:'?'}: ${String(r.megfelel||'')} – ${String(r.megjegyzes||'')}`)});tdDraw();$('#td-ai-r').innerHTML='<span class="t-ok">'+txt.map(esc).join('<br>')+'</span>'};
+ if(!SMP){apply(t.docs.map((d,i)=>({index:i,megfelel:t.files[i]?(t.files[i].test?'igen':'nem eldönthető'):'nem',leiras:d.desc+(d.ref?' '+d.ref:''),megjegyzes:t.files[i]?'Fájlnév alapján párosítva (helyi javaslat, AI nélkül).':'Fájl kell hozzá.'})));return}
+ out.textContent='AI dolgozik…';try{apply(await SMP.json(prompt,{images:imgs.length?imgs.map(o=>o.f.blob):undefined}))}catch(e){out.innerHTML='<span class="err">'+esc(errTxt(e))+'</span>'}}
+$('#td-body').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;tdSel=tr.dataset.id;tdDraw()});
+tdDraw();
+
+/* ===== Beküldési profilok és jogosultság-ellenőrzés ===== */
+const CHURI={AES:'http://vam.gov.hu/AES',AIS:'http://vam.gov.hu/AIS',EVAM:'http://vam.gov.hu/EVAM'};
+const PROFILES=[{ch:'AES',msg:'CC515C',user:'106064',eori:'HU0001087662',pw:true,st:null,probe:'AES-P01'},{ch:'AES',msg:'CC615C',user:'10000519',eori:'HU0002165615',pw:true,st:null,probe:'AES-P03'},{ch:'AIS',msg:'CC415, CC446, CCH07 (CCI is)',user:'10000242',eori:'HU0000915681',pw:true,st:null,probe:'AIS-P01'},{ch:'EVAM',msg:'IM415, IM483',user:'10000231',eori:'HU0000005582',pw:true,st:null,probe:'H7-P01'}];
+const pfTag=p=>!p.st?'<span class="tag t-mut">nincs ellenőrizve</span>':p.st.ok?'<span class="tag t-ok">rendben</span>':`<span class="tag t-bad">${esc(p.st.short)}</span>`;
+function pfDraw(){$('#pf-body').innerHTML=PROFILES.map((p,i)=>`<tr><td data-l="Csatorna"><b>${esc(p.ch)}</b><br><span class="note">${esc(p.msg)}</span></td><td data-l="Felhasználó" class="mono">user:${esc(p.user)}</td><td data-l="Képviselt" class="mono">eori:${esc(p.eori)}</td><td data-l="Jelszó">${p.pw?'<span class="tag t-ok">beállítva</span>':'<span class="tag t-warn">hiányzik</span>'}</td><td data-l="Jogosultság">${pfTag(p)}</td><td>${i>3?`<button data-del="${i}">Törlés</button>`:''}</td></tr>`).join('')}
+$('#pf-body').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;PROFILES.splice(+b.dataset.del,1);pfDraw();$('#pf-res').innerHTML=''});
+$('#pf-user').addEventListener('input',()=>{$('#pf-env').textContent='KKK2_PASS_'+($('#pf-user').value.trim()||'…')});
+$('#pf-add').addEventListener('click',()=>{const u=$('#pf-user').value.trim(),e=$('#pf-eori').value.trim().toUpperCase(),m=$('#pf-msg').value.trim(),ch=$('#pf-ch').value,out=$('#pf-add-r');
+ if(!/^\d{3,12}$/.test(u)){out.innerHTML='<span class="err">A KKK2-felhasználónév csak számjegyekből áll.</span>';return}
+ if(!/^[A-Z]{2}[A-Z0-9]{1,15}$/.test(e)){out.innerHTML='<span class="err">Az EORI formátuma: országkód és legfeljebb 15 karakter, pl. HU0000000000.</span>';return}
+ if(PROFILES.some(p=>p.user===u&&p.ch===ch&&p.eori===e)){out.innerHTML='<span class="err">Ez a profil már szerepel.</span>';return}
+ PROFILES.push({ch,msg:m||'—',user:u,eori:e,pw:false,st:null,probe:{AES:'AES-P01',AIS:'AIS-P01',EVAM:'H7-P01'}[ch]});out.innerHTML=`<span class="t-ok">Hozzáadva. Állítsd be a <span class="mono">KKK2_PASS_${esc(u)}</span> változót a Netlify-on, majd futtasd a jogosultság-ellenőrzést.</span>`;pfDraw()});
+function pfProbe(p){const steps=[];const fail=(s,short,txt,fix)=>{steps.push([s,'bad',txt]);p.st={ok:false,short,fix};return steps};
+ if(!p.pw)return fail('Jelszó','jelszó hiányzik','A KKK2_PASS_'+p.user+' környezeti változó nincs beállítva.','Állítsd be a jelszót a Netlify-on.');
+ steps.push(['ConnectionTest','ok','status.ID=0: a felhasználó azonosítva, tesztfelhasználó (nincs 507-es hiba).']);
+ if(p.eori==='HU9999999999'||!CL.some(c=>c[0]===p.eori))return fail('Képviselet','InvalidDelegation',`A próbaüzenetre VPFault InvalidDelegation jött: user:${p.user} nem küldhet eori:${p.eori} nevében.`,'Képviseleti meghatalmazás kell a tesztkörnyezetben (NAV Helpdesk).');
+ steps.push([`Csatornajog (${p.ch})`,'ok',`A ${p.probe} próbaüzenetre Receive nyugta jött a ${CHURI[p.ch]} csatornán.`]);
+ steps.push(['Képviselet','ok',`OnBehalfOf eori:${p.eori} elfogadva (Delivery nyugta).`]);p.st={ok:true};return steps}
+$('#pf-check').addEventListener('click',()=>{const t=new Date();const res=PROFILES.map(p=>({p,steps:pfProbe(p)}));
+ res.forEach(r=>{log(t,`[JOG] user:${r.p.user} ${r.p.ch} eori:${r.p.eori}  ${r.p.st.ok?'rendben':r.p.st.short}`)});renderLog();pfDraw();
+ const bad=res.filter(r=>!r.p.st.ok);$('#st-conn-r').textContent=bad.length?`${bad.length} profilnál hiba van (szimuláció).`:'Minden profil rendben (szimuláció).';
+ $('#pf-res').innerHTML=res.map(r=>`<div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px"><b>${esc(r.p.ch)}</b> · <span class="mono">user:${esc(r.p.user)} → eori:${esc(r.p.eori)}</span><ol class="steps" style="margin-top:6px">${r.steps.map(s=>`<li><span class="${s[1]==='ok'?'t-ok':'t-bad'}"><b>${s[1]==='ok'?'✓':'!'}</b></span><span><b>${esc(s[0])}:</b> ${esc(s[2])}</span></li>`).join('')}</ol>${r.p.st.ok?'':`<p class="note" style="margin:4px 0 0">Teendő: ${esc(r.p.st.fix)}</p>`}</div>`).join('')});
+pfDraw();
+let tcF='all';
+const tcDraw=()=>{const q=$('#tc-q').value.trim().toLowerCase();$('#tc-body').innerHTML=CASES.filter(c=>(tcF==='all'||c.t===tcF)&&(!q||JSON.stringify(c).toLowerCase().includes(q))).map(c=>{const r=RESULTS[c.id];return `<tr><td data-l="Azonosító"><b>${esc(c.id)}</b><br><span class="tag ${c.t==='poz'?'t-acc':'t-mut'}">${c.t==='poz'?'pozitív':'negatív'}</span></td><td data-l="Ág / üzenet">${esc(c.ag)} · ${esc(c.msg)}</td><td data-l="Leírás">${esc(c.d)}</td><td data-l="Elvárt lánc"><div class="chain">${c.ch.map(s=>`<span class="st">${esc(s)}</span>`).join('')}</div></td><td data-l="Utolsó eredmény">${r?resTag(r):'<span class="tag t-mut">még nem futott</span>'}</td></tr>`}).join('')};
+$('#tc-filter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tcF=b.dataset.f;$('#tc-filter').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));tcDraw()});
+$('#tc-q').addEventListener('input',tcDraw);
+
+let running=false;
+$('#run-go').addEventListener('click',()=>{if(running)return;running=true;const n=+$('#run-n').value;const devs=n===100?{17:'amount',76:'timeout',92:'amount'}:{3:'amount'};const list=runSet(n,devs);let i=0;$('#run-state').textContent='Beküldés és válaszgyűjtés folyamatban…';
+const tick=()=>{i=Math.min(n,i+Math.max(1,Math.round(n/25)));$('#run-bar').style.width=(i/n*100)+'%';drawRun(list.slice(0,i),'Futás folyamatban');if(i<n){setTimeout(tick,120)}else{running=false;LAST=list;list.forEach(r=>RESULTS[r.c.id]=r);drawRun(list,'Új futás');$('#run-state').textContent='Kész. A jegyzőkönyv a Jegyzőkönyv oldalon készíthető el ebből a futásból.';ovDraw();tcDraw();renderLog();if(window.jkReset)jkReset()}};tick()});
+
+
+/* ===== Jegyzőkönyv: elvárt működés, XML, AI, dokumentum ===== */
+const STEPDESC={Receive:'Receive nyugta a beküldött GUID-ra',Delivery:'Delivery nyugta (a rendszer átvette)',CC528C:'CC528C: MRN kiosztva',CC529C:'CC529C: kiviteli áruátengedés',CC628C:'CC628C: EXS elfogadva',CC428:'CC428: elfogadás, MRN 26HU…R formában',CC429:'CC429: áruátengedés',CCH10:'CCH10: vámkiszabás',IMH29:'IMH29: H7 regisztrálva',IM428:'IM428: elfogadás, MRN',IM429:'IM429: áruátengedés',IMH10:'IMH10: kiszabás (kezelési díj is)','CC460 okmány':'CC460: okmánybekérés (N380, Y160)','CC446 → CCH29':'CC446 válasz a kért okmányokkal, CCH29 nyugta','CC446 → CD916':'CC446 hiányos válasz, CD916 elutasítás','CD916':'CD916: elutasítás hibalistával'};
+const EXP={};
+CASES.forEach(c=>{const last=c.ch[c.ch.length-1];let vals;
+ if(c.t==='poz'){vals=c.ch.map(x=>STEPDESC[x]||x);if(c.duty)vals.push('Kiszabott összegek tételsoron: '+Object.entries(c.duty).map(([k,v])=>`${k} ${huf(v)} Ft`).join(', ')+'; vám összesen 100 Ft-ra kerekítve ('+huf(Math.round(((c.duty.A00||0)+(c.duty.A30||0))/100)*100)+' Ft)');}
+ else vals=['Elutasítás: '+last,c.ch.includes('CC428')?'Az MRN a CC428-ban már kiosztott, a válasz elutasítva':'Nem keletkezik MRN','A hibaüzenet a beküldött GUID-ra hivatkozik'];
+ EXP[c.id]={pre:c.t==='poz'?'Az ügyfelek léteznek a tesztrendszerben, a meghatalmazás érvényes; 7-es szállítási mód, előzmény nélkül.':'Szándékos hiba a bemenetben: '+c.d+'.',vals,to:30,tol:c.duty?1:0}});
+let jkSel=CASES[0].id;
+const expDraw=()=>{
+ $('#jk-exp-body').innerHTML=CASES.map(c=>{const e=EXP[c.id];return `<tr data-id="${esc(c.id)}" style="cursor:pointer;${c.id===jkSel?'background:var(--panel)':''}"><td data-l="Eset"><b>${esc(c.id)}</b><br><span class="note">${esc(c.d)}</span></td><td data-l="Elvárt lánc"><div class="chain">${c.ch.map(x=>`<span class="st">${esc(x)}</span>`).join('')}</div></td><td data-l="Elvárt értékek"><span class="note">${esc(e.vals.length)} feltétel · ${e.to} perc${e.tol?` · tűrés ${e.tol}%`:''}</span></td></tr>`}).join('');
+ const c=CASES.find(x=>x.id===jkSel),e=EXP[jkSel];
+ $('#jk-exp-edit').innerHTML=`<h3>${esc(c.id)} · ${esc(c.ag)} ${esc(c.msg)} <span class="tag ${c.t==='poz'?'t-acc':'t-mut'}">${c.t==='poz'?'pozitív':'negatív'}</span></h3><p class="note">${esc(c.d)}</p>
+<label class="f" style="margin-top:10px">Előfeltétel<textarea id="jk-pre" rows="2" style="width:100%;font:14px Manrope,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">${esc(e.pre)}</textarea></label>
+<label class="f" style="margin-top:10px">Elvárt működés <small>soronként egy ellenőrzött feltétel</small><textarea id="jk-vals" rows="7" style="width:100%;font:13px/1.5 'JetBrains Mono',monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">${esc(e.vals.join('\n'))}</textarea></label>
+<div class="row" style="margin-top:10px"><label class="f">Időkorlát (perc)<input id="jk-to" inputmode="numeric" value="${e.to}" style="width:7em"></label><label class="f">Összegtűrés (%)<input id="jk-tol" inputmode="numeric" value="${e.tol}" style="width:7em"></label></div>
+<div class="row" style="margin-top:12px"><button class="pri" id="jk-save">Mentés</button><span class="note" id="jk-saved"></span></div>
+<p class="note" style="margin-top:10px">A pozitív ág elvárása a teljes válaszlánc az áruátengedésig; a negatív ágé a pontos hibakód. Összegnél a NAV által kiszabott értéket a tűrésen belül veti össze.</p>`;
+ $('#jk-save').addEventListener('click',()=>{const to=$('#jk-to').value.trim(),tol=$('#jk-tol').value.trim();if(!/^\d+$/.test(to)||!/^\d+(,\d+)?$/.test(tol)){$('#jk-saved').innerHTML='<span class="err">Az időkorlát egész perc, a tűrés szám legyen.</span>';return}
+  EXP[jkSel]={pre:$('#jk-pre').value.trim(),vals:$('#jk-vals').value.split('\n').map(x=>x.trim()).filter(Boolean),to:+to,tol:+tol.replace(',','.')};expDraw();$('#jk-saved').innerHTML='<span class="t-ok">Mentve. A következő futás és jegyzőkönyv ezzel számol.</span>'});
+};
+$('#jk-exp-body').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;jkSel=tr.dataset.id;expDraw()});
+
+/* XML-készítés */
+const BIKE={TW:['Formosa Cycle Works Co., Ltd.','No. 88, Gongye Rd.','40755','Taichung','FCW2026-11-0457'],US:['Lakeshore Bicycle Company Inc.','1200 W Fulton Street','60607','Chicago','LBC-INV-26-3318'],CN:['Jiangnan Velo Manufacturing Co., Ltd.','No. 16 Xinghu Road','215000','Suzhou','JVM-2026-11-0921']};
+const env=(g,d,user,to,type,eori,body)=>`<?xml version="1.0" encoding="UTF-8"?>\n<vp:VPEnvelope xmlns:vp="http://schemas.vam.gov.hu/VPEnvelope/1.0">\n  <vp:Header>\n    <vp:MessageID>uuid:${g}</vp:MessageID>\n    <vp:MessageType>${type}</vp:MessageType>\n    <vp:From>user:${user}</vp:From>\n    <vp:To>${to}</vp:To>\n    <vp:OnBehalfOf>eori:${eori}</vp:OnBehalfOf>\n    <vp:Created>${locStamp(d)}</vp:Created>\n  </vp:Header>\n  <vp:Body>\n${body}  </vp:Body>\n</vp:VPEnvelope>`;
+function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&&c.pref)||'100',u=c&&c.u190;return `    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">
+      <n0:msgType>H1</n0:msgType>
+      <n0:ImportOperation>
+        <LRN>${l}</LRN>
+        <declarationType>IM</declarationType>
+        <additionalDeclarationType>A</additionalDeclarationType>
+        <languageCode>HU</languageCode>
+      </n0:ImportOperation>
+      <n0:Authorisation>
+        <sequenceNumber>1</sequenceNumber>
+        <type>SDE</type>
+        <referenceNumber>HUSDE015000N6000184389</referenceNumber>
+        <holderOfTheAuthorisation>HU0000005582</holderOfTheAuthorisation>
+      </n0:Authorisation>
+      <n0:CustomsOfficeLodgement><referenceNumber>HU121000</referenceNumber></n0:CustomsOfficeLodgement>
+      <n0:CustomsOfficeOfPresentation><referenceNumber>HU121000</referenceNumber></n0:CustomsOfficeOfPresentation>
+      <n0:SupervisingCustomsOffice><referenceNumber>HU102000</referenceNumber></n0:SupervisingCustomsOffice>
+      <n0:Importer><identificationNumber>HU0000008828</identificationNumber></n0:Importer>
+      <n0:Declarant>
+        <identificationNumber>HU0000005582</identificationNumber>
+        <ContactPerson><sequenceNumber>1</sequenceNumber><name>Gobbi Hilda</name><phoneNumber>36301234567</phoneNumber><eMailAddress>a@b.com</eMailAddress></ContactPerson>
+      </n0:Declarant>
+      <n0:Representative><identificationNumber>HU0002165633</identificationNumber><status>2</status></n0:Representative>
+      <n0:GoodsShipment>
+        <natureOfTransaction>11</natureOfTransaction>
+        <totalAmountInvoiced>1000</totalAmountInvoiced>
+        <invoiceCurrency>EUR</invoiceCurrency>
+        <Seller>
+          <name>${b[0]}</name>
+          <Address><streetAndNumber>${b[1]}</streetAndNumber><postcode>${b[2]}</postcode><city>${b[3]}</city><country>${o}</country></Address>
+        </Seller>
+        <DeliveryTerms><incotermCode>DDP</incotermCode><location>Budapest</location><country>HU</country></DeliveryTerms>
+        <CountryOfDispatch><countryOfDispatch>${o}</countryOfDispatch></CountryOfDispatch>
+        <Destination><countryOfDestination>HU</countryOfDestination></Destination>
+        <SupportingDocument><sequenceNumber>1</sequenceNumber><type>N380</type><referenceNumber>${b[4]}</referenceNumber><documentLineItemNumber>1</documentLineItemNumber></SupportingDocument>
+        <Consignment>
+          <containerIndicator>0</containerIndicator>
+          <modeOfTransportAtTheBorder>7</modeOfTransportAtTheBorder>
+          <grossMass>34</grossMass>
+          <LocationOfGoods><typeOfLocation>A</typeOfLocation><qualifierOfIdentification>W</qualifierOfIdentification><GNSS><latitude>47.50831</latitude><longitude>19.10222</longitude></GNSS></LocationOfGoods>
+        </Consignment>
+        <GoodsShipmentItem>
+          <declarationGoodsItemNumber>1</declarationGoodsItemNumber>
+          <statisticalValue>365280</statisticalValue>
+          <Procedure><requestedProcedure>40</requestedProcedure><previousProcedure>00</previousProcedure><AdditionalProcedure><sequenceNumber>1</sequenceNumber><additionalProcedure>000</additionalProcedure></AdditionalProcedure></Procedure>
+          <Origin><countryOfOrigin>${org}</countryOfOrigin></Origin>
+          <Commodity>
+            <descriptionOfGoods>Férfi kerékpár golyóscsapággyal (városi, 28 col, alumínium váz)</descriptionOfGoods>
+            <CommodityCode>
+              <harmonizedSystemSubheadingCode>871200</harmonizedSystemSubheadingCode>
+              <combinedNomenclatureCode>30</combinedNomenclatureCode>
+              <taricCode>90</taricCode>${cn?`
+              <TaricAdditionalCode><sequenceNumber>1</sequenceNumber><taricAdditionalCode>B999</taricAdditionalCode></TaricAdditionalCode>`:''}
+            </CommodityCode>
+            <GoodsMeasure><grossMass>34</grossMass><netMass>28</netMass><supplementaryUnits>2</supplementaryUnits></GoodsMeasure>
+            <InvoiceLine><itemAmountInvoiced>1000</itemAmountInvoiced></InvoiceLine>
+            <CalculationOfTaxes>
+              <preference>${pref}</preference>
+              <DutiesAndTaxes><sequenceNumber>1</sequenceNumber><taxType>A00</taxType><methodOfPayment>H</methodOfPayment></DutiesAndTaxes>
+              <DutiesAndTaxes><sequenceNumber>2</sequenceNumber><taxType>B00</taxType><methodOfPayment>H</methodOfPayment></DutiesAndTaxes>${cn?`
+              <DutiesAndTaxes><sequenceNumber>3</sequenceNumber><taxType>A30</taxType><methodOfPayment>H</methodOfPayment></DutiesAndTaxes>`:''}
+            </CalculationOfTaxes>
+          </Commodity>
+          <Packaging><sequenceNumber>1</sequenceNumber><typeOfPackages>CT</typeOfPackages><numberOfPackages>2</numberOfPackages><shippingMarks>BIKE-1/2</shippingMarks></Packaging>
+${u?`          <SupportingDocument><sequenceNumber>1</sequenceNumber><type>U190</type><referenceNumber>US-ORIG-2026-3318</referenceNumber><documentLineItemNumber>1</documentLineItemNumber></SupportingDocument>
+`:''}          <AdditionalReference><sequenceNumber>1</sequenceNumber><type>Y160</type></AdditionalReference>
+          <CustomsValuation><valuationMethod>1</valuationMethod></CustomsValuation>
+          <AdditionalFiscalReference><sequenceNumber>1</sequenceNumber><role>FR1</role><VATIdentificationNumber>HU0000009201</VATIdentificationNumber></AdditionalFiscalReference>
+        </GoodsShipmentItem>
+      </n0:GoodsShipment>
+    </n0:CC415>
+`}
+const MUT={'NEG-13':'preference 300, de nincs U190 származási igazolás','NEG-14':'U190 és preference 300, a származás TW (a kedvezmény csak US-re él)','NEG-12':'A CC446 válaszban a kért N380 okmány nem szerepel','NEG-02':'From: user:10000999 (nem a bejelentkezett felhasználó)','NEG-03':'Kiviteli vámhivatal: HU999999','NEG-04':'Eljáráskód: 40 / 71 / F15','NEG-05':'Kért eljárás 10, ügylet jellege 99','NEG-06':'Belső érték: 151,00 EUR','NEG-07':'HS-kód: 220300 (sör, jövedéki)','NEG-08':'preparationDateAndTime időzónával (+01:00)','NEG-10':'OnBehalfOf: eori:HU9999999999','NEG-11':'Exportőr EORI: HU9999999999'};
+function genXml(c,g,l,d){
+ const m=MUT[c.id]?`    <!-- ${c.id}: ${MUT[c.id]} -->\n`:'';
+ if(c.bike)return env(g,d,'10000242','http://vam.gov.hu/AIS','http://schemas.nav.gov.hu/AIS/CC415/1.0#CC415','HU0000915681',(m?m:'')+bikeBody(c.bike,l,c));
+ if(c.ag==='AES'){const office=c.id==='NEG-03'?'HU999999':'HU140010',exp=c.id==='NEG-11'?'HU9999999999':'HU0001092419',prep=c.id==='NEG-08'?utcStamp(d)+'+01:00':utcStamp(d),beh=c.id==='NEG-10'?'HU9999999999':'HU0001087662',typ=c.msg;
+  return env(g,d,c.msg==='CC615C'?'10000519':'106064','http://vam.gov.hu/AES','http://ecs.dgtaxud.ec#'+typ,c.msg==='CC615C'?'HU0002165615':beh,m+`    <n0:${typ} xmlns:n0="http://ecs.dgtaxud.ec" PhaseID="AES1.0">\n      <messageSender>GAZD.HU</messageSender>\n      <messageRecipient>NECA.HU</messageRecipient>\n      <preparationDateAndTime>${prep}</preparationDateAndTime>\n      <messageIdentification>M${utcStamp(d).replace(/[-:T]/g,'')}${String(lrnSeq).slice(-2)}</messageIdentification>\n      <messageType>${typ}</messageType>\n      <ExportOperation>\n        <LRN>${l}</LRN>\n        <declarationType>EX</declarationType>\n        <additionalDeclarationType>A</additionalDeclarationType>\n      </ExportOperation>\n      <CustomsOfficeOfExport><referenceNumber>${office}</referenceNumber></CustomsOfficeOfExport>\n      <Exporter><identificationNumber>${exp}</identificationNumber></Exporter>\n      <GoodsShipment><Consignment><modeOfTransportAtTheBorder>7</modeOfTransportAtTheBorder></Consignment>…</GoodsShipment>\n    </n0:${typ}>\n`)}
+ if(c.ag==='AIS')return env(g,d,c.id==='NEG-02'?'10000999':'10000242','http://vam.gov.hu/AIS','http://schemas.nav.gov.hu/AIS/CC415/1.0#CC415','HU0000915681',m+`    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">\n      <n0:msgType>H1</n0:msgType>\n      <n0:ImportOperation><LRN>${l}</LRN><declarationType>IM</declarationType><additionalDeclarationType>A</additionalDeclarationType></n0:ImportOperation>\n      <n0:Importer><identificationNumber>HU0000008828</identificationNumber></n0:Importer>\n      <n0:GoodsShipment>\n        <totalAmountInvoiced>${c.id==='AIS-P02'?'151':'123'}</totalAmountInvoiced>\n        <Consignment><modeOfTransportAtTheBorder>7</modeOfTransportAtTheBorder></Consignment>\n        <GoodsShipmentItem><Procedure><requestedProcedure>40</requestedProcedure><previousProcedure>${c.id==='NEG-04'?'71':'00'}</previousProcedure></Procedure>…</GoodsShipmentItem>\n      </n0:GoodsShipment>\n    </n0:CC415>\n`);
+ return env(g,d,'10000231','http://vam.gov.hu/EVAM','http://schemas.nav.gov.hu/EVAM/IM415/1.0#IM415','HU0000005582',m+`    <n0:IM415 xmlns:n0="http://schemas.nav.gov.hu/EVAM/IM415/1.0">\n      <n0:Declaration><n0:MsgType>H7</n0:MsgType><n0:IsPreArrivaldeclaration>false</n0:IsPreArrivaldeclaration><n0:LRN>${l}</n0:LRN></n0:Declaration>\n      <n0:GoodsShipment>\n        <n0:GoodsShipmentItem>\n          <n0:Procedure><ProcedureCode>40</ProcedureCode><PreviousProcedureCode>00</PreviousProcedureCode></n0:Procedure>\n          <n0:Commodity><HSCode>${c.id==='NEG-07'?'220300':'940110'}</HSCode></n0:Commodity>\n          <n0:ValuationInformation><n0:IntrinsicValue><Currency>EUR</Currency><Amount>${c.id==='NEG-06'?'151.00':'42.90'}</Amount></n0:IntrinsicValue></n0:ValuationInformation>\n          <n0:AdditionalProcedure>${c.id==='H7-P02'?'F49':'F48'}</n0:AdditionalProcedure>\n          …\n        </n0:GoodsShipmentItem>\n      </n0:GoodsShipment>\n    </n0:IM415>\n`);
+}
+let PKG=[];
+function pkgBuild(n){PKG=[];const d=new Date();for(let i=0;i<n;i++){const c=CASES[i%CASES.length];let g=uuid(),l=lrn(c.msg==='IM415'?'H7':c.ag==='AES'?'EX':'IM');const prev=PKG[PKG.length-1];
+ if(c.id==='NEG-01'&&prev)g=prev.g;if(c.id==='NEG-09'){const p=[...PKG].reverse().find(x=>x.c.ag==='AIS');if(p)l=p.l}
+ PKG.push({c,g,l,x:genXml(c,g,l,new Date(d.getTime()+i*4000)),xsd:c.id==='NEG-08'?'bad':'ok'})}}
+let pkgSel=0;
+function pkgDraw(){const n=PKG.length,gu=new Set(PKG.map(p=>p.g)).size,lu=new Set(PKG.map(p=>p.l)).size,xb=PKG.filter(p=>p.xsd==='bad').length;
+ $('#jk-xkpis').innerHTML=[['XML',n,'beküldésre kész',true],['Egyedi GUID',gu+'/'+n,n-gu?'ismétlés csak a NEG-01-ben':'mind egyedi'],['Egyedi LRN',lu+'/'+n,n-lu?'ismétlés csak a NEG-09-ben':'mind egyedi'],['XSD',(n-xb)+'/'+n,xb?'a NEG-08 szándékos sémahiba':'mind érvényes']].map(k=>`<div class="kpi${k[3]?' hot':''}"><b>${esc(k[1])}</b><span>${esc(k[0])} · ${esc(k[2])}</span></div>`).join('');
+ const rows=PKG.slice(0,24);
+ $('#jk-xbody').innerHTML=rows.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer;${i===pkgSel?'background:var(--panel)':''}"><td data-l="#" class="n">${i+1}</td><td data-l="Eset"><b>${esc(p.c.id)}</b><br><span class="note">${esc(p.c.msg)}</span></td><td data-l="GUID / LRN" class="mono">${esc(p.g.slice(0,13))}…<br>${esc(p.l)}</td><td data-l="XSD">${p.xsd==='ok'?'<span class="tag t-ok">érvényes</span>':'<span class="tag t-warn">sémahiba (szándékos)</span>'}</td></tr>`).join('')+(n>rows.length?`<tr><td colspan="4" class="note">További ${n-rows.length} XML a csomagban.</td></tr>`:'');
+ const p=PKG[pkgSel];$('#jk-xprev-t').textContent=`${p.c.id} · ${p.c.msg}`;$('#jk-xprev').textContent=p.x}
+$('#jk-xbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;pkgSel=+tr.dataset.i;pkgDraw()});
+$('#jk-xgen').addEventListener('click',()=>{pkgBuild(+$('#jk-xn').value);pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw()});
+$('#jk-xcopy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#jk-xprev').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
+
+/* AI-bekötés */
+$('#jk-prompt').value='Vámügyi informatikai tesztelőként értékeled a NAV KKK2 ügyfél-tesztkörnyezetben lefutott regresszió eredményét. A bemenet esetenként tartalmazza az elvárt működést, a ténylegesen beérkezett válaszláncot és a szabályalapú összevetés döntését.\n\nA döntést (egyezett, eltérés, időtúllépés) ne változtasd meg. Minden eltérésre adj valószínű okot és javaslatot, és jelöld a súlyosságot (magas, közepes, alacsony). Csak a bemenetben szereplő tényekre hivatkozz; ha az ok nem állapítható meg, írd le, mi hiányzik hozzá. Írj 3–5 mondatos összegzést a jegyzőkönyvbe, magyarul, a megadott JSON-séma szerint.';
+const SCHEMA={type:'OBJECT',properties:{osszegzes:{type:'STRING'},elteresek:{type:'ARRAY',items:{type:'OBJECT',properties:{eset:{type:'STRING'},valoszinu_ok:{type:'STRING'},javaslat:{type:'STRING'},sulyossag:{type:'STRING',enum:['magas','közepes','alacsony']}},required:['eset','valoszinu_ok','javaslat','sulyossag']}},kovetkezo_lepesek:{type:'ARRAY',items:{type:'STRING'}}},required:['osszegzes','elteresek']};
+const aiInput=()=>{const devs=LAST.filter(r=>r.outcome!=='ok');return {futas:{idopont:logStamp(new Date(now.getTime()-3*3600e3)),kornyezet:'KKK2 UAT',esetszam:LAST.length,egyezett:LAST.length-devs.length},esetek:devs.map(r=>({eset:r.c.id,uzenet:r.c.msg,lrn:r.l,elvart:{lanc:r.c.ch,feltetelek:EXP[r.c.id].vals,idokorlat_perc:EXP[r.c.id].to,tures_szazalek:EXP[r.c.id].tol},tenyleges:{lanc:r.steps.map(s=>s.s),megjegyzes:r.note},dontes:r.outcome==='bad'?'eltérés':'időtúllépés'})),egyezo_esetek_osszesitve:Object.entries(LAST.filter(r=>r.outcome==='ok').reduce((a,r)=>(a[r.c.id]=(a[r.c.id]||0)+1,a),{})).map(([k,v])=>({eset:k,db:v}))}};
+const aiReqDraw=()=>{const body={systemInstruction:{parts:[{text:$('#jk-prompt').value}]},contents:[{role:'user',parts:[{text:JSON.stringify(aiInput())}]}],generationConfig:{responseMimeType:'application/json',responseSchema:SCHEMA,temperature:0.2}};
+ $('#jk-aireq').textContent='POST https://generativelanguage.googleapis.com/v1beta/models/{modell}:generateContent\nx-goog-api-key: ••••••••  (a Netlify környezeti változójából)\n\n'+JSON.stringify(body,(k,v)=>k==='text'&&typeof v==='string'&&v.startsWith('{')?JSON.parse(v):v,2)};
+$('#jk-prompt').addEventListener('input',aiReqDraw);
+let AIRES=null;
+const aiSim=()=>{const devs=LAST.filter(r=>r.outcome!=='ok');const byId={};devs.forEach(r=>{(byId[r.c.id]=byId[r.c.id]||[]).push(r)});
+ return {osszegzes:aiText(devs).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),elteresek:Object.entries(byId).map(([id,rs])=>rs[0].outcome==='bad'?{eset:id,valoszinu_ok:'A NAV az elfogadás napjának árfolyamával számolt, az elvárt összeg a számla dátumáéval készült.',javaslat:'Az elvárt összeget az elfogadás napjára érvényes árfolyammal kell számolni; utána újrafuttatás.',sulyossag:'közepes'}:{eset:id,valoszinu_ok:'A '+rs[0].c.ch.at(-1)+' válasz késett; ugyanennek az esetnek a többi példánya időben megérkezett.',javaslat:'Hosszabb időkorlát ennél az esetnél, ellenőrzés a következő futásban.',sulyossag:'alacsony'}),kovetkezo_lepesek:['Az eltérő esetek újrafuttatása a javítás után','A negatív esetek hibakódjainak rögzítése az elvárásokban']}};
+const aiRespDraw=()=>{if(!AIRES){$('#jk-airesp').innerHTML='<p class="note">Még nem futott próba-értékelés.</p>';return}
+ $('#jk-airesp').innerHTML=`<div class="ai"><p>${esc(AIRES.osszegzes)}</p></div><ul class="steps" style="margin-top:10px">${AIRES.elteresek.map(x=>`<li><span class="${x.sulyossag==='magas'?'t-bad':'t-warn'}"><b>!</b></span><span><b>${esc(x.eset)}</b> · ${esc(x.sulyossag)} · ${esc(x.valoszinu_ok)} <i>${esc(x.javaslat)}</i></span></li>`).join('')}</ul><p class="note" style="margin-top:8px">Szimulált válasz, a JSON-séma szerint ellenőrizve.</p>`};
+$('#jk-aitry').addEventListener('click',()=>{if(!$('#jk-aion').checked){$('#jk-aistate').innerHTML='<span class="err">Az AI-értékelés ki van kapcsolva.</span>';return}$('#jk-aistate').textContent='Kérés a szerveren keresztül…';setTimeout(()=>{AIRES=aiSim();$('#jk-aistate').innerHTML='<span class="t-ok">Válasz megérkezett, a séma szerint érvényes (szimuláció).</span>';aiRespDraw()},700)});
+
+
+/* ===== Számfejtési bontás és ellenőri vizsgálat ===== */
+const RATE=365.28;
+const euTaric=(code,orig,d)=>{const x=d||new Date();const sd=`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}`;return `https://ec.europa.eu/taxation_customs/dds2/taric/measures.jsp?Lang=hu&Taric=${encodeURIComponent(code)}&Area=${encodeURIComponent(orig)}&SimDate=${sd}&LangDescr=hu&Expand=true`};
+const euTaricHtml=(code,orig)=>`<p class="note" style="margin:6px 0 0">Eltérés esetén második forrás: <a href="${euTaric(code,orig)}" target="_blank" rel="noopener">EU TARIC, ${esc(code)} · ${esc(orig)} · mai nap</a>. Az EU-oldal gépi lekérdezést nem enged, ezért böngészőben nyílik meg; az eredményt az ellenőr rögzíti az indoklásban (pl. „EU TARIC egyezik: 14%, dömpingvám nincs”).</p>`;
+function calcBreak(c,factor){if(!c.bike)return null;const A=1000,base=Math.round(A*RATE),add=Math.round(base*factor)-base,omega=c.bike==='CN'?0.14:0.14;
+ const vr=c.pref==='300'&&c.u190&&!c.orig?0:0.14;const row=(b)=>{const vam=Math.round(b*vr),ad=c.bike==='CN'?Math.round(b*0.485):0,tot=Math.round((vam+ad)/100)*100,afaA=b+vam+ad,afa=Math.round(afaA*0.27);return {b,vam,ad,tot,afaA,afa}};
+ const e=row(base),n=row(base+add);const L=[['Számlaérték (A)','1 000 EUR','1 000 EUR',''],['Árfolyam (Δ)','365,28 Ft/EUR','365,28 Ft/EUR',''],['Hozzászámítás, levonás (ΣB)','0 Ft',huf(add)+' Ft',add?'+'+huf(add)+' Ft':''],['Vámalap','A × Δ ± ΣB',huf(e.b)+' Ft',huf(n.b)+' Ft'],['Vámtétel (Ω)',vr?'14%':'0% (preferencia 300, U190)',vr?'14%':'0%',''],['Vám tételsor (A00)',huf(e.vam)+' Ft',huf(n.vam)+' Ft',''],...(c.bike==='CN'?[['Dömpingvám (A30, 48,5%)',huf(e.ad)+' Ft',huf(n.ad)+' Ft','']]:[]),['Vám összesen (100 Ft-ra)',huf(e.tot)+' Ft',huf(n.tot)+' Ft',''],['Áfa-alap',huf(e.afaA)+' Ft',huf(n.afaA)+' Ft',''],['Áfa (B00, 27%)',huf(e.afa)+' Ft',huf(n.afa)+' Ft','']];
+ L[3]=['Vámalap (A × Δ ± ΣB)',huf(e.b)+' Ft',huf(n.b)+' Ft',add?'+'+String(Math.round(factor*1000-1000)/10).replace('.',',')+'%':''];
+ L.forEach(r=>{if(!r[3]&&r[1]!==r[2]&&r[2].endsWith('Ft')){const a=+r[1].replace(/\D/g,''),b2=+r[2].replace(/\D/g,'');if(a!==b2)r[3]=(b2>a?'+':'')+huf(b2-a)+' Ft'}});
+ const find=add?`Az árfolyam és a vámtétel egyezik, a vámalap ${huf(add)} Ft-tal magasabb: a NAV hozzászámítást vett figyelembe (AdditionsAndDeductions). DDP-nél a fuvar már az árban van, ezért ellenőrizni kell a beküldött XML és a CCH10 hozzászámítás-mezőjét. A vám összesen 100 Ft-ra kerekített, ezt az elvárásban is így kell számolni.`:'Nincs eltérés.';
+ return {rows:L,find,code:'8712003090',orig:c.bike}}
+const breakHtml=b=>`<table style="margin-top:6px;font-size:13px"><thead><tr><th>Elem</th><th>Elvárt</th><th>CCH10 (szimuláció)</th><th>Eltérés</th></tr></thead><tbody>${b.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="${r[3]?'t-bad':''}">${esc(r[3]||'—')}</td></tr>`).join('')}</tbody></table><p class="note" style="margin:6px 0 0">${esc(b.find)}</p>${b.code?euTaricHtml(b.code,b.orig):''}<p class="note" style="margin:4px 0 0">Az elvárt oszlop a NAV számfejtési képleteiből, a TARIC-vámtételből és az MNB-árfolyamból számolt. A CCH10-oszlop a prototípusban szimulált (az elvárt vámalap 7,6%-kal megnövelve); valódi futásban a NAV CCH10 üzenetének mezőiből töltődik.</p>`;
+const REVO=[['vizsg','Vizsgálat alatt'],['hibas','Hibás – megerősítve'],['rendben','Rendben – ellenőri döntéssel'],['elvaras','Elvárás javítandó']];
+const REV={};let rvSel=null;
+const autoPer=()=>{const per={};LAST.forEach(r=>{const p=per[r.c.id]=per[r.c.id]||{c:r.c,n:0,ok:0,bad:0,to:0,devs:[]};p.n++;p[r.outcome==='ok'?'ok':r.outcome==='bad'?'bad':'to']++;if(r.outcome!=='ok')p.devs.push(r)});return per};
+const autoTxt=p=>p.bad||p.to?`Hibás: ${p.bad?p.bad+' eltérés':''}${p.bad&&p.to?', ':''}${p.to?p.to+' időtúllépés':''} / ${p.n}`:`Rendben: ${p.ok}/${p.n}`;
+function rvDraw(){const per=autoPer();const ids=[...new Set([...Object.values(per).filter(p=>p.bad||p.to).map(p=>p.c.id),...Object.keys(REV)])];
+ $('#rv-body').innerHTML=ids.map(id=>{const p=per[id],r=REV[id];return `<tr><td data-l="Eset"><b>${esc(id)}</b></td><td data-l="Automatikus">${p?esc(autoTxt(p)):'—'}</td><td data-l="Ellenőri eredmény">${r?`<span class="tag ${r.res==='hibas'?'t-bad':r.res==='vizsg'?'t-warn':'t-ok'}">${esc(REVO.find(o=>o[0]===r.res)[1])}</span><br><span class="note">${esc(r.who)} · ${esc(r.at)}</span>`:'<span class="tag t-mut">nincs beadva</span>'}</td><td><button data-rv="${esc(id)}">${r?'Módosítás':'Beadás'}</button></td></tr>`}).join('')||'<tr><td colspan="4" class="note">Nincs hibás eset; felülvizsgálatra lent vehetsz fel esetet.</td></tr>';
+ $('#rv-add').innerHTML=Object.keys(per).filter(id=>!ids.includes(id)).map(id=>`<option>${esc(id)}</option>`).join('');
+ if(!rvSel){$('#rv-form').innerHTML='';return}
+ const p=per[rvSel],r=REV[rvSel]||{res:'vizsg',ind:'',who:$('#jk-who').value.trim()};const amt=p&&p.devs.find(d=>d.outcome==='bad'&&d.c.bike);
+ $('#rv-form').innerHTML=`<div style="border:1px solid var(--line);border-radius:8px;padding:12px"><h3 style="margin:0 0 6px">${esc(rvSel)} · ellenőri eredmény</h3>${p?`<p class="note" style="margin:0 0 8px">Automatikus: ${esc(autoTxt(p))}. ${p.devs.map(d=>esc(d.note)).join(' ')}</p>`:''}${amt?`<details open><summary class="note" style="cursor:pointer">Számfejtési bontás (NAV-képletek szerint)</summary>${breakHtml(calcBreak(amt.c,1.076))}</details>`:''}
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px;margin-top:10px"><label class="f">Ellenőri eredmény<select id="rv-res">${REVO.map(o=>`<option value="${o[0]}" ${o[0]===r.res?'selected':''}>${o[1]}</option>`).join('')}</select></label><label class="f">Ellenőr neve<input id="rv-who" value="${esc(r.who||'')}"></label></div>
+<label class="f" style="margin-top:10px">Indoklás<textarea id="rv-ind" rows="3" style="width:100%;font:14px Manrope,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">${esc(r.ind||'')}</textarea></label>
+<div class="row" style="margin-top:10px"><button class="pri" id="rv-save">Rögzítés</button><button id="rv-cancel">Mégse</button><span class="note" id="rv-msg"></span></div></div>`;
+ $('#rv-cancel').addEventListener('click',()=>{rvSel=null;rvDraw()});
+ $('#rv-save').addEventListener('click',()=>{const res=$('#rv-res').value,who=$('#rv-who').value.trim(),ind=$('#rv-ind').value.trim();
+  if(res!=='vizsg'&&(!who||ind.length<10)){$('#rv-msg').innerHTML='<span class="err">Az ellenőr neve és legalább egy mondatos indoklás kötelező.</span>';return}
+  if(!who){$('#rv-msg').innerHTML='<span class="err">Az ellenőr neve kötelező.</span>';return}
+  const at=logStamp(new Date());REV[rvSel]={res,who,ind,at};log(new Date(),`[ELLENŐR] ${rvSel}  ${REVO.find(o=>o[0]===res)[1]}  ${who}  ${ind.slice(0,80)}`);renderLog();rvSel=null;rvDraw();if(JK){$('#jk-paper').innerHTML=jkBuild()}})}
+$('#rv-body').addEventListener('click',e=>{const b=e.target.closest('button[data-rv]');if(!b)return;rvSel=b.dataset.rv;rvDraw()});
+$('#rv-addgo').addEventListener('click',()=>{const v=$('#rv-add').value;if(!v)return;rvSel=v;rvDraw()});
+/* Jegyzőkönyv */
+let JK=null,jkSeq=1;
+window.jkReset=()=>{JK=null;AIRES=null;for(const k in REV)delete REV[k];rvSel=null;rvDraw();aiReqDraw();aiRespDraw();$('#jk-paper').innerHTML='<p class="note">Új futás érkezett. A „Jegyzőkönyv generálása” gombbal ebből készül el.</p>'};
+function jkBuild(){
+ const t=new Date(),run=new Date(now.getTime()-3*3600e3),n=LAST.length,ok=LAST.filter(r=>r.outcome==='ok').length,devs=LAST.filter(r=>r.outcome!=='ok'),pct=Math.round(ok/n*1000)/10,thr=+$('#jk-thr').value,negOk=LAST.filter(r=>r.c.t==='neg').every(r=>r.outcome==='ok');
+ const per0=autoPer();const failIds=Object.values(per0).filter(p=>p.bad||p.to).map(p=>p.c.id);const revOk=failIds.length&&failIds.every(id=>REV[id]&&(REV[id].res==='rendben'||REV[id].res==='elvaras'));const revPending=failIds.some(id=>!REV[id]||REV[id].res==='vizsg');const revBad=Object.values(REV).some(r=>r.res==='hibas');
+ const autoPass=pct>=thr&&negOk;const pass=(autoPass||revOk)&&!revBad;const byRev=pass&&!autoPass||Object.keys(REV).length>0;const ai=$('#jk-aion').checked?(AIRES||aiSim()):null;
+ const id=`TJ-${utcStamp(t).slice(0,10).replace(/-/g,'')}-${String(jkSeq).padStart(3,'0')}`;
+ const per={};LAST.forEach(r=>{const p=per[r.c.id]=per[r.c.id]||{c:r.c,n:0,ok:0,bad:0,to:0,dur:[]};p.n++;p[r.outcome==='ok'?'ok':r.outcome==='bad'?'bad':'to']++;if(r.outcome==='ok')p.dur.push(r.dur)});
+ const who=$('#jk-who').value.trim()||'—';
+ JK={id,t,run,n,ok,devs,pct,thr,pass,ai,per,who};
+ return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">KKK2 vámos tesztpult</div><h1 style="font-size:28px;margin:2px 0 0">Tesztjegyzőkönyv</h1><div class="mono">${esc(id)}</div></div><span class="verdict ${pass?'t-ok':'t-bad'}">${pass?'MEGFELELT':'NEM FELELT MEG'}${byRev&&Object.keys(REV).length?'<br><small style="font-size:12px">ellenőri döntéssel</small>':''}</span></div>
+<h2>1. Bevezetés és főbb adatok</h2><div class="hd">
+<span>Futás időpontja</span><span>${esc(logStamp(run))}</span>
+<span>Jegyzőkönyv kelte</span><span>${esc(logStamp(t))}</span>
+<span>Környezet</span><span>NAV KKK2 ügyfél-tesztkörnyezet (UAT), <span class="mono">kkk.nav.gov.hu/teszt/2</span></span>
+<span>Csatornák</span><span>AES (CC515C, CC615C), AIS (CC415), EVAM (IM415)</span>
+<span>Sémák</span><span>AES 1.10 · AIS 1.7 · eKER 1.10</span>
+<span>Törzsadat</span><span>AIS törzsadatok 2026.11.28.</span>
+<span>Ellenőrzések</span><span>${CHK.map(c=>esc(c[0])+': '+esc(c[1])).join(' · ')}</span>
+<span>Esetszám</span><span>${n} beküldés, ${Object.keys(per).length} teszteset</span>
+</div>
+<h2>2. Tárgy és hatókör</h2><p>A beküldések a vámos szegmens pozitív és negatív ágait ellenőrzik. A pozitív ág AES-ben és AIS-ben 7-es szállítási móddal (helyhez kötött szállítóberendezés) fut, előzmény-ellenőrzés nélkül, az áruátengedésig és a CCH10/IMH10 vámkiszabásig. A negatív ág a szándékosan hibás bemenetre adott pontos hibakódot várja. Minden üzenet egyedi GUID-ot és LRN-t kapott, kivéve a NEG-01 és NEG-09 esetet, amelyek szándékosan ismétlik azokat.</p>
+<h2>3. Elvárt működés</h2><div class="scroll"><table><thead><tr><th>Eset</th><th>Előfeltétel</th><th>Elvárt működés</th></tr></thead><tbody>${Object.values(per).map(p=>{const e=EXP[p.c.id];return `<tr><td><b>${esc(p.c.id)}</b><br><span class="note">${esc(p.c.ag)} · ${esc(p.c.msg)} · ${p.c.t==='poz'?'pozitív':'negatív'}</span></td><td style="font-size:13px">${esc(e.pre)}</td><td style="font-size:13px">${e.vals.map(esc).join('<br>')}<br><span class="note">Időkorlát ${e.to} perc${e.tol?`, összegtűrés ${e.tol}%`:''}</span></td></tr>`}).join('')}</tbody></table></div>
+<h2>4. Eredmények</h2><p><b>${ok}</b> / ${n} beküldés zárult az elvárt módon (${String(pct).replace('.',',')}%); az elfogadási küszöb ${thr}%. A negatív esetek ${negOk?'mind':'nem mind'} az elvárt hibakóddal zárultak.</p>
+<div class="scroll"><table><thead><tr><th>Eset</th><th class="n">Példány</th><th class="n">Egyezett</th><th class="n">Eltérés</th><th class="n">Időtúllépés</th><th class="n">Átl. átfutás</th></tr></thead><tbody>${Object.values(per).map(p=>`<tr><td><b>${esc(p.c.id)}</b></td><td class="n">${p.n}</td><td class="n">${p.ok}</td><td class="n ${p.bad?'t-bad':''}">${p.bad}</td><td class="n ${p.to?'t-warn':''}">${p.to}</td><td class="n">${p.dur.length?Math.round(p.dur.reduce((a,b)=>a+b,0)/p.dur.length)+' perc':'—'}</td></tr>`).join('')}</tbody></table></div>
+<h2>5. Eltérések</h2>${devs.length?`<div class="scroll"><table><thead><tr><th>Eset / LRN</th><th>Elvárt</th><th>Tényleges</th></tr></thead><tbody>${devs.map(r=>`<tr><td><b>${esc(r.c.id)}</b><br><span class="mono">${esc(r.l)}</span><br><span class="mono note">uuid:${esc(r.g)}</span></td><td><div class="chain">${r.c.ch.map(x=>`<span class="st">${esc(x)}</span>`).join('')}</div></td><td>${chainHtml(r)}<p class="note" style="margin:4px 0 0">${esc(r.note)}</p>${r.outcome==='bad'&&r.c.bike?breakHtml(calcBreak(r.c,1.076)):''}</td></tr>`).join('')}</tbody></table></div>`:'<p>Nincs eltérés.</p>'}
+<h2>6. Ellenőri vizsgálat</h2>${Object.keys(REV).length?`<div class="scroll"><table><thead><tr><th>Eset</th><th>Automatikus</th><th>Ellenőri eredmény</th><th>Indoklás</th><th>Ellenőr, dátum</th></tr></thead><tbody>${Object.entries(REV).map(([id,r])=>`<tr><td><b>${esc(id)}</b></td><td>${per0[id]?esc(autoTxt(per0[id])):'—'}</td><td><b>${esc(REVO.find(o=>o[0]===r.res)[1])}</b></td><td style="font-size:13px">${esc(r.ind||'—')}</td><td>${esc(r.who)}<br><span class="note">${esc(r.at)}</span></td></tr>`).join('')}</tbody></table></div>${revPending?'<p class="note">Van hibás eset ellenőri döntés nélkül.</p>':''}`:`<p class="note">${failIds.length?'Ellenőri döntés még nincs beadva a hibás esetekre ('+esc(failIds.join(', '))+').':'Ellenőri felülvizsgálat nem volt szükséges.'}</p>`}
+<h2>7. Megállapítás</h2><p>${pass&&!autoPass?`A futás ellenőri döntéssel megfelelt: az automatikus eredmény (${String(pct).replace('.',',')}%) a ${thr}%-os küszöb alatt volt, de az ellenőr minden hibás esetet rendben lévőnek vagy elvárás-hibának minősített.`:pass?`A futás megfelelt: az egyezési arány eléri a ${thr}%-os küszöböt, és minden negatív eset az elvárt hibakóddal zárult.`:`A futás nem felelt meg: ${pct<thr?`az egyezési arány (${String(pct).replace('.',',')}%) a ${thr}%-os küszöb alatt van`:'van negatív eset, amely nem az elvárt hibakóddal zárult'}.`}${devs.length?` Javítandó: ${[...new Set(devs.map(r=>r.c.id))].join(', ')}; a javítás után ezek újrafuttatása szükséges.`:''}${revPending&&failIds.length?' A végleges megállapításhoz ellenőri döntés szükséges.':''}${revBad?' Az ellenőr hibát erősített meg.':''}</p>
+<h2>8. Mellékletek</h2><ul class="steps"><li><span>A</span><span>XML-csomag: ${n} beküldött üzenet GUID-dal és LRN-nel${PKG.length?` (a 2. lépésben generált ${PKG.length} db)`:''}</span></li><li><span>B</span><span>Válaszüzenetek: nyugták (Receive, Delivery), CC/IM és CCH/IMH üzenetek GUID-onként</span></li><li><span>C</span><span>Kommunikációs napló a futás idejéből (${LOG.length} sor)</span></li></ul>
+<h2>9. AI-értékelés</h2>${ai?`<div class="ai"><p>${esc(ai.osszegzes)}</p></div><ul class="steps" style="margin-top:8px">${ai.elteresek.map(x=>`<li><span>•</span><span><b>${esc(x.eset)}</b> (${esc(x.sulyossag)}): ${esc(x.valoszinu_ok)} Javaslat: ${esc(x.javaslat)}</span></li>`).join('')}</ul><p class="note" style="margin-top:6px">Magyarázat, nem döntés. Modell: ${esc($('#jk-model').value)}; a prototípusban szimulált válasz. Az értékelés kelte: ${esc(logStamp(t))}.</p>`:'<p class="note">Az AI-értékelés ki volt kapcsolva; a jegyzőkönyv csak a szabályalapú összevetést tartalmazza.</p>'}
+<div class="sign"><div>Készítette<br><b style="color:var(--ink)">${esc(who)}</b></div><div>Ellenőrizte</div><div>Jóváhagyta</div></div>`;
+}
+$('#jk-gen').addEventListener('click',()=>{$('#jk-paper').innerHTML=jkBuild();$('#jk-docmsg').textContent='';jkSeq++});
+const needJk=()=>{if(!JK){$('#jk-docmsg').textContent='Előbb generáld a jegyzőkönyvet.';return false}return true};
+let DLS=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{DLS=x}).catch(()=>{})}catch(_){}
+const blobDl=(name,type,data)=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);return true}catch(_){return false}};
+const dl=async(name,type,data)=>{if(!DLS){if(!blobDl(name,type,data))$('#jk-docmsg').textContent='A letöltés nem sikerült; a Nyomtatás / PDF gomb működik.';return}try{await DLS.save({filename:name,data});$('#jk-docmsg').innerHTML='<span class="t-ok">Mentve: '+esc(name)+'</span>'}catch(_){$('#jk-docmsg').textContent='A mentés nem történt meg (elutasítva vagy nem engedélyezett).'}};
+$('#jk-dl').addEventListener('click',()=>{if(!needJk())return;const css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n');dl(JK.id+'.html','text/html',`<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><title>${JK.id}</title><style>${css}body{padding:24px}</style></head><body><article class="doc">${$('#jk-paper').innerHTML}</article></body></html>`)});
+$('#jk-json').addEventListener('click',()=>{if(!needJk())return;dl(JK.id+'.json','application/json',JSON.stringify({jegyzokonyv:JK.id,futas:logStamp(JK.run),kornyezet:'KKK2 UAT',eredmeny:JK.pass?'megfelelt':'nem felelt meg',egyezes_szazalek:JK.pct,kuszob:JK.thr,elvart:EXP,esetek:Object.values(JK.per).map(p=>({eset:p.c.id,peldany:p.n,egyezett:p.ok,elteres:p.bad,idotullepes:p.to})),elteresek:JK.devs.map(r=>({eset:r.c.id,guid:r.g,lrn:r.l,megjegyzes:r.note})),ai:JK.ai},null,2))});
+$('#jk-print').addEventListener('click',()=>{if(!needJk())return;window.print()});
+$('#jk-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#jk-tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.jk').forEach(x=>x.hidden=x.id!=='jk-'+b.dataset.s);if(b.dataset.s==='ai')aiReqDraw()});
+expDraw();rvDraw();pkgBuild(100);pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw();aiReqDraw();
+const ldIds=['n','int','batch','par','brake'];
+const ldLim={n:[1,500000],int:[1,1440],batch:[1,1000],par:[1,16],brake:[1,100]};
+let ldTimer=null;
+const ldKpis=(n,intv,batch)=>{const k=Math.ceil(n/batch);const mins=(k-1)*intv;const hrs=mins/60;$('#ld-kpis').innerHTML=[['Kötegek',k.toLocaleString('hu-HU'),'darab',true],['Beküldési idő',hrs>=48?Math.round(hrs/24)+' nap':hrs>=1?hrs.toFixed(1).replace('.',',')+' óra':mins+' perc','az első és az utolsó köteg között'],['LRN sorszám',String(n).length<=6?'6 jegy':'nem fér el','a 22 karakteren belül']].map(x=>`<div class="kpi${x[3]?' hot':''}"><b>${esc(x[1])}</b><span>${esc(x[0])} · ${esc(x[2])}</span></div>`).join('')};
+ldKpis(100,5,20);
+$('#ld-case').innerHTML=CASES.filter(c=>c.t==='poz').map(c=>`<option>${esc(c.id)} · ${esc(c.msg)}</option>`).join('');
+ldIds.forEach(id=>$('#ld-'+id).addEventListener('input',()=>{$('#ld-'+id+'-e').textContent='';const g=x=>+$('#ld-'+x).value;if(ldIds.every(x=>/^\d+$/.test($('#ld-'+x).value)))ldKpis(g('n'),g('int'),g('batch'))}));
+$('#ld-form').addEventListener('submit',e=>{e.preventDefault();let bad=false;const v={};ldIds.forEach(id=>{const s=$('#ld-'+id).value.trim(),[lo,hi]=ldLim[id];if(!/^\d+$/.test(s)||+s<lo||+s>hi){$('#ld-'+id+'-e').textContent=`Adj meg egész számot ${lo} és ${hi.toLocaleString('hu-HU')} között.`;bad=true}else v[id]=+s});if(bad)return;
+ clearInterval(ldTimer);const k=Math.ceil(v.n/v.batch),show=Math.min(k,12);let done=0;const rows=[];$('#ld-bars').innerHTML='';
+ ldTimer=setInterval(()=>{done++;const rt=Math.round(30+rnd()*40+(done>8?done*4:0));rows.push(rt);const errRate=done>10?8:Math.round(rnd()*2);$('#ld-bar').style.width=Math.min(100,done/show*100)+'%';
+ $('#ld-bars').innerHTML=rows.map((r,i)=>`<div class="bar"><span>${i+1}. köteg</span><span class="tr"><i class="p" style="width:${Math.min(100,r/1.6)}%"></i></span><span class="n" style="text-align:right">${r} mp</span></div>`).join('');
+ const t=new Date();log(t,`[LOAD] ${done}. köteg  ${v.batch} üzenet  átlagos nyugtaidő ${rt} mp  hibaarány ${errRate}%`);
+ if(errRate>v.brake){clearInterval(ldTimer);$('#ld-state').innerHTML=`<span class="t-bad"><b>Vészfék:</b> a ${done}. kötegnél a hibaarány ${errRate}% lett, a küszöb ${v.brake}%. A teszt leállt.</span>`;renderLog();return}
+ $('#ld-state').textContent=`${done}/${k.toLocaleString('hu-HU')} köteg elküldve (szimuláció, ${v.int} percenként; itt gyorsítva).`;
+ if(done>=show){clearInterval(ldTimer);$('#ld-state').textContent+=' A bemutató az első 12 kötegig fut.';renderLog()}},450)});
+$('#ld-stop').addEventListener('click',()=>{clearInterval(ldTimer);$('#ld-state').textContent='Leállítva.'});
+
+const CHK=[['XSD-ellenőrzés','mindig be',null],['Időbélyegek és naptár','tiltás',['tiltás','figyelmeztetés','ki']],['LRN-egyediség','tiltás',['tiltás','figyelmeztetés','ki']],['Törzsadat (kódlisták)','tiltás',['tiltás','figyelmeztetés','ki']],['TARIC-érvényesség','tiltás',['tiltás','figyelmeztetés','ki']],['Intézkedésekből jövő okmányok','figyelmeztetés',['tiltás','figyelmeztetés','ki']],['Előkalkuláció','be',['be','ki']]];
+const chkDraw=()=>{$('#st-checks').innerHTML=CHK.map((c,i)=>{const dep=i>=5&&CHK[4][1]==='ki';return `<div class="row" style="justify-content:space-between;opacity:${dep?.5:1}"><span style="font-size:14px;font-weight:600">${esc(c[0])}${dep?'<br><span class="note">A TARIC-érvényesség ki van kapcsolva.</span>':''}</span>${c[2]?`<div class="sw" role="group" aria-label="${esc(c[0])}">${c[2].map(o=>`<button data-c="${i}" data-o="${esc(o)}" aria-pressed="${o===c[1]}" ${dep?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:'<span class="tag t-mut">mindig be</span>'}</div>`}).join('')};
+$('#st-checks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;CHK[+b.dataset.c][1]=b.dataset.o;chkDraw()});
+chkDraw();
+$('#st-conn').addEventListener('click',()=>{$('#st-conn-r').textContent='ConnectionTest: status.ID=0 minden profilnál (szimuláció).';log(new Date(),'ConnectionTest kezdete');log(new Date(),'ConnectionTest vége  status.ID=0');renderLog()});
+$('#st-keychk').addEventListener('click',()=>{const k=$('#st-key').value.trim();const r=$('#st-key-r');if(!k){r.innerHTML='<span class="err">Add meg a kulcsot.</span>';return}r.textContent='Ellenőrzés…';setTimeout(()=>{r.innerHTML=k.length<20?'<span class="t-bad">Érvénytelen kulcs (API_KEY_INVALID). Szimuláció.</span>':'<span class="t-ok">Érvényes, a beállított modell elérhető. Szimuláció.</span>'},600)});
+const ACC=['#2e6f8e','#0a5cff','#1f7a4a','#c2361f','#6b4fd8'];
+const setAcc=c=>{document.documentElement.style.setProperty('--acc',c);$('#st-acc').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));try{localStorage.setItem('tp-acc',c)}catch(_){}};
+$('#st-acc').innerHTML=ACC.map(c=>`<button data-c="${c}" aria-label="Kiemelőszín ${c}" style="background:${c};border-color:${c}"></button>`).join('');
+$('#st-acc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setAcc(b.dataset.c)});
+$('#st-theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)document.documentElement.dataset.theme=b.dataset.t;else delete document.documentElement.dataset.theme;$('#st-theme').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+try{const a=localStorage.getItem('tp-acc');if(a)setAcc(a)}catch(_){}
+
+const CL=[
+['HU0001087662','','AES','képviselt (OnBehalfOf), beküldő: user:106064','Config.xml, CC515C-minták'],
+['HU0001092419','','AES','exportőr','CC515C_Enveloped.xml'],
+['HU0002165253','Kontak Józsi Declarant','AES','nyilatkozattevő','CC515C_Enveloped.xml'],
+['HU0002143699','Represent Gyuszi','AES','képviselő','CC515C_Enveloped.xml'],
+['HU0000008828','','AES, AIS','címzett (AES), importőr és exportőr (AIS)','CC515C, CC415'],
+['HU0000025797','Kontakt Peti','AES','feladó, fuvarozó, nyilatkozattevő (CC615C)','CC515C, CC615C'],
+['HU0001093652','','AES','fuvarozó','CC515C_Enveloped.xml'],
+['HU0002165615','','AES','képviselt (CC615C), beküldő: user:10000519','CC615C_Enveloped.xml'],
+['FR491453015','','AES','exportőr és nyilatkozattevő (TARIC-tesztek)','AES_TARIC_INT_TIP_*.xml'],
+['HU0000915681','','AIS','képviselt, beküldő: user:10000242','CC415_Enveloped.xml'],
+['HU0000005582','Gobbi Hilda','AIS, EVAM','nyilatkozattevő (AIS); képviselt, beküldő: user:10000231 (EVAM)','CC415, IM415'],
+['HU0002165633','','AIS','képviselő','CC415_Enveloped.xml'],
+['HU0001062018','Névtelen senki','EVAM','importőr, nyilatkozattevő, vámfizető','IM415_H7_1_soros_.XML'],
+['HU0009345674','','EVAM','csak a fejlesztői tükörkörnyezet mintájában (user:202102); az UAT-on nem használjuk','IM415 (Enveloped_MIRROR)'],
+['HU9999999999','szándékosan nem létező','AES','negatív teszt (NEG-10)','generált']
+];
+const CLS={};
+const clDraw=()=>{const ok=CL.filter(c=>CLS[c[0]]==='ok').length,neg=CL.filter(c=>CLS[c[0]]==='neg').length;$('#cl-sum').textContent=`${CL.length} azonosító · ${ok} igazolva · ${neg} negatív · ${CL.length-ok-neg} még nem próbált`;
+$('#cl-body').innerHTML=CL.map(c=>{const s=CLS[c[0]];return `<tr><td data-l="Azonosító" class="mono">${esc(c[0])}</td><td data-l="Név">${esc(c[1]||'–')}</td><td data-l="Csatorna">${esc(c[2])}</td><td data-l="Szerep">${esc(c[3])}</td><td data-l="Forrás" class="note">${esc(c[4])}</td><td data-l="Állapot">${s==='ok'?'<span class="tag t-ok">igazolva</span>':s==='neg'?'<span class="tag t-bad">negatív tesztadat</span>':'<span class="tag t-mut">nem próbált</span>'}</td></tr>`}).join('')};
+$('#cl-go').addEventListener('click',()=>{const t=new Date();CL.forEach(c=>{CLS[c[0]]=c[0]==='HU9999999999'?'neg':'ok';log(t,`[CLIENT] ügyfélpróba  ${c[0]}  ${c[0]==='HU9999999999'?'VPFault InvalidDelegation':'status.ID=0, Delivery'}`)});clDraw();renderLog();$('#cl-sum').textContent+=' (szimuláció)'});
+clDraw();
+drawHist();ovDraw();invDraw();tcDraw();renderLog();route();
+}
+</script>
+</body>
+</html>

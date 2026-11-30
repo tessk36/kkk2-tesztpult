@@ -1,0 +1,62 @@
+<!-- edited with XMLSpy v2016 sp1 (x64) (http://www.altova.com) by NAV (Hungarian Tax Authority) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:doc="http://schemas.nav.gov.hu/EVAM/doc/1.0" xmlns:base="http://schemas.nav.gov.hu/EVAM/base/1.0" xmlns:simple="http://schemas.nav.gov.hu/EVAM/simple/1.0" xmlns:complex="http://schemas.nav.gov.hu/EVAM/complex/1.0" xmlns="http://schemas.nav.gov.hu/EVAM/IM414/1.0" targetNamespace="http://schemas.nav.gov.hu/EVAM/IM414/1.0" elementFormDefault="qualified" version="1.00">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/base/1.0" schemaLocation="AIS_base.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/simple/1.0" schemaLocation="AIS_simple.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/EVAM/complex/1.0" schemaLocation="AIS_complex.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="IM414" type="IM414">
+		<xs:annotation>
+			<xs:documentation>
+				<doc:description value="Invalidation Request/Érvénytelenítés kérés"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="IM414">
+		<xs:sequence>
+			<xs:element name="UCR" type="simple:UCR_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Reference number/UCR"/>
+						<doc:description value="Hivatkozási szám/UCR"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="simple:LRN_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="LRN"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="EVAM_ID" type="simple:EVAM_ID_type" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="eVám ID/vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="InvalidationJustifaction" type="simple:FreeText350_type" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Érvénytelenítés indoklása"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="InvalidationReason" type="base:Alphanumeric_Max2" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Érvénytelenítés jogcíme"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="AttachedDocuments" type="complex:SimplifiedDeclarationDocumentWritingOff_Header_type" minOccurs="0" maxOccurs="99">
+				<xs:annotation>
+					<xs:documentation>
+						<doc:description value="Érvénytelenítési kérést alátámasztó dokumentumok"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CC415/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CC415/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CC415/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+
+	<!--=================================================================================================================-->
+	<!--===== IE415: E_IMP_DAT                                                                                           -->
+	<!--===== Customs declaration                                                                                        -->
+	<!--===== CCI Phase 1                                                                                                -->
+	<!--===== XSD version 40.80                                                                                          -->
+	<!--=================================================================================================================-->
+	<!--===== Import                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CC415" type="tns:CC415"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CC415">
+		<xs:sequence>
+			<xs:element name="msgType" type="stypes:MsgTypeType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MESSAGE TYPE"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="ImportOperation" type="ctypes:MCciOperationType04" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="IMPORT OPERATION"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Authorisation" type="ctypes:MAuthorisationType01" minOccurs="0" maxOccurs="99">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="AUTHORISATION"/>
+						<optionality value="R"/>
+						<Rule>G0920</Rule>
+						<Rule>R0932</Rule>
+						<Rule>R0933</Rule>
+						<Rule>R0998</Rule>
+						<Rule>G0930</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeLodgement" type="ctypes:MPcoType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Címzett vámhivatal"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeOfPresentation" type="ctypes:MPcoType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="CUSTOMS OFFICE OF PRESENTATION"/>
+						<optionality value="R"/>
+						<Rule>R0996</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="SupervisingCustomsOffice" type="ctypes:MScoType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="SUPERVISING CUSTOMS OFFICE"/>
+						<optionality value="O"/>
+						<Rule>G0631</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Importer" type="ctypes:MImporterType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="IMPORTER"/>
+						<optionality value="R"/>
+						<Rule>R0996</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Declarant" type="ctypes:MDeclarantType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="DECLARANT"/>
+						<optionality value="R"/>
+						<Rule>R0996</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="PersonProvidingAGuarantee" type="ctypes:MPersonProvidingGuaranteeType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="PERSON PROVIDING A GUARANTEE"/>
+						<optionality value="D"/>
+						<Rule>R0995</Rule>
+						<Rule>R0997</Rule>
+						<Condition>C0623</Condition>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="PersonPayingCustomsDuty" type="ctypes:MPersonPayingCustomsDutyType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="PERSON PAYING CUSTOMS DUTY"/>
+						<optionality value="D"/>
+						<Rule>R0996</Rule>
+						<Rule>R0995</Rule>
+						<Rule>R0997</Rule>
+						<Condition>C0634</Condition>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Representative" type="ctypes:MRepresentativeType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="REPRESENTATIVE"/>
+						<optionality value="O"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Guarantee" type="ctypes:MGuaranteeType" minOccurs="0" maxOccurs="9">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="GUARANTEE"/>
+						<optionality value="D"/>
+						<Rule>S0007</Rule>
+						<Condition>C0916</Condition>
+						<Condition>C0627</Condition>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CurrencyExchange" type="ctypes:MCurrencyExchangeType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="CURRENCY EXCHANGE"/>
+						<optionality value="O"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="DeferredPayment" type="ctypes:MDeferredPaymentType" minOccurs="0" maxOccurs="9">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="DEFERRED PAYMENT"/>
+						<optionality value="D"/>
+						<Condition>C0623</Condition>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dateOfAcceptance" type="stypes:DateType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="15 09 000 000 Date of acceptance, when the goods were entered in the declarant's records" />
+						<format value="an10"/>
+						<optionality value="R"/>
+						<!-- Rule>R0902?</Rule -->
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="GoodsShipment" type="ctypes:MGoodsShipmentType05" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="GOODS SHIPMENT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Authorisation_8f" type="ctypes:M8FType" minOccurs="0" maxOccurs="1">
+                <xs:annotation>
+                    <xs:documentation>
+                        <description value="Application and authorisation for the use of temporary admission, end-use, inward processing or outward processing in situations where Article 163 applies"/>
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

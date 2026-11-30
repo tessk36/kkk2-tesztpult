@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CCH06/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH06/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" xmlns:cc415="http://schemas.nav.gov.hu/AIS/CC415/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CCH06/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--=================================================================================================================-->
+	<!--===== CCH06                                                                                          			   -->
+	<!--===== Eljárás lezárása                                                         			   -->
+	<!--=================================================================================================================-->
+	<!--===== Include                                                                                                    -->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/CC415/1.0" schemaLocation="CC415.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CCH06" type="CCH06Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CCH06Type">
+		<xs:sequence>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN"/>
+						<format value="an18"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="version" type="stypes:VersionType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Customs declaration version number/árunyilatkozat verziószám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="LRN"/>
+						<format value="an..22"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="barcode" type="stypes:BarcodeType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="barcode/ügyszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="calculatedTaxAmount" type="stypes:AmountContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Calculated Tax amount/Számított, tájékoztató ÁFA összege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Decision" type="MDecisionType" minOccurs="0" maxOccurs="2">
+				<xs:annotation/>
+			</xs:element>
+			<xs:element name="cc415" type="cc415:CC415" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Teljes árunyilatkozat"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="message" type="ctypes:MessageMultilanguageType" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="MDecisionType">
+		<xs:sequence>
+			<xs:element name="sequenceNumber" type="stypes:SequenceNrContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Sequence number"/>
+						<format value="n..5"/>
+						<optionality value="R"/>
+						<Rule>R0987</Rule>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="decisionNumber" type="stypes:DecisionNumberType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="decision number/határozatszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="dateOfDecision" type="stypes:DateType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Döntés dátuma"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="invalidationJustification" type="stypes:FreeTextContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Invalidation justification"/>
+						<format value="an..512"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="rejectionReason" type="stypes:RejectionReasonType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Elutasítás indoklása"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

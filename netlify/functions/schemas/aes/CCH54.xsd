@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://ecs.dgtaxud.ec" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://ecs.dgtaxud.ec" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="60.4.15" vc:minVersion="1.1">
+	<!--================================================================================-->
+	<!--===== CCH54                                                                     -->
+	<!--===== UTOLAGOS - MEGHALLGATASHOZ VALO JOGROL TAJEKOZTATAS                       -->
+	<!--================================================================================-->
+	<!--===== Includes                                                                  -->
+	<!--================================================================================-->
+<!--
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/CC415/1.0" schemaLocation="CC415.xsd"/>    
+    <xs:element name="CC403" type="CC403Type"/>
+    <xs:complexType name="CC403Type">
+        <xs:sequence>
+			<xs:element name="cc415" type="cc415:CC415" minOccurs="1" maxOccurs="1">	
+-->
+	
+	<xs:include schemaLocation="ctypes.xsd"/>
+	<xs:include schemaLocation="htypes.xsd"/>
+	<xs:include schemaLocation="CC513C.xsd"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element                                                                                               -->
+	<!--=================================================================================================================-->
+	<xs:element name="CCH54" type="CCH54Type"/>
+	<!--=================================================================================================================-->
+	<!--===== Root element Content                                                                                       -->
+	<!--=================================================================================================================-->
+	<xs:complexType name="CCH54Type">
+		<xs:sequence>
+			<xs:group ref="MESSAGE"/>
+			<xs:element name="ExportOperation" type="ExportOperationTypeCCH54">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="EXPORT OPERATION"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeOfExport" type="CustomsOfficeOfExportType01">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="CUSTOMS OFFICE OF EXPORT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Declarant" type="DeclarantType10">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="DECLARANT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CC513C" type="CC513CType">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="AMENDED DECLARATION"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

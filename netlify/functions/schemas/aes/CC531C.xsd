@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://ecs.dgtaxud.ec" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://ecs.dgtaxud.ec" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="60.4.15" vc:minVersion="1.1">
+  <!--================================================================================-->
+  <!--===== IE531: E_TMR_SUP                                                                -->
+  <!--===== EXPIRY OF TIMER FOR SUPPLEMENTARY DECLARATION NOTIFICATION                      -->
+  <!--===== AES P1 Phase Definition                                                         -->
+  <!--===== XSD Version 60.4.15                                                             -->
+  <!--================================================================================-->
+  <!--================================================================================-->
+  <!--===== Includes                                                                        -->
+  <!--================================================================================-->
+  <xs:include schemaLocation="ctypes.xsd" />
+  <xs:include schemaLocation="htypes.xsd" />
+  <!--================================================================================-->
+  <!--===== Root Element                                                                    -->
+  <!--================================================================================-->
+  <xs:element name="CC531C" type="CC531CType" />
+  <!--================================================================================-->
+  <!--===== Root Element Content                                                            -->
+  <!--================================================================================-->
+  <xs:complexType name="CC531CType">
+    <xs:sequence>
+      <xs:group ref="MESSAGE" />
+      <xs:element name="ExportOperation" type="ExportOperationType59">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="EXPORT OPERATION" />
+            <optionality value="R" />
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="CustomsOfficeOfExport" type="CustomsOfficeOfExportType03">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="CUSTOMS OFFICE OF EXPORT" />
+            <optionality value="R" />
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="Declarant" type="DeclarantType10">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="DECLARANT" />
+            <optionality value="R" />
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="Representative" minOccurs="0" type="RepresentativeType05">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="REPRESENTATIVE" />
+            <optionality value="O" />
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="TimerExpiryForSupplementaryDeclaration" type="TimerExpiryForSupplementaryDeclarationType">
+        <xs:annotation>
+          <xs:documentation>
+            <description value="TIMER EXPIRY FOR SUPPLEMENTARY DECLARATION" />
+            <optionality value="R" />
+          </xs:documentation>
+        </xs:annotation>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="PhaseID" type="phaseIDtype" />
+  </xs:complexType>
+</xs:schema>

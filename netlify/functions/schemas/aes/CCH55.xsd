@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://ecs.dgtaxud.ec" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" targetNamespace="http://ecs.dgtaxud.ec" elementFormDefault="unqualified" attributeFormDefault="unqualified" version="51.8.6" vc:minVersion="1.1">
+	<!--================================================================================-->
+	<!--===== CCH55                                                                     -->
+	<!--===== UTOLAGOS - MEGHALLGATASHOZ VALO JOGROL TAJEKOZTATAS VALASZ UZENET         -->
+	<!--================================================================================-->
+	<!--===== Includes                                                                  -->
+	<!--================================================================================-->
+	<xs:include schemaLocation="ctypes.xsd"/>
+	<xs:include schemaLocation="htypes.xsd"/>
+	<!--================================================================================-->
+	<!--===== Root Element                                                              -->
+	<!--================================================================================-->
+	<xs:element name="CCH55" type="CCH55Type"/>
+	<!--================================================================================-->
+	<!--===== Root Element Content                                                      -->
+	<!--================================================================================-->
+	<xs:complexType name="CCH55Type">
+		<xs:sequence>
+			<xs:group ref="MESSAGE"/>
+			<xs:element name="MRN" type="MRNContentType01">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="MRN - vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="CustomsOfficeOfExport" type="CustomsOfficeOfExportType01">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="CUSTOMS OFFICE OF EXPORT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="Declarant" type="DeclarantType06">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="DECLARANT"/>
+						<optionality value="R"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="proposedAmendmentReplyMessageType" type="ProposedAmendmentReplyMessageType">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="ACCEPTED / REJECTED - Módosítási javaslat elfogadására/elutasítására vonatkozó információ"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="remarks" type="TextContentType" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Megjegyzés"/>
+						<format value="an..512"/>
+						<optionality value="O"/>
+						<xsdBaseType value="AlphaNumeric_MAX512"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

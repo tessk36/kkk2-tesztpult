@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://schemas.nav.gov.hu/AIS/CCH03/1.0" xmlns:vc="http://www.w3.org/2007/XMLSchema-versioning" xmlns:tns="http://schemas.nav.gov.hu/AIS/CCH03/1.0" xmlns:ctypes="http://schemas.nav.gov.hu/AIS/ctypes/1.0" xmlns:stypes="http://schemas.nav.gov.hu/AIS/stypes/1.0" targetNamespace="http://schemas.nav.gov.hu/AIS/CCH03/1.0" elementFormDefault="qualified" attributeFormDefault="unqualified" version="40.80">
+	<!--===== Includes =====-->
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/ctypes/1.0" schemaLocation="cc_ctypes.xsd"/>
+	<xs:import namespace="http://schemas.nav.gov.hu/AIS/stypes/1.0" schemaLocation="cc_stypes.xsd"/>
+	<!--===== Root Element =====-->
+	<xs:element name="CCH03" type="CCH03">
+		<xs:annotation>
+			<xs:documentation>
+				<description value="Biztosíték lekötés részletek értesítő"/>
+			</xs:documentation>
+		</xs:annotation>
+	</xs:element>
+	<xs:complexType name="CCH03">
+		<xs:sequence>
+			<xs:element name="notificationType" type="GuaranteeNotificationTypeType">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Értesítés típus"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="LRN" type="stypes:LRNContentType" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="LRN"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="MRN" type="stypes:MRNContentType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Vámhatósági azonosító"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="barcode" type="stypes:BarcodeType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="barcode/ügyszám"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="guaranteeAmount" type="Numeric_Max20" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Biztosíték összeg"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="exciseGuaranteeAmount" type="Numeric_Max20" minOccurs="0" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Jövedék Biztosíték összeg"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="declarationAcceptanceDateAndTime" type="stypes:DateTimeType" minOccurs="1" maxOccurs="1">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Árunyilatkozat elfogadási dátuma"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="message" type="ctypes:MessageMultilanguageType" maxOccurs="unbounded">
+				<xs:annotation>
+					<xs:documentation>
+						<description value="Message/Üzenet szövege"/>
+					</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:simpleType name="Numeric_Max20">
+		<xs:restriction base="xs:decimal">
+			<xs:totalDigits value="20"/>
+			<xs:fractionDigits value="0"/>
+		</xs:restriction>
+	</xs:simpleType>
+	<xs:simpleType name="GuaranteeNotificationTypeType">
+		<xs:annotation>
+			<xs:documentation>
+				<usedBy> Used by CCH03</usedBy>
+			</xs:documentation>
+		</xs:annotation>
+		<xs:restriction base="xs:token">
+			<xs:maxLength value="30"/>
+			<xs:enumeration value="SIKERES_LEKOTES">
+				<xs:annotation>
+					<xs:documentation>Sikeres biztosíték lekötés</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="NINCS_KERET">
+				<xs:annotation>
+					<xs:documentation>A biztosítékszámlán nincs elegendő keret</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="SIKERES_FELSZABADITAS">
+				<xs:annotation>
+					<xs:documentation>Sikeres biztosíték felszabadítás</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+			<xs:enumeration value="KOT_VAL_FELSZABADITAS">
+				<xs:annotation>
+					<xs:documentation>Kötelezettségvállalás felszabadítása</xs:documentation>
+				</xs:annotation>
+			</xs:enumeration>
+		</xs:restriction>
+	</xs:simpleType>
+</xs:schema>
