@@ -1,7 +1,8 @@
 // Napló, Teendők (válaszra váró NAV-üzenetek), ellenőri döntések.
 import { guard, json } from './lib/auth.mjs';
 import { readLog, stamp, log } from './lib/log.mjs';
-import { getJSON, setJSON, list } from './lib/store.mjs';
+import { getJSON, setJSON, list, store } from './lib/store.mjs';
+import { env } from './lib/config.mjs';
 export default async (req) => {
   const g = guard(req); if (g) return g;
   const url = new URL(req.url); const part = url.pathname.split('/')[2]; const id = url.pathname.split('/')[3];
@@ -20,6 +21,13 @@ export default async (req) => {
     const all = await getJSON(`reviews/${runId}`, {}); all[b.caseId] = { res: b.res, who: String(b.who).slice(0, 80), ind: String(b.ind || '').slice(0, 2000), at: stamp() };
     await setJSON(`reviews/${runId}`, all); await log(`[ELLENŐR] ${runId} ${b.caseId} ${b.res} ${all[b.caseId].who}`); return json(all);
   }
+  if (part === 'unmatched') {
+    // A tesztpulthoz nem köthető, letöltött (a NAV-nál már törölt) üzenetek exportja lapozva, hogy átadhatók legyenek.
+    const keys = (await list('unmatched/')).sort(); const off = Math.max(0, +url.searchParams.get('offset') || 0); const lim = Math.min(200, Math.max(1, +url.searchParams.get('limit') || 100));
+    const items = []; for (const k of keys.slice(off, off + lim)) { const id = k.slice('unmatched/'.length); const m = await getJSON(k) || {}; items.push({ navId: id, channel: m.channel, type: m.type, relatesTo: m.relatesTo, lrn: m.lrn, mrn: m.mrn, downloadedAt: m.downloadedAt, xml: await store().get(`raw/_unmatched/${id}`) }); }
+    const a = await getJSON('poll/active');
+    return json({ total: keys.length, offset: off, items, poll: { mode: env('POLL_MODE') === 'always' ? 'mindig' : 'csak saját beküldés után', activeUntil: a?.until || null } });
+  }
   return json({ error: 'Ismeretlen.' }, 404);
 };
-export const config = { path: ['/api/log', '/api/inbox', '/api/inbox/:id', '/api/reviews'] };
+export const config = { path: ['/api/log', '/api/inbox', '/api/inbox/:id', '/api/reviews', '/api/unmatched'] };

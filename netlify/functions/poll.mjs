@@ -1,11 +1,20 @@
 // Percenkénti letöltés minden profil csatornájáról. Üres letöltés után 60 mp várakozás (KKK2-szabály).
+// Közös postafiók védelme: csak akkor tölt le (és töröl), ha a tesztpult az utóbbi POLL_WINDOW_H órában küldött üzenetet,
+// mert a letöltött üzenet a NAV-nál törlődik, így a robot vagy más felhasználó elől is eltűnne. POLL_MODE=always: mindig letölt.
 import { profiles } from './lib/config.mjs';
 import { download, remove } from './lib/kkk2.mjs';
 import { attachResponse } from './lib/runs.mjs';
 import { getJSON, setJSON } from './lib/store.mjs';
+import { env } from './lib/config.mjs';
 import { CHANNELS } from './lib/config.mjs';
 import { log } from './lib/log.mjs';
+export async function pollActive() {
+  if (env('POLL_MODE') === 'always') return true;
+  const a = await getJSON('poll/active');
+  return !!(a && a.until > Date.now());
+}
 export default async () => {
+  if (!(await pollActive())) return;                                       // nincs saját beküldés: a postafiókhoz nem nyúlunk
   const t0 = Date.now();
   const pairs = [...new Map(profiles().filter(p => p.pw).map(p => [`${p.user}|${p.ch}`, p])).values()];
   for (const p of pairs) {

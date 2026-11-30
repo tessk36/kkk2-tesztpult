@@ -185,6 +185,21 @@
     const r = await api('/api/log').catch(() => null);
     if (!r || !r.ok) return;
     LOG.length = 0; r.data.lines.forEach(l => LOG.push(l)); renderLog();
+    loadUnmatched();
+  }
+  // Nem a tesztpulthoz tartozó, letöltött üzenetek: a NAV-nál már törlődtek, ezért exportálhatók a robot gazdájának.
+  async function loadUnmatched() {
+    const el = $('#lg-um'); if (!el) return;
+    const r = await api('/api/unmatched?limit=1').catch(() => null); if (!r || !r.ok) return;
+    const d = r.data, p = d.poll || {};
+    const act = p.activeUntil && p.activeUntil > Date.now() ? `aktív ${new Date(p.activeUntil).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' })}-ig` : 'szünetel (nincs friss saját beküldés)';
+    el.innerHTML = `Letöltés a NAV-postafiókból: <b>${esc(p.mode || '')}</b>, most ${esc(act)}.` + (d.total ? ` <b>${d.total}</b> letöltött üzenet nem a tesztpulthoz tartozik (a NAV-nál már törölve, itt megőrizve). <button type="button" id="lg-um-dl">Exportálás (.json)</button>` : '');
+    const b = $('#lg-um-dl'); if (b) b.addEventListener('click', async () => {
+      b.disabled = true; const all = [];
+      for (let off = 0; off < d.total; off += 100) { b.textContent = `Exportálás… ${off}/${d.total}`; const q = await api(`/api/unmatched?offset=${off}&limit=100`); if (!q.ok) break; all.push(...q.data.items); }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 1)], { type: 'application/json' })); a.download = `nem-sajat-uzenetek-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      b.textContent = `Exportálva (${all.length})`; b.disabled = false;
+    });
   }
   async function loadInbox() {
     const r = await api('/api/inbox').catch(() => null);

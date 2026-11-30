@@ -101,5 +101,15 @@ r = await send(new Request('https://x.test/api/send', { method: 'POST', headers:
 const j = await r.json(); assert.equal(r.status, 422); assert.match(j.error, /Tesztzár/); delete process.env.KKK2_ENDPOINT;
 console.log('✓ tesztzár: éles végpont tiltva');
 
+// Közös postafiók védelme: friss saját beküldés nélkül a letöltő nem nyúl a NAV-postafiókhoz
+{ const { setJSON } = await import('../netlify/functions/lib/store.mjs');
+  await setJSON('poll/active', { until: Date.now() - 1000 });
+  const f0 = globalThis.fetch; let n = 0; globalThis.fetch = async (u, o) => { n++; return f0(u, o); };
+  await poll(); assert.equal(n, 0, 'szünetelő letöltés nem hívhatja a NAV-ot');
+  process.env.POLL_MODE = 'always'; await poll(); assert.ok(n > 0); delete process.env.POLL_MODE; globalThis.fetch = f0;
+  const um = await (await misc(new Request('https://x.test/api/unmatched?limit=5', { headers: H }))).json();
+  assert.equal(typeof um.total, 'number'); assert.equal(um.poll.mode, 'csak saját beküldés után'); }
+console.log('✓ letöltés csak saját beküldés után; nem saját üzenetek exportja');
+
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 console.log('Minden teszt rendben.');
