@@ -15,11 +15,15 @@ export const DEFAULT_MODELS = [
 ];
 
 // GEMINI_MODELS: vesszővel elválasztott saját sorrend. GEMINI_MODEL (régi): ha meg van adva, az kerül az élre.
+export const isLegacy = m => /^gemini-(1|2)(\.|-)/i.test(m);
+
 export function modelOrder() {
   const own = (env('GEMINI_MODELS') || '').split(',').map(s => s.trim()).filter(Boolean);
   const list = own.length ? own : DEFAULT_MODELS;
   const pin = env('GEMINI_MODEL');
-  return pin ? [pin, ...list.filter(m => m !== pin)] : list;
+  // Elavult (1.x, 2.x) modellt nem teszünk az élre, akkor sem, ha a GEMINI_MODEL még ezt tartalmazza.
+  if (!pin || isLegacy(pin)) return list;
+  return [pin, ...list.filter(m => m !== pin)];
 }
 
 export async function listModels(key) {

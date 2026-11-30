@@ -24,7 +24,8 @@ console.log('✓ sorrend: Neon (nem listázott, kihagyva) → Carbon (429) → H
 process.env.GEMINI_MODELS = 'gemini-3.8-flash, gemini-4-hydrogen';
 assert.deepEqual(modelOrder(), ['gemini-3.8-flash', 'gemini-4-hydrogen']); delete process.env.GEMINI_MODELS;
 process.env.GEMINI_MODEL = 'gemini-3.8-flash'; assert.equal(modelOrder()[0], 'gemini-3.8-flash'); delete process.env.GEMINI_MODEL;
-console.log('✓ GEMINI_MODELS és GEMINI_MODEL felülírás');
+process.env.GEMINI_MODEL = 'gemini-2.5-flash'; assert.equal(modelOrder()[0], 'gemini-4-neon'); delete process.env.GEMINI_MODEL;
+console.log('✓ GEMINI_MODELS és GEMINI_MODEL felülírás; elavult gemini-2.5-flash figyelmen kívül');
 
 worker = (await import('../netlify/functions/ai-worker-background.mjs')).default;
 const ai = (await import('../netlify/functions/api-ai.mjs')).default;
