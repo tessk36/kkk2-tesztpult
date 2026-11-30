@@ -29,7 +29,9 @@ A felület két módban működik:
 | `KKK2_PROFILES` | nem | Profilok JSON-ban. Alapból minden csatorna (AES, AIS, EVAM) a robot `106064`-es felhasználójával, `HU0001087662` megbízói EORI-val. |
 | `KKK2_ENDPOINT` | nem | Csak a tesztcím lehet; elhagyható. |
 | `GEMINI_API_KEY` | nem | Kell az AI-értékeléshez és az AI-s számlakezeléshez. |
-| `GEMINI_MODEL` | nem | A modell neve; a Beállításokban a kulcsellenőrzés listázza a választhatókat. |
+| `GEMINI_MODELS` | nem | Saját modellsorrend vesszővel elválasztva. Alapból erősség szerint: `gemini-4-neon`, `gemini-4-carbon`, `gemini-4-hydrogen`, `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`. Ha egy modell nem érhető el a kulccsal, kvótán túl van vagy nem válaszol, a következő jön. |
+| `GEMINI_MODEL` | nem | Ha megadod, ez a modell kerül a sorrend elejére. |
+| `GEMINI_TIMEOUT_MS` | nem | Egy modellre várt idő ezredmásodpercben (alap: 180000). Az AI-hívás háttérfüggvényben fut, így a 10 mp-es korlát nem vonatkozik rá. |
 | `SEND_GAP_MS` | nem | Szünet két beküldés között ezredmásodpercben (alap: 400). |
 
 4. Az első lépések telepítés után:

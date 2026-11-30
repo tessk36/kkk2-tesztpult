@@ -226,8 +226,10 @@
     if (kc) kc.addEventListener('click', async () => {
       const r0 = $('#st-key-r'); say(r0, 'Ellenőrzés…');
       const r = await api('/api/gemini-check', { method: 'POST', body: { key: $('#st-key').value.trim() } });
-      const d = r.data; say(r0, d.state === 'érvényes' ? `Érvényes${d.fromEnv ? ' (környezeti változó)' : ''}. Modellek: ${esc((d.models || []).slice(0, 8).join(', '))}` : `${esc(d.state || 'hiba')}: ${esc(d.detail || d.error || '')}`, d.state === 'érvényes' ? 't-ok' : 'err');
-      if (d.models && $('#jk-model')) $('#jk-model').innerHTML = d.models.map(m => `<option>${esc(m)}</option>`).join('');
+      const d = r.data;
+      const ord = (d.order || []).map((o, i) => `${i + 1}. ${esc(o.model)} ${o.available ? '✓' : '✗ nem elérhető ezzel a kulccsal'}`).join('<br>');
+      say(r0, d.state === 'érvényes' ? `Érvényes${d.fromEnv ? ' (környezeti változó)' : ''}. Használati sorrend (erősség szerint; ha egy modell nem válaszol, a következő jön):<br>${ord}` : `${esc(d.state || 'hiba')}: ${esc(d.detail || d.error || '')}`, d.state === 'érvényes' ? 't-ok' : 'err');
+      if (d.order && $('#jk-model')) { const av = d.order.filter(o => o.available).map(o => o.model); $('#jk-model').innerHTML = `<option value="">automatikus – ${esc(av.join(' → ') || 'nincs elérhető modell a listából')}</option>` + av.map(m => `<option value="${esc(m)}">csak ${esc(m)}</option>`).join(''); }
     });
     if (s.gemini && s.gemini.keySet) say($('#st-key-r'), 'A szerveren be van állítva Gemini-kulcs (GEMINI_API_KEY).', 't-ok');
 
@@ -265,9 +267,11 @@
       if (!$('#jk-aion').checked) { say($('#jk-aistate'), 'Az AI-értékelés ki van kapcsolva.', 'err'); return; }
       say($('#jk-aistate'), 'Kérés a Gemini felé…');
       const model = $('#jk-model').value;
-      const r = await api('/api/ai-evaluate', { method: 'POST', body: { prompt: $('#jk-prompt').value, input: aiInput(), schema: SCHEMA, model: /listázott/.test(model) ? undefined : model } });
-      if (r.ok) { AIRES = r.data; aiRespDraw(); say($('#jk-aistate'), 'Válasz megérkezett, a séma szerint érvényes.', 't-ok'); }
-      else say($('#jk-aistate'), esc(r.data.error || 'Az AI-hívás nem sikerült; a jegyzőkönyv AI nélkül is elkészül.'), 'err');
+      try {
+        const j = await aiJob('/api/ai-evaluate', { prompt: $('#jk-prompt').value, input: aiInput(), schema: SCHEMA, model: model || undefined }, s => say($('#jk-aistate'), `A Gemini dolgozik… ${s} mp`));
+        AIRES = j.result; aiRespDraw();
+        say($('#jk-aistate'), `Válasz megérkezett (${esc(j.model)}), a séma szerint érvényes.` + ((j.skipped || []).length ? ` Kihagyott modellek: ${esc(j.skipped.map(a => a.model + ' – ' + a.error).join('; '))}` : ''), 't-ok');
+      } catch (e) { say($('#jk-aistate'), esc(e.message || 'Az AI-hívás nem sikerült; a jegyzőkönyv AI nélkül is elkészül.'), 'err'); }
     });
 
     // Ellenőri döntés mentése a szerverre is
