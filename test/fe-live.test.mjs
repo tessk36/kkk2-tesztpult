@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const dir = mkdtempSync(join(tmpdir(), 'tp-'));
-Object.assign(process.env, { BLOBS_LOCAL_DIR: dir, APP_PASSWORD: 'teszt-jelszo', SESSION_SECRET: 'x'.repeat(40), KKK2_PASS_10000242: 'pw', KKK2_PASS_106064: 'pw', KKK2_PASS_10000231: 'pw', KKK2_PASS_10000519: 'pw', SEND_GAP_MS: '0' });
+Object.assign(process.env, { BLOBS_LOCAL_DIR: dir, APP_PASSWORD: 'teszt-jelszo', SESSION_SECRET: 'x'.repeat(40), KKK2_PASS_106064: 'pw', SEND_GAP_MS: '0' });
 const TEST = 'https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx';
 const sent = []; const outbox = { 'http://vam.gov.hu/AIS': [], 'http://vam.gov.hu/AES': [], 'http://vam.gov.hu/EVAM': [] };
 const soap = inner => `<?xml version="1.0"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>${inner}</soap:Body></soap:Envelope>`;

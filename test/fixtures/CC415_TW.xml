@@ -3,9 +3,9 @@
   <vp:Header>
     <vp:MessageID>uuid:7826BD67-A895-4AE8-B16D-FDA17B4E257A</vp:MessageID>
     <vp:MessageType>http://schemas.nav.gov.hu/AIS/CC415/1.0#CC415</vp:MessageType>
-    <vp:From>user:10000242</vp:From>
+    <vp:From>user:106064</vp:From>
     <vp:To>http://vam.gov.hu/AIS</vp:To>
-    <vp:OnBehalfOf>eori:HU0000915681</vp:OnBehalfOf>
+    <vp:OnBehalfOf>eori:HU0001087662</vp:OnBehalfOf>
     <vp:Created>2026-11-28T10:00:00.000+01:00</vp:Created>
   </vp:Header>
   <vp:Body>

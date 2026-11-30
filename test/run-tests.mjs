@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
 const dir = mkdtempSync(join(tmpdir(), 'tp-'));
-Object.assign(process.env, { BLOBS_LOCAL_DIR: dir, APP_PASSWORD: 'teszt-jelszo', SESSION_SECRET: 'x'.repeat(40), KKK2_PASS_10000242: 'pw', KKK2_PASS_106064: 'pw', SEND_GAP_MS: '0' });
+Object.assign(process.env, { BLOBS_LOCAL_DIR: dir, APP_PASSWORD: 'teszt-jelszo', SESSION_SECRET: 'x'.repeat(40), KKK2_PASS_106064: 'pw', SEND_GAP_MS: '0' });
 const TEST = 'https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx';
 const sent = []; const outbox = { 'http://vam.gov.hu/AIS': [] };
 const soap = inner => `<?xml version="1.0"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>${inner}</soap:Body></soap:Envelope>`;
@@ -62,7 +62,7 @@ console.log('✓ belépés, tesztzár, titok nem szivárog');
 
 // 2. Kapcsolatteszt
 const ct = await (await conn(new Request('https://x.test/api/connection-test', { method: 'POST', headers: H }))).json();
-assert.ok(ct.results.some(x => x.user === '10000242' && x.id === 0)); console.log('✓ ConnectionTest');
+assert.ok(ct.results.some(x => x.user === '106064' && x.id === 0)); console.log('✓ ConnectionTest');
 
 // 3. XSD-kapu: hibás XML nem megy ki
 const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
@@ -73,7 +73,7 @@ const v = await (await val(new Request('https://x.test/api/validate', { method: 
 assert.equal(v.valid, true, JSON.stringify(v.errors)); console.log('✓ XSD-ellenőrzés: CC415 érvényes');
 
 // 4. Rossz csatorna/felhasználó
-r = await send(new Request('https://x.test/api/send', { method: 'POST', headers: H, body: JSON.stringify({ xml: good.replace('user:10000242', 'user:55555') }) }));
+r = await send(new Request('https://x.test/api/send', { method: 'POST', headers: H, body: JSON.stringify({ xml: good.replace('user:106064', 'user:55555') }) }));
 assert.equal(r.status, 422); console.log('✓ ismeretlen profil elutasítva');
 
 // 5. Futás: 2 tétel, a második ugyanazzal a GUID-dal (10507 = sikeres újraküldés)

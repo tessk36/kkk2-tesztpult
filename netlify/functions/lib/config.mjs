@@ -3,11 +3,12 @@ export const TEST_ENDPOINT = 'https://kkk.nav.gov.hu/teszt/2/ws/users/messagehan
 export const CHANNELS = { AES: 'http://vam.gov.hu/AES', AIS: 'http://vam.gov.hu/AIS', EVAM: 'http://vam.gov.hu/EVAM' };
 export const USER_AGENT = 'KKK2-vamos-tesztpult/0.1 (Netlify; teszt UAT)';
 
+// Minden csatorna a 106064-es felhasználóval megy (a robot user_test beállítása szerint).
 const DEFAULT_PROFILES = [
   { ch: 'AES', msg: 'CC515C', user: '106064', eori: 'HU0001087662' },
-  { ch: 'AES', msg: 'CC615C', user: '10000519', eori: 'HU0002165615' },
-  { ch: 'AIS', msg: 'CC415, CC446, CCH07', user: '10000242', eori: 'HU0000915681' },
-  { ch: 'EVAM', msg: 'IM415, IM483', user: '10000231', eori: 'HU0000005582' },
+  { ch: 'AES', msg: 'CC615C', user: '106064', eori: 'HU0001087662' },
+  { ch: 'AIS', msg: 'CC415, CC446, CCH07', user: '106064', eori: 'HU0001087662' },
+  { ch: 'EVAM', msg: 'IM415, IM483', user: '106064', eori: 'HU0001087662' },
 ];
 
 export function env(name, def = undefined) {

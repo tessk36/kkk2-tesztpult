@@ -25,8 +25,8 @@ A felület két módban működik:
 |---|---|---|
 | `APP_PASSWORD` | igen | A felület belépési jelszava. |
 | `SESSION_SECRET` | igen | Legalább 32 karakteres véletlen szöveg a süti aláírásához (pl. `openssl rand -hex 32`). |
-| `KKK2_PASS_<felhasználó>` | igen | Profilonként a KKK2-jelszó, pl. `KKK2_PASS_10000242`. |
-| `KKK2_PROFILES` | nem | Profilok JSON-ban. Alapból a robot négy profilja: AES CC515C `106064`, AES CC615C `10000519`, AIS `10000242`, EVAM `10000231`. |
+| `KKK2_PASS_<felhasználó>` | igen | Profilonként a KKK2-jelszó, pl. `KKK2_PASS_106064`. |
+| `KKK2_PROFILES` | nem | Profilok JSON-ban. Alapból minden csatorna (AES, AIS, EVAM) a robot `106064`-es felhasználójával, `HU0001087662` megbízói EORI-val. |
 | `KKK2_ENDPOINT` | nem | Csak a tesztcím lehet; elhagyható. |
 | `GEMINI_API_KEY` | nem | Kell az AI-értékeléshez és az AI-s számlakezeléshez. |
 | `GEMINI_MODEL` | nem | A modell neve; a Beállításokban a kulcsellenőrzés listázza a választhatókat. |

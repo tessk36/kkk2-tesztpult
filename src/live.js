@@ -84,7 +84,7 @@
     if (c.id === 'AIS-P02') x = x.replace(/<totalAmountInvoiced>1000</, '<totalAmountInvoiced>151<').replace(/<itemAmountInvoiced>1000</, '<itemAmountInvoiced>151<').replace(/<statisticalValue>365280</, '<statisticalValue>55157<');
     if (c.id === 'NEG-04') x = x.replace('<previousProcedure>00</previousProcedure>', '<previousProcedure>71</previousProcedure>');
     if (c.id === 'NEG-09' && prev) x = x.replace(/(<LRN>)[^<]+/, `$1${prev.lrn}`);
-    if (c.id === 'NEG-02') return { xml: x.replace('<vp:From>user:10000242</vp:From>', '<vp:From>user:10000999</vp:From>'), asUser: '10000242' };
+    if (c.id === 'NEG-02') return { xml: x.replace('<vp:From>user:106064</vp:From>', '<vp:From>user:10000999</vp:From>'), asUser: '106064' };
     return { xml: x };
   }
   window.liveXml = liveXml;
