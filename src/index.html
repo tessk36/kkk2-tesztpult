@@ -91,6 +91,13 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 .sw button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .ai{border-left:3px solid var(--acc);padding:4px 0 4px 14px}
 .note{font-size:13px;color:var(--mut)}
+.hl-q{width:20px;height:20px;border-radius:50%;border:1px solid var(--line,#ccc);background:transparent;font-size:12px;font-weight:700;line-height:1;cursor:pointer;color:var(--mut);padding:0}
+.hl-q:hover,.hl-q[aria-expanded="true"]{background:var(--ink,#111);color:#fff;border-color:var(--ink,#111)}
+.hl-box{margin:8px 0 2px;padding:10px 12px;border-left:3px solid var(--ink,#111);background:rgba(0,0,0,.03);border-radius:6px;font-size:13px;line-height:1.5}
+.hl-box p{margin:0 0 6px}.hl-box p:last-child{margin:0}.hl-now{padding:4px 8px;background:rgba(0,0,0,.05);border-radius:4px;display:inline-block}
+.hl-all{font-size:13px;background:transparent;border:1px solid var(--line,#ccc);border-radius:999px;padding:4px 12px;cursor:pointer}
+.hl-legend{margin-top:8px;font-size:13px}.hl-legend summary{cursor:pointer;color:var(--mut)}.hl-legend ul{margin:6px 0;padding-left:18px}
+
 .sec{margin-top:28px}
 .dots{display:flex;gap:8px}
 .dots button{width:36px;min-height:36px;padding:0;border-radius:50%}
@@ -405,7 +412,9 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 </div>
 </div>
 <div style="display:grid;gap:16px">
-<div class="panel"><h3>Ellenőrzések</h3><div id="st-checks" style="display:grid;gap:10px"></div></div>
+<div class="panel"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Ellenőrzések</h3><button type="button" class="hl-all" id="st-help-all" aria-expanded="false">Súgó mindenhol</button></div>
+<details class="hl-legend"><summary>Mit jelent a tiltás, a figyelmeztetés és a ki?</summary><ul><li><b>tiltás</b> – ha az ellenőrzés hibát talál, az XML nem megy el a NAV-hoz.</li><li><b>figyelmeztetés</b> – az XML elmegy, de a napló és a jegyzőkönyv jelzi a hibát.</li><li><b>ki</b> – az ellenőrzés nem fut.</li></ul><p class="note">Cél: a hibát a tesztpult fogja meg, ne a NAV elutasítására kelljen várni. Negatív tesztnél a szándékos hiba miatt érdemes a figyelmeztetés.</p></details>
+<div id="st-checks" style="display:grid;gap:10px;margin-top:10px"></div></div>
 <div class="panel"><h3>Számlafeldolgozás (Gemini)</h3>
 <p style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="st-ai" checked> AI-kiolvasás feltöltött számlából és tesztszámla-generálás (csak teszt- vagy anonimizált számla)</label></p>
 <label class="f">API-kulcs<input id="st-key" type="password" autocomplete="off" placeholder="A kulcs a szerveren tárolódik"></label>
@@ -999,8 +1008,25 @@ $('#ld-form').addEventListener('submit',e=>{e.preventDefault();let bad=false;con
 $('#ld-stop').addEventListener('click',()=>{clearInterval(ldTimer);$('#ld-state').textContent='Leállítva.'});
 
 const CHK=[['XSD-ellenőrzés','mindig be',null],['Időbélyegek és naptár','tiltás',['tiltás','figyelmeztetés','ki']],['LRN-egyediség','tiltás',['tiltás','figyelmeztetés','ki']],['Törzsadat (kódlisták)','tiltás',['tiltás','figyelmeztetés','ki']],['TARIC-érvényesség','tiltás',['tiltás','figyelmeztetés','ki']],['Intézkedésekből jövő okmányok','figyelmeztetés',['tiltás','figyelmeztetés','ki']],['Előkalkuláció','be',['be','ki']]];
-const chkDraw=()=>{$('#st-checks').innerHTML=CHK.map((c,i)=>{const dep=i>=5&&CHK[4][1]==='ki';return `<div class="row" style="justify-content:space-between;opacity:${dep?.5:1}"><span style="font-size:14px;font-weight:600">${esc(c[0])}${dep?'<br><span class="note">A TARIC-érvényesség ki van kapcsolva.</span>':''}</span>${c[2]?`<div class="sw" role="group" aria-label="${esc(c[0])}">${c[2].map(o=>`<button data-c="${i}" data-o="${esc(o)}" aria-pressed="${o===c[1]}" ${dep?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:'<span class="tag t-mut">mindig be</span>'}</div>`}).join('')};
-$('#st-checks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;CHK[+b.dataset.c][1]=b.dataset.o;chkDraw()});
+/* Interaktív súgó az ellenőrzésekhez: mit vizsgál, példa, mit okoz a jelenlegi állás, hol fut élesben */
+const CHK_HELP=[
+ {mi:'Megfelel-e az XML a NAV sémájának (AES 1.10, AIS 1.7, eKER 1.10): kötelező elemek, sorrend, adattípusok, hosszak.',pl:'Ha az LRN-ben kötőjel van (IM-26#1), a séma elutasítja.',fix:'Nem kapcsolható ki: sémahibás üzenetet a NAV biztosan visszadob, a beküldés értelmetlen.',hol:'szerver'},
+ {mi:'A dátumok formátuma és ésszerűsége. Az üzenetben UTC kell időzóna nélkül, a borítékban (Created) helyi idő időzónával, a H7-ben „Z” utótag.',pl:'2026-12-01T10:15:00 az üzenetben jó; 2026-12-01T10:15:00+01:00 csak a borítékban. Jövőbeli vagy fél évnél régebbi dátum gyanús.',hol:'felület'},
+ {mi:'A saját hivatkozási szám (LRN) csak betű és szám, legfeljebb 22 karakter, és ugyanaz az LRN nem mehet ki kétszer.',pl:'IM261201TW000001 → jó. Ha egy futásban kétszer szerepel, a NAV a másodikat elutasítja.',hol:'felület',megj:'A szerver az LRN-eket már nyilvántartja (válaszok párosítása), de az ismétlést még nem tiltja.'},
+ {mi:'Léteznek-e a beírt kódok a beküldés napján a NAV kódlistáiban: vámhivatal, ország, pénznem, okmány- és igazoláskód, fuvarozási mód.',pl:'HU000000 nem létező vámhivatal; CL018-ban a 7-es mód (helyhez kötött szállítóberendezés) érvényes.',hol:'felület'},
+ {mi:'Létezik-e a 10 jegyű vámtarifaszám (TARIC) a beküldés napján. Kikapcsolható, ha szándékosan érvénytelen kódot tesztelsz.',pl:'8712 00 30 90 (férfi kerékpár) érvényes; egy lezárt alszám a NAV-nál elutasítást okoz.',hol:'felület',megj:'Ha kikapcsolod, az erre épülő okmány- és kalkulációs ellenőrzés sem fut.'},
+ {mi:'A TARIC-intézkedések által megkövetelt okmányok és igazolások megléte.',pl:'Amerikai kerékpárnál a 0%-os kedvezményes vámhoz U190 kell; kínainál a dömpingvámhoz gyártói kód (pl. B772) vagy B999.',fix:'Alapból figyelmeztet, mert a negatív tesztek (NEG-13, NEG-14) szándékosan hiányos okmánnyal mennek be.',hol:'felület'},
+ {mi:'Beküldés előtt kiszámolja a várható vámot és ÁFA-t (vámalap × vámtétel, a vám 100 Ft-ra kerekítve, ÁFA 27%), és összeveti a NAV CCH10 számfejtésével.',pl:'Tajvani kerékpár 1000 EUR: vámalap 365 280 Ft, vám 51 100 Ft. Eltérésnél az eset ellenőri vizsgálatra kerül.',hol:'felület'}];
+const CHK_EFF={'tiltás':'Hiba esetén az XML nem megy el.','figyelmeztetés':'Hiba esetén az XML elmegy, a napló és a jegyzőkönyv jelzi.','ki':'Az ellenőrzés nem fut.','be':'Minden beküldés előtt fut, az eltérést a jegyzőkönyv jelzi.','mindig be':'Minden beküldés előtt fut, hiba esetén az XML nem megy el.'};
+const chkOpen=new Set();
+const chkDraw=()=>{$('#st-checks').innerHTML=CHK.map((c,i)=>{const dep=i>=5&&CHK[4][1]==='ki';const h=CHK_HELP[i];const op=chkOpen.has(i);const st=dep?'ki':c[1];
+ return `<div class="hl-row${op?' open':''}"><div class="row" style="justify-content:space-between;opacity:${dep?.5:1}"><span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px">${esc(c[0])}<button type="button" class="hl-q" data-h="${i}" aria-expanded="${op}" aria-label="Súgó: ${esc(c[0])}" title="Mit jelent?">?</button>${dep?'<br><span class="note">A TARIC-érvényesség ki van kapcsolva.</span>':''}</span>${c[2]?`<div class="sw" role="group" aria-label="${esc(c[0])}">${c[2].map(o=>`<button data-c="${i}" data-o="${esc(o)}" aria-pressed="${o===c[1]}" ${dep?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:'<span class="tag t-mut">mindig be</span>'}</div>
+ ${op?`<div class="hl-box" role="region" aria-label="${esc(c[0])} súgó"><p><b>Mit vizsgál:</b> ${esc(h.mi)}</p><p><b>Példa:</b> ${esc(h.pl)}</p>${h.fix?`<p>${esc(h.fix)}</p>`:''}<p class="hl-now"><b>Most: ${esc(st)}</b> – ${esc(CHK_EFF[st]||'')}</p><p class="note">${h.hol==='szerver'?'Élő módban a szerver végzi, a beküldés előtt.':'Élő módban egyelőre a felületen fut (számlából készült XML, jegyzőkönyv); a szerver még nem veszi figyelembe.'}${h.megj?' '+esc(h.megj):''}</p></div>`:''}</div>`}).join('');
+ const all=$('#st-help-all');if(all){const a=chkOpen.size===CHK.length;all.textContent=a?'Súgó bezárása':'Súgó mindenhol';all.setAttribute('aria-expanded',a)}};
+$('#st-checks').addEventListener('click',e=>{const q=e.target.closest('button.hl-q');if(q){const i=+q.dataset.h;chkOpen.has(i)?chkOpen.delete(i):chkOpen.add(i);chkDraw();const nb=document.querySelector(`button.hl-q[data-h="${i}"]`);if(nb)nb.focus();return}
+ const b=e.target.closest('button');if(!b||b.disabled)return;CHK[+b.dataset.c][1]=b.dataset.o;chkDraw()});
+$('#st-help-all').addEventListener('click',()=>{if(chkOpen.size===CHK.length)chkOpen.clear();else CHK.forEach((_,i)=>chkOpen.add(i));chkDraw()});
+
 chkDraw();
 $('#st-conn').addEventListener('click',()=>{$('#st-conn-r').textContent='ConnectionTest: status.ID=0 minden profilnál (szimuláció).';log(new Date(),'ConnectionTest kezdete');log(new Date(),'ConnectionTest vége  status.ID=0');renderLog()});
 $('#st-keychk').addEventListener('click',()=>{const k=$('#st-key').value.trim();const r=$('#st-key-r');if(!k){r.innerHTML='<span class="err">Add meg a kulcsot.</span>';return}r.textContent='Ellenőrzés…';setTimeout(()=>{r.innerHTML=k.length<20?'<span class="t-bad">Érvénytelen kulcs (API_KEY_INVALID). Szimuláció.</span>':'<span class="t-ok">Érvényes, a beállított modell elérhető. Szimuláció.</span>'},600)});
