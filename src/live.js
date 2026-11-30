@@ -193,13 +193,34 @@
     const r = await api('/api/unmatched?limit=1').catch(() => null); if (!r || !r.ok) return;
     const d = r.data, p = d.poll || {};
     const act = p.activeUntil && p.activeUntil > Date.now() ? `aktív ${new Date(p.activeUntil).toLocaleTimeString('hu-HU', { hour: '2-digit', minute: '2-digit' })}-ig` : 'szünetel (nincs friss saját beküldés)';
-    el.innerHTML = `Letöltés a NAV-postafiókból: <b>${esc(p.mode || '')}</b>, most ${esc(act)}.` + (d.total ? ` <b>${d.total}</b> letöltött üzenet nem a tesztpulthoz tartozik (a NAV-nál már törölve, itt megőrizve). <button type="button" id="lg-um-dl">Exportálás (.json)</button>` : '');
+    el.innerHTML = `Letöltés a NAV-postafiókból: <b>${esc(p.mode || '')}</b>, most ${esc(act)}.` + (d.total ? ` <b>${d.total}</b> letöltött üzenet nem a tesztpulthoz tartozik (a NAV-nál már törölve, itt megőrizve). <button type="button" id="lg-um-sum">Összesítés</button> <button type="button" id="lg-um-dl">Exportálás (.json)</button><div id="lg-um-res" style="margin-top:8px"></div>` : '');
+    let cache = null;
+    const fetchAll = async btn => {
+      if (cache) return cache; const all = []; const lbl = btn.textContent; btn.disabled = true;
+      for (let off = 0; off < d.total; off += 100) { btn.textContent = `Betöltés… ${off}/${d.total}`; const q = await api(`/api/unmatched?offset=${off}&limit=100`); if (!q.ok) break; all.push(...q.data.items); }
+      btn.textContent = lbl; btn.disabled = false; return (cache = all);
+    };
+    const tag = (x, n) => { const m = (x || '').match(new RegExp(`<(?:\\w+:)?${n}>([^<]+)<`)); return m ? m[1].trim() : ''; };
+    const sum = all => {
+      const rows = {}; let min = null, max = null;
+      for (const it of all) {
+        const cr = tag(it.xml, 'Created') || tag(it.xml, 'preparationDateAndTime') || tag(it.xml, 'PreparationDateAndTime');
+        const typ = (tag(it.xml, 'MessageType').split('#')[1]) || it.type || '?';
+        const ch = (it.channel || '').split('/').pop() || '?';
+        const k = ch + '|' + typ; const r = rows[k] = rows[k] || { ch, typ, n: 0, min: null, max: null }; r.n++;
+        if (cr) { if (!r.min || cr < r.min) r.min = cr; if (!r.max || cr > r.max) r.max = cr; if (!min || cr < min) min = cr; if (!max || cr > max) max = cr; }
+      }
+      const f = s => s ? esc(s.replace('T', ' ').slice(0, 19)) : '—';
+      $('#lg-um-res').innerHTML = `<p><b>${all.length}</b> üzenet · a NAV szerinti létrehozás: legrégebbi <b>${f(min)}</b>, legújabb <b>${f(max)}</b></p><table class="stack"><thead><tr><th>Csatorna</th><th>Üzenettípus</th><th>Darab</th><th>Legrégebbi</th><th>Legújabb</th></tr></thead><tbody>${Object.values(rows).sort((a, b) => b.n - a.n).map(r => `<tr><td>${esc(r.ch)}</td><td>${esc(r.typ)}</td><td>${r.n}</td><td>${f(r.min)}</td><td>${f(r.max)}</td></tr>`).join('')}</tbody></table>`;
+    };
+    const sb = $('#lg-um-sum'); if (sb) sb.addEventListener('click', async () => sum(await fetchAll(sb)));
     const b = $('#lg-um-dl'); if (b) b.addEventListener('click', async () => {
-      b.disabled = true; const all = [];
-      for (let off = 0; off < d.total; off += 100) { b.textContent = `Exportálás… ${off}/${d.total}`; const q = await api(`/api/unmatched?offset=${off}&limit=100`); if (!q.ok) break; all.push(...q.data.items); }
+      const all = await fetchAll(b); sum(all);
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 1)], { type: 'application/json' })); a.download = `nem-sajat-uzenetek-${new Date().toISOString().slice(0, 10)}.json`; a.click();
-      b.textContent = `Exportálva (${all.length})`; b.disabled = false;
+      b.textContent = `Exportálva (${all.length})`;
     });
+  }
+);
   }
   async function loadInbox() {
     const r = await api('/api/inbox').catch(() => null);
