@@ -220,8 +220,6 @@
       b.textContent = `Exportálva (${all.length})`;
     });
   }
-);
-  }
   async function loadInbox() {
     const r = await api('/api/inbox').catch(() => null);
     if (!r || !r.ok) return;
