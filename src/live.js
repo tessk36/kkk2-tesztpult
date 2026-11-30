@@ -279,6 +279,35 @@
       loadLog();
     });
 
+    // Számlából XML: sorba állítás a valódi XML-lel, és „Küldés most” az Áttekintésen (élesben valódi beküldés)
+    const iq = swap('inv-queue');
+    if (iq) iq.addEventListener('click', () => {
+      if (!invReady()) return;
+      const x = $('#inv-xml').textContent;
+      const g = (x.match(/<(?:\w+:)?MessageID>uuid:([^<]+)</) || [])[1] || uuid(); const l = (x.match(/<(?:\w+:)?LRN>([^<]+)</) || [])[1] || '';
+      QUEUE.push({ g, l, msg: curInv.msg, xml: x });
+      say($('#inv-msg'), 'Sorba állítva. Az Áttekintésen a „Küldés most” gombbal küldhető be a NAV tesztkörnyezetébe.', 't-ok'); ovDraw();
+    });
+    const on = swap('ov-now');
+    if (on) on.addEventListener('click', async () => {
+      const m = $('#ov-msg');
+      if (!QUEUE.length) { m.textContent = 'A sor üres. Állíts sorba egy tételt a Számlából XML oldalon.'; return; }
+      on.disabled = true; let ok = 0; const errs = [];
+      for (const q of QUEUE.splice(0)) {
+        if (!q.xml) { errs.push(`${q.l || q.g}: nincs XML`); continue; }
+        m.textContent = `Beküldés… ${ok + errs.length + 1}.`;
+        const r = await api('/api/send', { method: 'POST', body: { xml: q.xml, caseId: 'SZAMLA', label: 'Küldés most (sor)' } });
+        if (r.ok) ok++; else errs.push(`${q.l || q.g}: ${r.data.error || 'hiba'}`);
+      }
+      on.disabled = false; ovDraw(); loadLog();
+      say(m, `Elküldve: ${ok} db.` + (errs.length ? ' Nem ment el: ' + esc(errs.join('; ')) : ' A válaszok percenként töltődnek le (Napló).'), errs.length ? 'err' : 't-ok');
+    });
+
+    window.__tpQueue = QUEUE;                              // tesztekhez
+
+    // Élő mód: a prototípus-feliratok cseréje
+    document.querySelectorAll('.foot').forEach(f => { if (/Prototípus/.test(f.textContent)) f.textContent = 'Élő mód: a beküldés a NAV KKK2 ügyfél-tesztkörnyezetébe megy (tesztzár: csak ez a cím engedélyezett).'; });
+
     // Regressziós futás
     const rg = swap('run-go');
     if (rg) rg.addEventListener('click', () => startRun(+$('#run-n').value));
