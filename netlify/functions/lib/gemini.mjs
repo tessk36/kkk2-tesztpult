@@ -40,7 +40,14 @@ export async function availableOrder(key) {
   catch { return { order, listed: false, all: [] }; }
 }
 
-const fatal = (status, msg) => status === 401 || /API key not valid|API_KEY_INVALID/i.test(msg || '');
+const fatal = (status, msg) => status === 401 || /API key not valid|API_KEY_INVALID|prepayment credits are depleted|billing|BILLING_DISABLED/i.test(msg || '');
+// A projekt egészére érvényes hibák rövid, magyar magyarázata (minden modellnél ugyanaz, ezért nem próbál tovább)
+export function explain(msg) {
+  if (/prepayment credits are depleted/i.test(msg)) return 'A Gemini-projekt előre fizetett kerete elfogyott. A Google AI Studio-ban (ai.studio/projects) tölts fel keretet, vagy állíts be számlázást; utána újra működik. A kulcs maga érvényes.';
+  if (/billing|BILLING_DISABLED/i.test(msg)) return 'A Gemini-projekthez nincs aktív számlázás. A Google AI Studio-ban állítsd be.';
+  if (/API key not valid|API_KEY_INVALID/i.test(msg)) return 'A Gemini-kulcs érvénytelen. A Beállításokban ellenőrizd és mentsd az érvényes kulcsot.';
+  return null;
+}
 
 // body: generateContent kéréstörzs. Visszaad: { model, json, attempts }
 export async function generate(key, body, { perModelMs = 120e3, deadline = Date.now() + 13 * 60e3, order = null } = {}) {
@@ -63,6 +70,7 @@ export async function generate(key, body, { perModelMs = 120e3, deadline = Date.
     } catch (e) { attempts.push({ model, error: e.name === 'AbortError' ? 'időtúllépés' : e.message }); }
     finally { clearTimeout(t); }
   }
-  const e = new Error('Egyik Gemini-modell sem adott használható választ: ' + attempts.map(a => `${a.model}: ${a.error}`).join(' | '));
+  const why = explain(attempts.map(a => a.error).join(' '));
+  const e = new Error(why ? why + ` (${attempts.length} modell próbálva)` : 'Egyik Gemini-modell sem adott használható választ: ' + attempts.map(a => `${a.model}: ${String(a.error).slice(0, 160)}`).join(' | '));
   e.attempts = attempts; throw e;
 }

@@ -47,4 +47,7 @@ console.log('✓ háttérfeladat: indítás, lekérdezés, eredmény');
   const bad = await ai(new Request('https://x.test/api/gemini-key', { method: 'POST', headers: H, body: JSON.stringify({ key: 'rossz-2' }) })); assert.equal(bad.status, 400);
   const sv = await (await ai(new Request('https://x.test/api/gemini-key', { method: 'POST', headers: H, body: JSON.stringify({ key: 'jo-kulcs' }) }))).json(); assert.equal(sv.ok, true);
   const c2 = await (await ai(new Request('https://x.test/api/gemini-check', { method: 'POST', headers: H, body: '{}' }))).json(); assert.equal(c2.server.state, 'érvényes'); assert.equal(c2.server.src, 'felület');
-  console.log('✓ Gemini-kulcs: beírt és szerveroldali kulcs külön ellenőrzése, érvényes kulcs mentése titkosítva'); }
+  { const g = await import('../netlify/functions/lib/gemini.mjs'); const f0 = globalThis.fetch; let n = 0;
+  globalThis.fetch = async u => { if (String(u).includes(':generateContent')) { n++; return Response.json({ error: { message: 'Your prepayment credits are depleted. Please go to AI Studio' } }, { status: 429 }); } return f0(u); };
+  await assert.rejects(g.generate('k', {}, { order: ['a', 'b', 'c'] }), /előre fizetett kerete elfogyott/); assert.equal(n, 1, 'keret-hiba után nem próbál tovább'); globalThis.fetch = f0; }
+console.log('✓ Gemini-kulcs: beírt és szerveroldali kulcs külön ellenőrzése, érvényes kulcs mentése titkosítva'); }
