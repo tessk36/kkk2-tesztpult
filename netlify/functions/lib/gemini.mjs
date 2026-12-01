@@ -48,7 +48,10 @@ export function explain(msg) {
 }
 
 // body: generateContent kéréstörzs. Visszaad: { model, json, attempts }
-export async function generate(key, body, { perModelMs = 120e3, deadline = Date.now() + 13 * 60e3, order = null } = {}) {
+export async function generate(key, body, opts = {}) { return gen(key, body, { ...opts, raw: false }); }
+// Nyers válasz (függvényhívásokhoz): { model, content, attempts } – a content a jelölt teljes tartalma (parts).
+export async function generateRaw(key, body, opts = {}) { return gen(key, body, { ...opts, raw: true }); }
+async function gen(key, body, { perModelMs = 120e3, deadline = Date.now() + 13 * 60e3, order = null, raw = false } = {}) {
   const models = order || (await availableOrder(key)).order;
   const attempts = [];
   for (const model of models) {
@@ -57,6 +60,11 @@ export async function generate(key, body, { perModelMs = 120e3, deadline = Date.
     try {
       const r = await fetch(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', signal: ctl.signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
+      if (r.status === 200 && raw) {
+        const content = j.candidates?.[0]?.content;
+        if (content?.parts?.length) return { model, content, attempts };
+        attempts.push({ model, error: 'üres válasz' + (j.candidates?.[0]?.finishReason ? ' (' + j.candidates[0].finishReason + ')' : '') }); continue;
+      }
       if (r.status === 200) {
         const txt = j.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
         try { return { model, json: JSON.parse(txt), attempts }; }

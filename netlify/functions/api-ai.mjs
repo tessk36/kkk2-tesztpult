@@ -30,7 +30,11 @@ export default async (req) => {
     const pr = await probe(k); if (pr.state !== 'érvényes') return json({ error: 'A kulcs nem érvényes, nem mentettem: ' + (pr.detail || pr.state) }, 400);
     await setSecret('gemini', k); await log('[BEÁLLÍTÁS] Gemini-kulcs mentve a felületen (titkosítva)'); return json({ ok: true, ...pr });
   }
-  if (part === 'ai-evaluate' || part === 'ai-invoice') {
+  if (part === 'ai-assist') {
+    if (!String(b.message || '').trim()) return json({ error: 'Írd be a kérdést.' }, 400);
+    if (JSON.stringify(b).length > 400000) return json({ error: 'Túl nagy kérés (az XML legfeljebb kb. 300 KB lehet).' }, 400);
+  }
+  if (part === 'ai-evaluate' || part === 'ai-invoice' || part === 'ai-assist') {
     if (!(await geminiKey()).key) return json({ error: 'Nincs Gemini-kulcs: mentsd a Beállításokban, vagy állítsd be a GEMINI_API_KEY változót.' }, 400);
     if (part === 'ai-invoice' && b.data) {
       if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(b.mime || '')) return json({ error: 'Csak JPG, PNG, WebP vagy PDF tölthető fel.' }, 400);
@@ -44,4 +48,4 @@ export default async (req) => {
   }
   return json({ error: 'Ismeretlen.' }, 404);
 };
-export const config = { path: ['/api/gemini-check', '/api/ai-evaluate', '/api/ai-invoice', '/api/ai-job', '/api/gemini-key'], method: ['GET', 'POST'] };
+export const config = { path: ['/api/gemini-check', '/api/ai-evaluate', '/api/ai-invoice', '/api/ai-job', '/api/gemini-key', '/api/ai-assist'], method: ['GET', 'POST'] };

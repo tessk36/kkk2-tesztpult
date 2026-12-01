@@ -75,7 +75,7 @@ function sample(kind) {
 
 const S = (props, req = []) => ({ type: 'object', properties: props, required: req, additionalProperties: false });
 const str = d => ({ type: 'string', description: d });
-const TOOLS = [
+export const TOOLS = [
   { name: 'statusz', description: 'A tesztpult állapota: tesztzár, NAV-végpont, profilok (felhasználó, csatorna, képviselt EORI, jelszó beállítva-e), Gemini-modellsorrend, letöltési mód.', inputSchema: S({}), annotations: { readOnlyHint: true } },
   { name: 'kapcsolatteszt', description: 'KKK2 ConnectionTest minden beállított felhasználóval a NAV ügyfél-tesztkörnyezetén.', inputSchema: S({}), annotations: { readOnlyHint: true } },
   { name: 'bejovo_uzenetek', description: 'A NAV-tól letöltött üzenetek egy napra (alap: a legutóbbi nap) szűrve és összesítve: nyugták, válaszok (pl. CC528C, CC516C, CC428, CCH10), hibák.', inputSchema: S({ nap: str('ÉÉÉÉHHNN, pl. 20261201'), csatorna: { type: 'string', enum: ['AES', 'AIS', 'EVAM'] }, tipus: str('Üzenettípus, pl. CC528C, Receive, VPFault'), sajat: { type: 'boolean', description: 'true: csak a tesztpult üzeneteire jött válaszok; false: csak a nem sajátok' }, kereses: str('GUID, LRN, MRN, eset vagy hibakód'), limit: { type: 'integer', minimum: 1, maximum: 500 } }), annotations: { readOnlyHint: true } },
@@ -96,7 +96,7 @@ const TOOLS = [
 const CH = { AES: 'http://vam.gov.hu/AES', AIS: 'http://vam.gov.hu/AIS', EVAM: 'http://vam.gov.hu/EVAM' };
 const fail = r => { throw new Error(typeof r.data === 'string' ? r.data : (r.data?.error || `HTTP ${r.status}`)); };
 
-async function runTool(name, a, origin) {
+export async function runTool(name, a, origin) {
   switch (name) {
     case 'statusz': { const r = await call(apiStatus, origin, '/api/status'); return r.ok ? r.data : fail(r); }
     case 'kapcsolatteszt': { const r = await call(apiConn, origin, '/api/connection-test', { method: 'POST', body: {} }); return r.ok ? r.data : fail(r); }

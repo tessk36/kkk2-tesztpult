@@ -121,6 +121,12 @@ console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós
   q('#ld-form').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(2500);
   assert.match(q('#ld-state').textContent, /Elindítva.*3 sablon/, q('#ld-state').textContent); assert.match(q('#ld-jobs').textContent, /AIS-P01 ×3/);
   console.log('✓ Terheléses teszt: több teszteset kijelölése, arány, XML feltöltés XSD-vel, indítás, feladatlista'); }
+{ w.location.hash = '#egyedi'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50);
+  q('#eg-xml').value = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
+  q('#ai-fab').click(); await sleep(50); assert.equal(q('#ai-panel').hidden, false); assert.match(q('#ai-page').textContent, /Egyedi teszt/);
+  assert.equal(q('#ai-attach').disabled, false); assert.match(q('#ai-quick').textContent, /Javítsd ki a hibás XML-t/);
+  q('#ai-close').click(); assert.equal(q('#ai-panel').hidden, true);
+  console.log('✓ AI-segéd: jobb felső gomb, oldalkontextus, XML-csatolás, gyorsgombok'); }
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 process.exit(0);
 

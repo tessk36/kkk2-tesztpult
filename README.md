@@ -34,6 +34,7 @@ A felület két módban működik:
 | `GEMINI_MODELS` | nem | Saját modellsorrend vesszővel elválasztva. Alapból költség szerint, a legolcsóbb elöl: `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-3.6-flash`. Drágább modell (pl. `gemini-4-hydrogen`) csak akkor kerül sorra, ha itt megadod. Ha egy modell nem érhető el vagy nem válaszol, a következő jön. |
 | `GEMINI_MODEL` | nem | Ha megadod, ez a modell kerül a sorrend elejére. Elavult (1.x, 2.x) modellt figyelmen kívül hagy. |
 | `GEMINI_TIMEOUT_MS` | nem | Egy modellre várt idő ezredmásodpercben (alap: 180000). Az AI-hívás háttérfüggvényben fut, így a 10 mp-es korlát nem vonatkozik rá. |
+| `OPENINF_MCP_URL` | nem | Az AI-segéd által használt NAV-tudásbázis MCP-címe (alap: `https://openinfnav.netlify.app/mcp`, token nélkül). |
 | `SEND_GAP_MS` | nem | Szünet két beküldés között ezredmásodpercben (alap: 400). |
 
 4. Az első lépések telepítés után:
@@ -93,3 +94,9 @@ netlify dev       # helyi futtatás (Netlify CLI)
 - **EU TARIC.** Gépi lekérdezést nem enged. Eltérésnél a felület a lekérdezés linkjét adja, az ellenőr kézzel nézi meg.
 - **AIS-P07.** Az amerikai kerékpár 0%-os preferenciája (U190) az EU TARIC szerint 2026.11.30-án lejár. December 1-jétől az elvárás 14%.
 - **Időkorlátok.** A Netlify szinkron függvényei 10 másodpercig, a háttérfüggvények 15 percig, az ütemezettek 30 másodpercig futhatnak. A nagy terhelést ezért kötegekben, ötpercenként indítja az ütemező.
+
+## AI-segéd
+
+A jobb felső sarokban (mobilon jobb alul) lévő **✦ AI-segéd** gomb, vagy az Alt+A billentyű nyitja meg. A segéd a Gemini-vel dolgozik (a Beállításokban megadott kulcs és költség szerinti modellsorrend), és ismeri az aktuális oldalt: az Egyedi teszt és az XML oldal XML-jét csatolja (kikapcsolható), valamint az oldalon látható állapotot.
+
+Eszközei: a tesztpult olvasó funkciói (állapot, bejövő üzenetek, üzenet GUID-ra, napló, futások, teendők, XML-minta, XSD-ellenőrzés) és az openinfnav NAV-tudásbázis (keresés, dokumentum, sémajegyzék, törzsadat, árfolyam). A NAV felé semmit nem küld: XML-t csak javasol; a javaslatot a felhasználó betöltheti az Egyedi tesztbe, vagy a „Jóváhagyom és beküldöm” gombbal (két kattintás) beküldheti a tesztkörnyezetbe. Minden kérés `[AI] Segéd` sorral kerül a naplóba (oldal, modell, használt eszközök; a kérdés szövege nem).

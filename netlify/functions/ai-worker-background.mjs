@@ -4,6 +4,7 @@ import { env, geminiKey } from './lib/config.mjs';
 import { getJSON, setJSON } from './lib/store.mjs';
 import { generate } from './lib/gemini.mjs';
 import { log } from './lib/log.mjs';
+import { assist } from './lib/assist.mjs';
 
 export function buildBody(kind, b) {
   if (kind === 'ai-evaluate') return {
@@ -21,6 +22,18 @@ export default async (req) => {
   const { id } = await req.json().catch(() => ({}));
   const job = await getJSON('aj/' + id); if (!job || job.status !== 'fut') return;
   const b = job.input || {};
+  if (job.kind === 'ai-assist') {
+    try {
+      const steps = [];
+      const r = await assist((await geminiKey()).key, b, { origin: new URL(req.url).origin, onStep: async st => { steps.push(st.tool); await setJSON('aj/' + id, { ...job, steps }); } });
+      await setJSON('aj/' + id, { id, kind: job.kind, status: 'kész', model: r.model, skipped: r.skipped, steps, result: r, doneAt: Date.now() });
+      await log(`[AI] Segéd  oldal=${(b.context || {}).oldal || '-'}  modell=${r.model}  eszközök=${r.tools.map(t => t.tool + (t.ok ? '' : '(hiba)')).join(',') || '-'}  javaslat=${r.proposals.length}`);
+    } catch (e) {
+      await setJSON('aj/' + id, { id, kind: job.kind, status: 'hiba', error: e.message, skipped: e.attempts || [], doneAt: Date.now() });
+      await log(`[AI] Segéd hiba  ${e.message.slice(0, 300)}`);
+    }
+    return;
+  }
   try {
     const order = b.model ? [b.model] : null;              // a felületen kézzel választott modell felülírja a sorrendet
     const r = await generate((await geminiKey()).key, buildBody(job.kind, b), { order: order || undefined, perModelMs: +env('GEMINI_TIMEOUT_MS', 180e3) });

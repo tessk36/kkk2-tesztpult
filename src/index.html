@@ -46,6 +46,28 @@ p{margin:0 0 10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;border-radius:0;background:transparent;padding:8px 12px;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ai-fab{position:fixed;top:14px;right:18px;z-index:40;display:inline-flex;gap:6px;align-items:center;background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:999px;padding:0 16px;min-height:42px;font-weight:700;box-shadow:0 4px 14px rgb(0 0 0/.18)}
+.ai-fab[aria-expanded=true]{opacity:0;pointer-events:none}
+.ai-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(460px,100vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 28px rgb(0 0 0/.16);display:flex;flex-direction:column}
+.ai-panel[hidden]{display:none}
+.ai-hd{display:flex;gap:8px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.ai-hd b{font-size:16px}.ai-hd .note{margin-right:auto;font-size:12px}
+.ai-hd button{min-height:36px;padding:0 10px}
+.ai-ctx{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 14px;font-size:13px}.ai-att{display:flex;gap:6px;align-items:center}
+.ai-quick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}.ai-quick button{min-height:32px;padding:0 10px;font-size:13px;border-radius:999px}
+.ai-log{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px}
+.ai-m{max-width:100%;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.ai-m.u{align-self:flex-end;background:var(--ink);color:var(--bg);max-width:88%;white-space:pre-wrap}
+.ai-m.a{background:var(--panel);border:1px solid var(--line)}.ai-m.a p{margin:0 0 8px}.ai-m.a p:last-child{margin:0}.ai-m.a ul{margin:4px 0 8px;padding-left:18px}
+.ai-m.a pre{white-space:pre-wrap;font-size:12px;max-height:16em;overflow:auto;background:var(--bg);padding:8px;border-radius:6px}
+.ai-m.e{border:1px solid var(--bad);color:var(--bad);background:transparent}
+.ai-tools{font-size:12px;color:var(--mut);margin-top:6px}
+.ai-prop{border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:13.5px;display:grid;gap:8px}
+.ai-prop pre{white-space:pre;font-size:11.5px;max-height:14em;overflow:auto;background:var(--panel);padding:8px;border-radius:6px;margin:0}
+.ai-prop .row{gap:6px;flex-wrap:wrap}.ai-prop button{min-height:36px;padding:0 10px;font-size:13px}
+.ai-in{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}.ai-in textarea{flex:1;resize:vertical;min-height:44px;max-height:30vh;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+@media(max-width:760px){.ai-fab{top:auto;bottom:16px;right:16px}}
+@media(min-width:761px){main .view>h1{padding-right:150px}}
+@media print{.ai-fab,.ai-panel{display:none!important}}
 .ld-clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:8px;margin-top:10px;max-height:22em;overflow:auto;padding:2px}
 .ld-c{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:44px}
 .ld-c input{margin-top:3px;flex:none}.ld-c small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
@@ -535,6 +557,15 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 </section>
 
 </main>
+<button type="button" class="ai-fab" id="ai-fab" aria-expanded="false" aria-controls="ai-panel" title="AI-segéd (Alt+A)"><span aria-hidden="true">✦</span> AI-segéd</button>
+<aside class="ai-panel" id="ai-panel" role="dialog" aria-label="AI-segéd" hidden>
+<div class="ai-hd"><b>✦ AI-segéd</b><span class="note" id="ai-model"></span><button type="button" id="ai-new" title="Új beszélgetés">Új</button><button type="button" id="ai-close" aria-label="Bezárás">✕</button></div>
+<div class="ai-ctx"><span class="tag t-mut" id="ai-page">Oldal: –</span><label class="ai-att"><input type="checkbox" id="ai-attach" checked> <span id="ai-attach-l">az oldal XML-jének csatolása</span></label></div>
+<div class="ai-quick" id="ai-quick"></div>
+<div class="ai-log" id="ai-log" aria-live="polite"><div class="ai-intro"><p>Kérdezz a tesztpultról, a NAV-válaszokról vagy az XML-ről. Például: <i>„javítsd ki a hibás XML-t”</i>, <i>„mit írjak a natureOfTransaction mezőbe?”</i>, <i>„miért utasította el a NAV?”</i></p><p class="note">A segéd olvassa a tesztpult adatait (bejövő üzenetek, napló, futások, teendők), XSD-vel ellenőriz, és a NAV tudásbázisából (openinfnav) keres. A NAV-hoz semmit nem küld magától: a javasolt XML-t te hagyod jóvá.</p></div></div>
+<form class="ai-in" id="ai-form"><textarea id="ai-q" rows="2" placeholder="Írd ide a kérdést… (Enter: küldés, Shift+Enter: új sor)" aria-label="Kérdés az AI-segédnek"></textarea><button class="pri" type="submit" id="ai-send">Küldés</button></form>
+</aside>
+
 </div>
 <script>
 {
@@ -764,7 +795,7 @@ $('#src-tpl').addEventListener('click',async()=>{const out=$('#src-file-r');if(!
 /* Élő Gemini-hívás: a szerver háttérfeladatot indít (költség szerinti modell-láncolás), a felület lekérdezéssel vár */
 async function aiJob(path,body,onWait){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.jobId)throw new Error(j.error||'Az AI-feladat nem indult el.');const t0=Date.now();
  while(Date.now()-t0<15*60e3){await new Promise(s=>setTimeout(s,2500));const q=await fetch('/api/ai-job?id='+encodeURIComponent(j.jobId),{credentials:'same-origin'});const s=await q.json().catch(()=>({}));
-  if(s.status==='kész')return s;if(s.status==='hiba')throw new Error(s.error||'AI-hiba');if(onWait)onWait(Math.round((Date.now()-t0)/1000))}
+  if(s.status==='kész')return s;if(s.status==='hiba')throw new Error(s.error||'AI-hiba');if(onWait)onWait(Math.round((Date.now()-t0)/1000),s)}
  throw new Error('Az AI-feladat 15 perc alatt nem fejeződött be.')}
 /* AI: Claude a prototípusban (sample), élesben Gemini */
 let SMP=null;try{if(window.claude&&window.claude.use)window.claude.use('sample').then(x=>{SMP=x}).catch(()=>{})}catch(_){}
@@ -1172,6 +1203,53 @@ $('#ld-file').addEventListener('change',e=>{ldFiles([...e.target.files]);e.targe
 $('#ld-drop').addEventListener('drop',e=>ldFiles([...e.dataTransfer.files]));
 $('#ld-n').addEventListener('input',ldSelDraw);
 ldAddCase(CASES.find(c=>c.id==='AES-P01'));ldCasesDraw();
+// AI-segéd (jobb felső sarok): oldalkontextus, gyorsgombok, Gemini-alapú válasz, XML-javaslat jóváhagyással
+const AI={hist:[],busy:false};
+const AIPAGE={egyedi:'Egyedi teszt',attekintes:'Regresszió › Áttekintés',tesztek:'Regresszió › Tesztesetek',futas:'Regresszió › Futtatás',jegyzokonyv:'Regresszió › Jegyzőkönyv',terheles:'Terheléses teszt',bejovo:'Bejövő üzenetek',teendok:'Teendők',szamla:'XML',ugyfelek:'Ügyfelek',naplo:'Napló',beallitasok:'Beállítások'};
+const AIQ={egyedi:['Javítsd ki a hibás XML-t','Miért utasította el a NAV?','Mit jelentenek a válaszok?'],szamla:['Mit írjak a hiányzó mezőkbe?','Ellenőrizd ezt az XML-t','Melyik ág kell ehhez a számlához?'],bejovo:['Foglald össze a mai hibákat','Mit jelent ez a hibakód?'],naplo:['Van hiba a mai naplóban?','Mi történt az utolsó beküldéssel?'],teendok:['Mit kér a NAV, és mit válaszoljak?'],futas:['Mi ment rosszul a legutóbbi futásban?'],attekintes:['Foglald össze a legutóbbi futást'],jegyzokonyv:['Foglald össze a legutóbbi futást'],terheles:['Mennyi a reális kötegméret és időköz?'],ugyfelek:['Melyik EORI-k használhatók a tesztben?'],beallitasok:['Rendben vannak a beállítások?'],tesztek:['Milyen negatív esetekkel bővítsem?']};
+const aiCur=()=>{const h=(location.hash||'#egyedi').slice(1);return AIPAGE[h]?h:'egyedi'};
+function aiXml(){const p=aiCur();try{if(p==='egyedi')return ($('#eg-xml').value||'').trim();if(p==='szamla'){const x=typeof window.__invCurXml==='function'?window.__invCurXml():'';return x||($('#inv-xml').textContent||'')}if(p==='bejovo')return ($('#bj-xml')&&$('#bj-xml').textContent)||''}catch(_){}return ''}
+function aiNote(){const p=aiCur(),t=s=>{const e=$(s);return e?(e.innerText||e.textContent||'').trim():''};const m={egyedi:['#eg-msg','#eg-chain'],szamla:['#inv-status','#inv-checks','#inv-fields'],bejovo:['#bj-det','#bj-sum'],naplo:['#lg'],teendok:['#td-det'],futas:['#run-state','#run-body'],attekintes:['#ov-title','#ov-sub'],terheles:['#ld-sum','#ld-state','#ld-jobs'],ugyfelek:['#v-ugyfelek'],beallitasok:['#st-conn-r']}[p]||[];return m.map(t).filter(Boolean).join('\n').slice(-6000)}
+function aiCtxDraw(){const p=aiCur(),x=aiXml();$('#ai-page').textContent='Oldal: '+AIPAGE[p];$('#ai-attach').disabled=!x;$('#ai-attach-l').textContent=x?`az oldal XML-jének csatolása (${Math.round(x.length/1024)||1} KB)`:'ezen az oldalon nincs XML';
+ $('#ai-quick').innerHTML=(AIQ[p]||[]).map(q=>`<button type="button">${esc(q)}</button>`).join('')}
+function aiMd(t){const blocks=[];t=String(t).replace(/```[\w-]*\n?([\s\S]*?)```/g,(m,c)=>{blocks.push(c);return `\u0000${blocks.length-1}\u0000`});let h=esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+ const out=[];let ul=false;for(const line of h.split('\n')){const li=/^\s*(?:[-*•]|\d+\.)\s+(.*)/.exec(line);if(li){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+li[1]+'</li>')}else{if(ul){out.push('</ul>');ul=false}out.push(line.trim()?'<p>'+line.replace(/^#+\s*/,'')+'</p>':'')}}if(ul)out.push('</ul>');
+ return out.join('').replace(/\u0000(\d+)\u0000/g,(m,i)=>'<pre>'+esc(blocks[+i])+'</pre>')}
+function aiAdd(cls,html){const d=document.createElement('div');d.className='ai-m '+cls;d.innerHTML=html;const l=$('#ai-log');const intro=l.querySelector('.ai-intro');if(intro)intro.remove();l.appendChild(d);l.scrollTop=l.scrollHeight;return d}
+const AITOOL={statusz:'állapot',bejovo_uzenetek:'bejövő üzenetek',uzenet:'üzenet GUID-ra',naplo:'napló',futasok:'futások',futas:'futás',teendok:'teendők',xml_minta:'XML-minta',xml_ellenorzes:'XSD-ellenőrzés',oi_kb_kereses:'NAV tudásbázis',oi_kb_dokumentum:'NAV dokumentum',oi_sema_kereses:'sémajegyzék',oi_torzsadat_kereses:'törzsadat',oi_arfolyam:'árfolyam',javaslat_xml:'XML-javaslat'};
+function aiProp(p){const d=document.createElement('div');d.className='ai-prop';
+ d.innerHTML=`<div><b>Javasolt XML</b> · ${p.xsd.valid?'<span class="tag t-ok">XSD rendben</span>':'<span class="tag t-bad">XSD-hiba</span>'} <span class="note">${esc(p.xsd.message||'')}</span></div>${p.leiras?`<div>${aiMd(p.leiras)}</div>`:''}${p.xsd.valid?'':`<ul class="note" style="margin:0;padding-left:18px">${p.xsd.errors.slice(0,5).map(e=>`<li>${esc(e.message)}</li>`).join('')}</ul>`}<details><summary>XML megtekintése</summary><pre>${esc(p.xml)}</pre></details>
+ <div class="row"><button type="button" data-a="eg">Betöltés az Egyedi tesztbe</button><button type="button" data-a="copy">Másolás</button>${p.xsd.valid?'<button type="button" class="pri" data-a="send">Jóváhagyom és beküldöm</button>':''}</div><div class="note" data-r></div>`;
+ const r=d.querySelector('[data-r]');
+ d.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='eg'){$('#eg-xml').value=p.xml;$('#eg-xml').dispatchEvent(new Event('input',{bubbles:true}));location.hash='#egyedi';r.textContent='Betöltve az Egyedi teszt szerkesztőjébe; ott ellenőrizheted és küldheted.';return}
+  if(a==='copy'){try{await navigator.clipboard.writeText(p.xml);r.textContent='Kimásolva.'}catch(_){r.textContent='A másolás nem sikerült; nyisd ki az XML-t és jelöld ki.'}return}
+  if(a==='send'){if(!(window.LIVE&&LIVE.on)){r.textContent='Beküldeni élő módban lehet (Netlify).';return}
+   if(!b.dataset.ok){b.dataset.ok='1';b.textContent='Biztosan? Igen, beküldöm a NAV tesztkörnyezetébe';r.textContent='Még egy kattintás: az XML a NAV KKK2 ügyfél-tesztkörnyezetébe megy (tesztzár, XSD-kapu).';return}
+   b.disabled=true;r.textContent='Beküldés…';
+   try{const q=await fetch('/api/send',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({xml:p.xml,caseId:'AI',label:'AI-segéd javaslata (jóváhagyva)'})});const j=await q.json().catch(()=>({}));
+    if(q.ok){const g=(/uuid:([^<]+)/.exec(p.xml)||[])[1]||'';r.innerHTML=`<span class="t-ok">Elküldve, status.ID=${esc(j.upload?.statusId)}. GUID: <span class="mono">${esc(g)}</span>. A válaszok a Bejövő üzenetek oldalon jelennek meg (percenként töltődnek).</span>`;b.textContent='Elküldve'}
+    else{b.disabled=false;delete b.dataset.ok;b.textContent='Jóváhagyom és beküldöm';r.innerHTML=`<span class="err">${esc(j.error||'Nem ment el.')} ${esc((j.errors||[]).slice(0,3).map(e=>e.message).join(' | '))}</span>`}}
+   catch(err){b.disabled=false;r.innerHTML=`<span class="err">${esc(err.message)}</span>`}}});
+ return d}
+async function aiAsk(q){q=String(q||'').trim();if(!q||AI.busy)return;aiAdd('u',esc(q));$('#ai-q').value='';
+ if(!(window.LIVE&&LIVE.on)){aiAdd('a e','Az AI-segéd élő módban működik (Netlify-on, belépés után, Gemini-kulccsal). Ebben a bemutató módban nincs szerver.');return}
+ AI.busy=true;$('#ai-send').disabled=true;const w=aiAdd('a','<span class="note">Gondolkodom…</span>');
+ const ctx={oldal:AIPAGE[aiCur()],megjegyzes:aiNote(),xml:$('#ai-attach').checked&&!$('#ai-attach').disabled?aiXml():''};
+ try{const j=await aiJob('/api/ai-assist',{message:q,history:AI.hist.slice(-10),context:ctx},(sec,st)=>{const tl=(st&&st.steps||[]).map(t=>AITOOL[t]||t);w.innerHTML=`<span class="note">Dolgozom… ${sec} mp${tl.length?' · használt eszközök: '+esc(tl.join(', ')):''}</span>`});
+  const r=j.result||{};w.innerHTML=aiMd(r.text||'');const tl=(r.tools||[]);if(tl.length){const t=document.createElement('div');t.className='ai-tools';t.textContent='Eszközök: '+tl.map(x=>(AITOOL[x.tool]||x.tool)+(x.ok?'':' (hiba)')).join(', ');w.appendChild(t)}
+  for(const p of r.proposals||[])w.after(aiProp(p));
+  $('#ai-model').textContent=j.model||'';AI.hist.push({role:'user',text:q},{role:'model',text:r.text||''});
+ }catch(e){w.className='ai-m e';w.textContent=e.message||'Az AI-segéd nem válaszolt.'}
+ finally{AI.busy=false;$('#ai-send').disabled=false;$('#ai-log').scrollTop=$('#ai-log').scrollHeight}}
+const aiOpen=on=>{$('#ai-panel').hidden=!on;$('#ai-fab').setAttribute('aria-expanded',on);if(on){aiCtxDraw();setTimeout(()=>$('#ai-q').focus(),30)}else $('#ai-fab').focus()};
+$('#ai-fab').addEventListener('click',()=>aiOpen(true));$('#ai-close').addEventListener('click',()=>aiOpen(false));
+$('#ai-new').addEventListener('click',()=>{AI.hist=[];$('#ai-log').innerHTML='';aiAdd('a','<span class="note">Új beszélgetés. Miben segíthetek?</span>')});
+$('#ai-form').addEventListener('submit',e=>{e.preventDefault();aiAsk($('#ai-q').value)});
+$('#ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();aiAsk($('#ai-q').value)}});
+$('#ai-quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)aiAsk(b.textContent)});
+document.addEventListener('keydown',e=>{if(e.altKey&&(e.key==='a'||e.key==='A')){e.preventDefault();aiOpen($('#ai-panel').hidden)}if(e.key==='Escape'&&!$('#ai-panel').hidden)aiOpen(false)});
+window.addEventListener('hashchange',()=>{if(!$('#ai-panel').hidden)aiCtxDraw()});
 ldIds.forEach(id=>$('#ld-'+id).addEventListener('input',()=>{$('#ld-'+id+'-e').textContent='';const g=x=>+$('#ld-'+x).value;if(ldIds.every(x=>/^\d+$/.test($('#ld-'+x).value)))ldKpis(g('n'),g('int'),g('batch'))}));
 $('#ld-form').addEventListener('submit',e=>{e.preventDefault();if(!LD.items.length){$('#ld-state').innerHTML='<span class="err">Válassz legalább egy sablont (1. Sablonok kiválasztása).</span>';$('#ld-src').scrollIntoView({behavior:'smooth'});return}let bad=false;const v={};ldIds.forEach(id=>{const s=$('#ld-'+id).value.trim(),[lo,hi]=ldLim[id];if(!/^\d+$/.test(s)||+s<lo||+s>hi){$('#ld-'+id+'-e').textContent=`Adj meg egész számot ${lo} és ${hi.toLocaleString('hu-HU')} között.`;bad=true}else v[id]=+s});if(bad)return;
  clearInterval(ldTimer);const k=Math.ceil(v.n/v.batch),show=Math.min(k,12);let done=0;const rows=[];$('#ld-bars').innerHTML='';
