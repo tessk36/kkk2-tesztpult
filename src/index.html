@@ -103,7 +103,12 @@ input,select{font:16px Manrope,sans-serif;min-height:44px;padding:0 10px;border:
 input[type=checkbox]{min-height:auto;width:18px;height:18px}
 label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 label.f small{font-weight:400;color:var(--mut)}
-div.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}div.f small{font-weight:400;color:var(--mut)}
+div.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);column-gap:14px}
+#ld-form{container-type:inline-size}
+@container (min-width:26em){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fgrid>.f{grid-row:span 5;grid-template-rows:subgrid;row-gap:4px;margin-bottom:14px}
+.fgrid>.f>small{align-self:start}.fgrid>.f>input{align-self:end}div.f small{font-weight:400;color:var(--mut)}
 .lh{display:flex;gap:6px;align-items:center}
 .hlp{min-height:0;width:24px;height:24px;padding:0;border-radius:50%;font-size:13px;font-weight:800;line-height:1;flex:none}
 .hlpb{min-height:30px;padding:0 10px;font-size:13px}
@@ -462,7 +467,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div class="grid2">
 <form class="panel" id="ld-form" novalidate>
 <h3 style="margin-top:0">2. Ütemezés</h3>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px">
+<div class="fgrid">
 <div class="f"><span class="lh"><label for="ld-n">Darabszám</label><button type="button" class="hlp" data-h="n" aria-expanded="false" aria-controls="ld-h-n" aria-label="Mit jelent: Darabszám">?</button></span><small>összesen, minden sablonra; legfeljebb 500 000</small><input id="ld-n" inputmode="numeric" value="100"><span class="err" id="ld-n-e"></span><p class="mtpop" id="ld-h-n" hidden></p></div>
 <div class="f"><span class="lh"><label for="ld-int">Időköz (perc)</label><button type="button" class="hlp" data-h="int" aria-expanded="false" aria-controls="ld-h-int" aria-label="Mit jelent: Időköz (perc)">?</button></span><small>két köteg indítása között; 5 perc többszöröse</small><input id="ld-int" inputmode="numeric" value="5"><span class="err" id="ld-int-e"></span><p class="mtpop" id="ld-h-int" hidden></p></div>
 <div class="f"><span class="lh"><label for="ld-batch">Kötegméret</label><button type="button" class="hlp" data-h="batch" aria-expanded="false" aria-controls="ld-h-batch" aria-label="Mit jelent: Kötegméret">?</button></span><small>ennyi üzenet indul egyszerre egy futásként</small><input id="ld-batch" inputmode="numeric" value="20"><span class="err" id="ld-batch-e"></span><p class="mtpop" id="ld-h-batch" hidden></p></div>
