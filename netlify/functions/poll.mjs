@@ -16,7 +16,7 @@ export async function pollActive() {
 export default async () => {
   if (!(await pollActive())) return;                                       // nincs saját beküldés: a postafiókhoz nem nyúlunk
   const t0 = Date.now();
-  const pairs = [...new Map(profiles().filter(p => p.pw).map(p => [`${p.user}|${p.ch}`, p])).values()];
+  const pairs = [...new Map((await profiles()).filter(p => p.pw).map(p => [`${p.user}|${p.ch}`, p])).values()];
   for (const p of pairs) {
     if (Date.now() - t0 > 22000) break;                                    // ütemezett függvény: 30 mp-es korlát
     const key = `poll/${p.user}-${p.ch}`; const st = await getJSON(key, {});

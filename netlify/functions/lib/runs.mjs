@@ -3,6 +3,7 @@
 import { getJSON, setJSON, store, list } from './store.mjs';
 import { parseResponse } from './responses.mjs';
 import { summary, recordMessage } from './messages.mjs';
+import { recordResponse } from './clients.mjs';
 
 export async function getRun(id) { return getJSON(`runs/${id}`); }
 export async function saveRun(run) { run.updatedAt = Date.now(); return setJSON(`runs/${run.id}`, run); }
@@ -23,6 +24,7 @@ export async function attachResponse(raw, user, channel) {
   if (!ref && r.mrn) ref = await getJSON(`idx/mrn/${r.mrn}`);
   const rawKey = `raw/${ref ? ref.runId : '_unmatched'}/${raw.id}`;
   await store().set(rawKey, raw.xml);
+  try { if ((r.errors || []).length || /^(CC528C|CC529C|CC428|CC429|IM428|IM429)$/.test(r.type || '')) await recordResponse(r); } catch (_) {}
   if (!ref) { await setJSON(`unmatched/${raw.id}`, r); await recordMessage(summary(r, { matched: false, rawKey })); return { matched: false, r }; }
   { const run = await getRun(ref.runId); const it = run?.items?.[ref.idx] || {};
     await recordMessage(summary(r, { matched: true, rawKey, runId: ref.runId, idx: ref.idx, caseId: it.caseId || '', sentGuid: (it.guid || '').toLowerCase(), runLabel: run?.label || '' })); }

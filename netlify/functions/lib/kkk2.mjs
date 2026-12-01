@@ -17,7 +17,7 @@ export const STATUS_TEXT = {
 
 async function call(user, op, inner) {
   const url = endpoint();
-  const pw = password(user);
+  const pw = await password(user);
   if (!pw) throw Object.assign(new Error(`Nincs jelszó beállítva ehhez a felhasználóhoz: user:${user} (KKK2_PASS_${user}).`), { code: 'NO_PASSWORD' });
   const body = `<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body>${inner}</soap:Body></soap:Envelope>`;
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 25000);

@@ -16,14 +16,25 @@ export function env(name, def = undefined) {
   return v === undefined || v === '' ? def : v;
 }
 
-export function profiles() {
-  let list = DEFAULT_PROFILES;
+// Profilok: a felületen mentett lista (Blobs: cfg/profiles) az elsődleges; ha nincs, a KKK2_PROFILES változó, végül az alapértelmezés.
+// Jelszó: a felületen beállított (titkosítva tárolt) az elsődleges; ha nincs, a KKK2_PASS_<felhasználó> környezeti változó.
+export function envProfiles() {
   const raw = env('KKK2_PROFILES');
-  if (raw) { try { list = JSON.parse(raw); } catch { throw new Error('A KKK2_PROFILES nem érvényes JSON.'); } }
-  return list.map(p => ({ ...p, pw: !!env(`KKK2_PASS_${p.user}`) }));
+  if (raw) { try { return JSON.parse(raw); } catch { throw new Error('A KKK2_PROFILES nem érvényes JSON.'); } }
+  return DEFAULT_PROFILES;
 }
-
-export function password(user) { return env(`KKK2_PASS_${user}`); }
+export async function profiles() {
+  const { getJSON } = await import('./store.mjs'); const { hasStoredPassword } = await import('./secrets.mjs');
+  const saved = await getJSON('cfg/profiles');
+  const list = Array.isArray(saved) && saved.length ? saved : envProfiles();
+  const out = [];
+  for (const p of list) { const st = await hasStoredPassword(p.user); out.push({ ...p, pw: st || !!env(`KKK2_PASS_${p.user}`), pwSrc: st ? 'felület' : env(`KKK2_PASS_${p.user}`) ? 'netlify' : null, src: saved ? 'felület' : env('KKK2_PROFILES') ? 'netlify' : 'alap' }); }
+  return out;
+}
+export async function password(user) {
+  const { storedPassword } = await import('./secrets.mjs');
+  return (await storedPassword(user)) || env(`KKK2_PASS_${user}`);
+}
 
 // Tesztzár: csak a NAV ügyfél-tesztkörnyezet egyetlen címe engedélyezett.
 export function endpoint() {

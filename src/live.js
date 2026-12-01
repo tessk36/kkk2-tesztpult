@@ -86,8 +86,8 @@
   /* ---------- Mód jelzése ---------- */
   function badge(text, cls) {
     let b = document.getElementById('lv-mode');
-    if (!b) { b = document.createElement('div'); b.id = 'lv-mode'; b.style.cssText = 'margin:10px 0;font-size:12px'; const side = document.querySelector('.side') || document.body; side.appendChild(b); }
-    b.innerHTML = `<span class="tag ${cls}">${esc(text)}</span>`;
+    if (!b) { b = document.createElement('div'); b.id = 'lv-mode'; b.style.cssText = 'margin:10px 6px 0;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center'; const side = document.querySelector('.side') || document.body; side.appendChild(b); }
+    b.innerHTML = `<span class="tag ${cls}" style="white-space:normal">${esc(text)}</span>`;
   }
 
   /* ---------- Élő XML a tesztesetekhez ---------- */
@@ -325,8 +325,35 @@
   function wire() {
     const s = LIVE.status;
     // Profilok jelszóállapota a szerverről
-    PROFILES.length = 0; s.profiles.forEach(p => PROFILES.push({ ...p, st: null, probe: { AES: 'AES-P01', AIS: 'AIS-P01', EVAM: 'H7-P01' }[p.ch] })); pfDraw();
-    const add = document.getElementById('pf-add'); if (add) { add.disabled = true; add.title = 'Profilt a KKK2_PROFILES környezeti változóban kell felvenni.'; }
+    // Profilok és jelszavak kezelése a felületen (a jelszót a szerver titkosítva tárolja, soha nem küldi vissza)
+    const pfLoad = list => { PROFILES.length = 0; list.forEach(p => PROFILES.push({ ...p, st: null, probe: { AES: 'AES-P01', AIS: 'AIS-P01', EVAM: 'H7-P01' }[p.ch] })); pfDrawLive(); };
+    const pfSave = async list => { const r = await api('/api/profiles', { method: 'POST', body: { profiles: list.map(({ ch, msg, user, eori }) => ({ ch, msg, user, eori })) } }); if (r.ok) pfLoad(r.data.profiles); return r; };
+    function pfDrawLive() {
+      $('#pf-body').innerHTML = PROFILES.map((p, i) => `<tr><td data-l="Csatorna"><b>${esc(p.ch)}</b><br><span class="note">${esc(p.msg || '')}</span></td><td data-l="Felhasználó" class="mono">user:${esc(p.user)}</td><td data-l="Képviselt" class="mono">eori:${esc(p.eori)}</td><td data-l="Jelszó">${p.pw ? `<span class="tag t-ok">beállítva</span><br><span class="note">${p.pwSrc === 'felület' ? 'a felületen' : 'Netlify'}</span>` : '<span class="tag t-warn">hiányzik</span>'}</td><td data-l="Jogosultság">${pfTag(p)}</td><td data-l=""><div class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" data-pw="${i}">Jelszó</button><button type="button" data-del="${i}" ${PROFILES.length < 2 ? 'disabled' : ''}>Törlés</button></div></td></tr>
+        <tr hidden id="pf-pw-${i}"><td colspan="6"><form class="row" data-pwf="${i}" autocomplete="off"><label class="f" style="flex:1;min-width:12em">Új KKK2-jelszó · user:${esc(p.user)}<input type="password" name="pw" autocomplete="new-password" required maxlength="200"></label><button class="pri" type="submit">Mentés</button>${p.pwSrc === 'felület' ? '<button type="button" data-pwdel="' + i + '">Felületi jelszó törlése</button>' : ''}<span class="note">A jelszót a szerver titkosítva tárolja, és nem mutatja vissza. Ugyanazt a felhasználót minden csatornán eléri.</span></form></td></tr>`).join('');
+    }
+    pfDraw = pfDrawLive;
+    pfLoad(s.profiles);
+    $('#pf-body').addEventListener('click', async e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pw) { const r = $('#pf-pw-' + b.dataset.pw); r.hidden = !r.hidden; if (!r.hidden) r.querySelector('input').focus(); return; }
+      if (b.dataset.del) { const i = +b.dataset.del; const list = PROFILES.filter((_, j) => j !== i); const r = await pfSave(list); say($('#pf-add-r'), r.ok ? 'Profil törölve.' : esc(r.data.error), r.ok ? 't-ok' : 'err'); return; }
+      if (b.dataset.pwdel) { const p = PROFILES[+b.dataset.pwdel]; const r = await api('/api/profiles/password', { method: 'POST', body: { user: p.user, password: '' } }); if (r.ok) pfLoad(r.data.profiles); say($('#pf-add-r'), r.ok ? 'A felületi jelszó törölve; ha van, a Netlify-változó érvényes.' : esc(r.data.error), r.ok ? 't-ok' : 'err'); }
+    });
+    $('#pf-body').addEventListener('submit', async e => {
+      const f = e.target.closest('form[data-pwf]'); if (!f) return; e.preventDefault();
+      const p = PROFILES[+f.dataset.pwf]; const inp = f.querySelector('input'); const pw = inp.value; inp.value = '';
+      const r = await api('/api/profiles/password', { method: 'POST', body: { user: p.user, password: pw } });
+      if (r.ok) pfLoad(r.data.profiles); say($('#pf-add-r'), r.ok ? `Jelszó elmentve (user:${esc(p.user)}). Futtass kapcsolattesztet.` : esc(r.data.error), r.ok ? 't-ok' : 'err');
+    });
+    const add = swap('pf-add');
+    if (add) add.addEventListener('click', async () => {
+      const ch = $('#pf-ch').value, user = $('#pf-user').value.trim(), eori = $('#pf-eori').value.trim().toUpperCase(), msg = $('#pf-msg').value.trim();
+      if (!/^\d{1,12}$/.test(user) || !/^[A-Z]{2}[0-9A-Z]{1,15}$/.test(eori)) { say($('#pf-add-r'), 'A felhasználó csak számjegy, az EORI két betű + szám lehet.', 'err'); return; }
+      const r = await pfSave([...PROFILES, { ch, msg, user, eori }]);
+      say($('#pf-add-r'), r.ok ? 'Profil felvéve. Ha a felhasználónak még nincs jelszava, a „Jelszó” gombbal add meg.' : esc(r.data.error), r.ok ? 't-ok' : 'err');
+      if (r.ok) { $('#pf-user').value = ''; $('#pf-eori').value = ''; $('#pf-msg').value = ''; }
+    });
 
     // Kapcsolatteszt és jogosultság-ellenőrzés (ConnectionTest valódi; a csatornajogot az első próbaüzenet igazolja)
     const ct = async () => {
@@ -390,7 +417,23 @@
       say(m, `Elküldve: ${ok} db.` + (errs.length ? ' Nem ment el: ' + esc(errs.join('; ')) : ' A válaszok percenként töltődnek le (Napló).'), errs.length ? 'err' : 't-ok');
     });
 
+    api('/api/clients').then(r => { if (r.ok) { LIVE.clients = r.data.clients; } }).catch(() => {});
     wireMessages();
+    // Ügyfelek élesben: a beküldésekből és a NAV-válaszokból épülő nyilvántartás
+    { const v = document.getElementById('v-ugyfelek');
+      v.innerHTML = `<h1>Tesztügyfelek</h1><p class="sub">Élő nyilvántartás: minden beküldött XML feleit (EORI, szerepkör, csatorna) felveszi, és a NAV válasza alapján jelöli, hogy az azonosító működik-e a tesztkörnyezetben. Elfogadott beküldés (pl. CC528C, CC428) → <b>működik</b>; EORI-hiba (pl. R0940, R0995, R0840) → <b>érvénytelen</b>.</p>
+        <div class="panel row" style="justify-content:space-between;margin-bottom:14px"><div class="row"><label class="f">NAV-ítélet<select id="clv-f"><option value="">mind</option><option>működik</option><option>érvénytelen</option><option>ismeretlen</option></select></label><span class="note" id="clv-sum"></span></div><button id="clv-bf">Korábbi válaszok feldolgozása</button></div>
+        <div class="scroll"><table class="stack"><thead><tr><th>Azonosító</th><th>NAV-ítélet</th><th>Szerepkörök</th><th>Csatorna</th><th>Használat</th><th>Utoljára</th><th>Bizonyíték</th></tr></thead><tbody id="clv-body"></tbody></table></div>
+        <p class="note" style="margin-top:10px">Az XML oldal ellenőrzése figyelmeztet, ha az összeállított üzenetben érvénytelen azonosító szerepel.</p>`;
+      const cls = { 'működik': 't-ok', 'érvénytelen': 't-bad', 'ismeretlen': 't-mut' };
+      const draw = () => { const f = $('#clv-f').value, all = LIVE.clients || [], L = all.filter(c => !f || c.verdict === f);
+        $('#clv-sum').textContent = `${all.length} azonosító · működik: ${all.filter(c => c.verdict === 'működik').length} · érvénytelen: ${all.filter(c => c.verdict === 'érvénytelen').length}`;
+        $('#clv-body').innerHTML = L.map(c => { const ev = (c.evidence || [])[0]; return `<tr><td data-l="Azonosító" class="mono">${esc(c.eori)}</td><td data-l="NAV-ítélet"><span class="tag ${cls[c.verdict] || 't-mut'}">${esc(c.verdict)}</span></td><td data-l="Szerepkörök">${esc(Object.keys(c.roles || {}).join(', '))}</td><td data-l="Csatorna">${esc((c.channels || []).join(', '))}</td><td data-l="Használat">${c.uses || 0}</td><td data-l="Utoljára">${c.lastAt ? esc(new Date(c.lastAt).toLocaleString('hu-HU')) : '—'}</td><td data-l="Bizonyíték" class="note">${ev ? esc([ev.type, ev.rule, ev.mrn].filter(Boolean).join(' · ')) : '—'}</td></tr>`; }).join('') || '<tr><td colspan="7" class="note">Még nincs adat. Nyomd meg a „Korábbi válaszok feldolgozása” gombot.</td></tr>'; };
+      const load = async () => { const r = await api('/api/clients').catch(() => null); if (r && r.ok) { LIVE.clients = r.data.clients; draw(); } };
+      $('#clv-f').addEventListener('change', draw);
+      $('#clv-bf').addEventListener('click', async e => { e.target.disabled = true; e.target.textContent = 'Feldolgozás…'; const r = await api('/api/clients/backfill', { method: 'POST', body: {} }); e.target.disabled = false; e.target.textContent = 'Korábbi válaszok feldolgozása'; if (r.ok) { LIVE.clients = r.data.clients; draw(); say($('#clv-sum'), `${$('#clv-sum').textContent} · új: ${r.data.seeded}, hibás EORI a válaszokban: ${r.data.invalidFound}`); } });
+      window.addEventListener('hashchange', () => { if (location.hash === '#ugyfelek') load(); }); load();
+    }
     // Egyedi teszt élesben: szerveres XSD-ellenőrzés, beküldés, válaszlánc követése GUID alapján
     { const chk = swap('eg-check'), snd = swap('eg-send'); let timer = null;
       const egMsgL = (h, c) => say($('#eg-msg'), h, c);
@@ -403,7 +446,7 @@
       const drawChain = (h, items) => {
         const rows = items.sort((a, b) => a.at - b.at).map(x => { const bad = (x.errors || []).length, acc = /CC528C|CC529C|CC428|CC429|IM428|IM429/.test(x.type);
           return `<li><span class="${bad ? 't-bad' : acc ? 't-ok' : 'note'}"><b>${bad ? '✗' : acc ? '✓' : '•'}</b></span><span><b>${esc(x.type)}</b> · ${esc(new Date(x.at).toLocaleTimeString('hu-HU'))}${x.mrn ? ' · MRN <code>' + esc(x.mrn) + '</code>' : ''}${bad ? '<br><span class="t-bad">' + x.errors.filter(e => /^üzenet=|errorReason=|ErrorReason=/.test(e)).map(e => esc(e.replace(/^üzenet=/, ''))).join('<br>') + '</span>' : ''}</span></li>`; }).join('');
-        $('#eg-chain').innerHTML = `<p><b>${esc(h.type)}</b> · GUID <code>${esc(h.guid)}</code> · LRN ${esc(h.lrn)}</p><ul class="steps"><li><span class="t-ok"><b>✓</b></span><span>Upload · status.ID=0</span></li>${rows || '<li><span class="note">Válaszra vár… (percenként töltődik le)</span></li>'}</ul><p class="note"><a href="#bejovo">Részletek a Bejövő üzenetek oldalon</a></p>`;
+        $('#eg-chain').innerHTML = `<p><b>${esc(h.type)}</b> · GUID <code>${esc(h.guid)}</code> · LRN ${esc(h.lrn)}</p><ul class="steps"><li><span class="t-ok"><b>✓</b></span><span>Upload · status.ID=0</span></li>${rows || '<li><span></span><span class="note">Válaszra vár… (percenként töltődik le)</span></li>'}</ul><p class="note"><a href="#bejovo">Részletek a Bejövő üzenetek oldalon</a></p>`;
       };
       const follow = h => {
         clearInterval(timer); let n = 0;
@@ -433,6 +476,8 @@
         const x = invXml(); pre.textContent = x; pre.dataset.full = '1';
         const li = document.querySelector('#inv-checks li'); const my = ++seq;
         if (li) li.innerHTML = '<span class="t-warn"><b>…</b></span><span><b>XSD</b> · ellenőrzés a szerveren…</span>';
+        const badE = (LIVE.clients || []).filter(c => c.verdict === 'érvénytelen' && x.includes(c.eori)).map(c => c.eori);
+        if (badE.length) { const ul = $('#inv-checks'); const li = document.createElement('li'); li.innerHTML = `<span class="t-bad"><b>✗</b></span><span><b>Ügyfelek</b> · A NAV korábban elutasította: ${esc(badE.join(', '))}. Cseréld működő azonosítóra (Ügyfelek oldal).</span>`; ul.appendChild(li); }
         api('/api/validate', { method: 'POST', body: { xml: x } }).then(r => {
           if (my !== seq) return; const l = document.querySelector('#inv-checks li'); if (!l) return;
           const v = r.data || {}; const ok = r.ok && v.valid;
@@ -458,7 +503,7 @@
     window.__invXmlFor = (id, set = {}) => { curInv = INV.find(v => v.id === id); for (const [k, v] of Object.entries(set)) vals[curInv.id + ':' + k] = v; return invXml(); };
 
     // Élő mód: a prototípus-feliratok cseréje
-    document.querySelectorAll('.foot').forEach(f => { if (/Prototípus/.test(f.textContent)) f.textContent = 'Élő mód: a beküldés a NAV KKK2 ügyfél-tesztkörnyezetébe megy (tesztzár: csak ez a cím engedélyezett).'; });
+    document.querySelectorAll('.foot').forEach(f => { if (/Prototípus/.test(f.textContent)) f.textContent = 'A beküldés csak a NAV KKK2 ügyfél-tesztkörnyezetébe megy (tesztzár).'; });
 
     // Regressziós futás
     const rg = swap('run-go');
@@ -552,8 +597,8 @@
     if (!s || !s.live) { badge('Demó mód', 't-mut'); return; }
     if (!s.testLock) { badge('TESZTZÁR HIBA: a végpont nem a NAV tesztkörnyezete', 't-bad'); return; }
     LIVE.on = true; LIVE.status = s;
-    badge('Élő mód: NAV KKK2 ügyfél-tesztkörnyezet', 't-ok');
-    const lo = document.createElement('button'); lo.textContent = 'Kilépés'; lo.style.marginTop = '6px';
+    badge('Élő mód', 't-ok');
+    const lo = document.createElement('button'); lo.textContent = 'Kilépés'; lo.style.cssText = 'min-height:34px;padding:0 12px;font-size:13px';
     lo.addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); location.reload(); });
     document.getElementById('lv-mode').appendChild(lo);
     wire();
