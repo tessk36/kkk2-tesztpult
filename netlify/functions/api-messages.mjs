@@ -36,8 +36,9 @@ export default async (req) => {
   // Lista: ?day=ÉÉÉÉHHNN (alap: legutóbbi nap), szűrők: channel, type, matched (1/0), q (GUID, LRN, MRN, hiba)
   const all = await days();
   const day = sp.get('day') || all[0] || '';
-  if (day && !/^\d{8}$/.test(day)) return json({ error: 'A nap formátuma ÉÉÉÉHHNN.' }, 400);
-  const raw = day ? await readDay(day) : [];
+  if (day && day !== 'all' && !/^\d{8}$/.test(day)) return json({ error: 'A nap formátuma ÉÉÉÉHHNN vagy all.' }, 400);
+  // day=all: az utolsó 31 nap együtt (pl. egy GUID összes válaszához, akkor is, ha napokon át jöttek)
+  const raw = day === 'all' ? (await Promise.all(all.slice(0, 31).map(readDay))).flat() : day ? await readDay(day) : [];
   const ch = sp.get('channel') || '', ty = sp.get('type') || '', m = sp.get('matched') || '', q = (sp.get('q') || '').trim().toLowerCase();
   const items = raw.filter(x => (!ch || x.channel === ch) && (!ty || x.type === ty) && (!m || String(x.matched ? 1 : 0) === m)
     && (!q || [x.relatesTo, x.sentGuid, x.messageId, x.lrn, x.mrn, x.caseId, x.navId, ...(x.errors || [])].some(v => String(v || '').toLowerCase().includes(q))))

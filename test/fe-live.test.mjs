@@ -102,7 +102,16 @@ console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós
   q('#bj-filter').click(); await sleep(400); const n2 = d.querySelectorAll('#bj-body tr[data-i]').length; assert.ok(n2 >= 1 && n2 <= rows.length);
   q('#bj-own').value = '0'; q('#bj-own').dispatchEvent(new w.Event('change')); await sleep(300);
   console.log('✓ Bejövő üzenetek: napi lista, összesítés, részletek, nyers XML, GUID-szűrés'); }
-{ w.location.hash = '#futas'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50);
+
+{ q('#bj-own').value = ''; q('#bj-q').value = ''; q('#bj-own').dispatchEvent(new w.Event('change')); await sleep(400);
+  const g = [...d.querySelectorAll('#bj-body tr[data-i] .g')].map(x => x.textContent.trim()).find(x => x !== '—'); w.location.hash = '#egyedi'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(100);
+  w.location.hash = '#bejovo?guid=' + g.toLowerCase(); w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(700);
+  assert.equal(q('#bj-q').value, g); assert.equal(q('#bj-day').value, 'all'); assert.equal(w.location.hash, '#bejovo');
+  const rs = [...d.querySelectorAll('#bj-body tr[data-i]')]; assert.ok(rs.length >= 1 && rs.every(r => r.querySelector('.g').textContent.trim() === g), 'csak a GUID üzenetei');
+  assert.match(q('#bj-det').textContent, new RegExp(g), 'részletek megnyitva');
+  w.location.hash = '#bejovo?guid=00000000-0000-0000-0000-000000000000'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(600);
+  assert.match(q('#bj-det').textContent, /még nem jött válasz/);
+  console.log('✓ Bejövő: GUID-os mélylink (minden nap, szűrt lista, részletek; még nincs válasz → jelzés)'); }{ w.location.hash = '#futas'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50);
   assert.equal(q('#rtabs').hidden, false); assert.equal(q('.nav a[data-grp="reg"]').getAttribute('aria-current'), 'page');
   w.location.hash = '#egyedi'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50); assert.equal(q('#rtabs').hidden, true);
   const before = sent.length; const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');

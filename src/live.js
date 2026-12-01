@@ -279,16 +279,20 @@
     const r = await api('/api/messages?' + p).catch(() => null); if (!r || !r.ok) { $('#bj-sum').textContent = 'Nem sikerült betölteni.'; return; }
     const d = BJ.data = r.data;
     const fill = (id, opts, cur, all) => { $('#' + id).innerHTML = (all ? `<option value="">${all}</option>` : '') + opts.map(o => `<option value="${esc(o[0])}"${o[0] === cur ? ' selected' : ''}>${esc(o[1])}</option>`).join(''); };
-    fill('bj-day', d.days.map(x => [x, dayTxt(x)]), d.day);
+    fill('bj-day', [['all', 'minden nap'], ...d.days.map(x => [x, dayTxt(x)])], d.day);
     fill('bj-ch', d.channels.map(x => [x, chName(x)]), $('#bj-ch').value || p.get('channel') || '', 'mind');
     fill('bj-type', d.types.map(x => [x, (x || '?') + (msgName(x) ? ' – ' + msgName(x) : '')]), p.get('type') || '', 'mind');
     $('#bj-bf').innerHTML = d.unindexed > 0 ? `${d.unindexed} korábban letöltött üzenet még nincs a napi nyilvántartásban. <button type="button" id="bj-bfgo">Felvétel most</button>` : '';
     const bb = $('#bj-bfgo'); if (bb) bb.addEventListener('click', async () => { bb.disabled = true; for (let i = 0; i < 40; i++) { const q = await api('/api/messages/backfill', { method: 'POST', body: {} }); bb.textContent = `Felvétel… hátra ${q.data.left ?? '?'}`; if (!q.ok || !q.data.left) break; } loadMessages(false); });
-    $('#bj-sum').innerHTML = d.days.length ? `<p style="margin:0 0 8px"><b>${dayTxt(d.day)}</b>: ${d.total} üzenet érkezett, a szűrésnek ${d.count} felel meg.</p>` + (d.summary.length ? `<table class="stack"><thead><tr><th>Csatorna</th><th>Üzenettípus</th><th>Darab</th><th>Ebből a tesztpult üzeneteire</th><th>Hibát tartalmaz</th></tr></thead><tbody>${d.summary.map(s => `<tr><td data-l="Csatorna">${esc(chName(s.channel))}</td><td data-l="Üzenettípus"><a href="#bejovo" class="mt" data-mt="${esc(s.type || '')}" title="${esc(msgName(s.type))}">${esc(s.type || '?')}</a><br><span class="note">${esc(msgName(s.type))}</span></td><td data-l="Darab">${s.n}</td><td data-l="Tesztpult üzeneteire">${s.own}</td><td data-l="Hibát tartalmaz" class="${s.errors ? 't-bad' : ''}">${s.errors}</td></tr>`).join('')}</tbody></table>` : '') : 'Még nem érkezett üzenet.';
+    $('#bj-sum').innerHTML = d.days.length ? `<p style="margin:0 0 8px"><b>${d.day === 'all' ? 'Az utolsó ' + Math.min(31, d.days.length) + ' nap' : dayTxt(d.day)}</b>: ${d.total} üzenet érkezett, a szűrésnek ${d.count} felel meg.</p>` + (d.summary.length ? `<table class="stack"><thead><tr><th>Csatorna</th><th>Üzenettípus</th><th>Darab</th><th>Ebből a tesztpult üzeneteire</th><th>Hibát tartalmaz</th></tr></thead><tbody>${d.summary.map(s => `<tr><td data-l="Csatorna">${esc(chName(s.channel))}</td><td data-l="Üzenettípus"><a href="#bejovo" class="mt" data-mt="${esc(s.type || '')}" title="${esc(msgName(s.type))}">${esc(s.type || '?')}</a><br><span class="note">${esc(msgName(s.type))}</span></td><td data-l="Darab">${s.n}</td><td data-l="Tesztpult üzeneteire">${s.own}</td><td data-l="Hibát tartalmaz" class="${s.errors ? 't-bad' : ''}">${s.errors}</td></tr>`).join('')}</tbody></table>` : '') : 'Még nem érkezett üzenet.';
     $('#bj-list-t').innerHTML = `Üzenetek (${d.count})` + (d.count > d.items.length ? ` <span class="note">az első ${d.items.length} látszik</span> <button type="button" id="bj-all">Mind (${d.count}) betöltése</button>` : '');
     const ba = $('#bj-all'); if (ba) ba.addEventListener('click', () => { BJ.all = true; loadMessages(); });
     $('#bj-body').innerHTML = d.items.map((x, i) => `<tr data-i="${i}" style="cursor:pointer${BJ.sel === x.navId ? ';background:rgba(0,0,0,.05)' : ''}"><td data-l="Idő">${esc(hm(x.at))}</td><td data-l="Üzenet"><b class="mt" title="${esc(msgName(x.type))}">${esc(x.type || '?')}</b> <span class="note">${esc(chName(x.channel))}</span><br><span class="note">${esc(msgName(x.type))}</span></td><td data-l="Mire válasz" class="g">${esc((x.relatesTo || '—').toUpperCase())}</td><td data-l="LRN / MRN" class="l">${esc(x.lrn || '')}${x.mrn ? '<br>' + esc(x.mrn) : ''}</td><td data-l="Eset">${x.matched ? esc(x.caseId || 'saját') : '<span class="note">nem saját</span>'}</td><td data-l="Hiba" class="${(x.errors || []).length ? 't-bad' : ''}">${(x.errors || []).filter(e => /^(üzenet=|errorReason=|ErrorReason=)/.test(e)).length || ''}</td></tr>`).join('') || '<tr><td colspan="6" class="note">Nincs a szűrésnek megfelelő üzenet.</td></tr>';
-    const cur = d.items.find(x => x.navId === BJ.sel); if (cur) showMsg(cur);
+    if (BJ.focus) { const g = BJ.focus; BJ.focus = null; const own = d.items.filter(x => (x.relatesTo || x.sentGuid || '').toUpperCase() === g);
+      if (own.length) { const best = own.find(x => (x.errors || []).length || /CC528C|CC428|IM428|CC556C|CD916|IM416/.test(x.type)) || own[0]; BJ.sel = best.navId; }
+      else { BJ.sel = null; $('#bj-det').innerHTML = `<h3 style="margin-top:0">Erre a GUID-ra még nem jött válasz</h3><p><code>${esc(g)}</code></p><p class="note">A NAV válaszait a szerver percenként tölti le; általában 1–5 percen belül megjelennek. Az oldal magától frissül, amíg ezen a GUID-on állsz.</p>`;
+        clearTimeout(BJ.retry); BJ.retry = setTimeout(() => { if (location.hash.startsWith('#bejovo') && $('#bj-q').value.trim().toUpperCase() === g) { BJ.focus = g; loadMessages(); } }, 30000); } }
+    const cur = d.items.find(x => x.navId === BJ.sel); if (cur) { showMsg(cur); if (BJ.scroll) { BJ.scroll = false; const det = $('#bj-det'); if (det.scrollIntoView) det.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   }
   async function showMsg(x) {
     BJ.sel = x.navId;
@@ -307,7 +311,12 @@
     $('#bj-reload').addEventListener('click', () => loadMessages());
     $('#bj-body').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) showMsg(BJ.data.items[+tr.dataset.i]); });
     $('#bj-sum').addEventListener('click', e => { const a = e.target.closest('a[data-mt]'); if (!a) return; e.preventDefault(); const ty = a.dataset.mt; $('#bj-type').value = ty; loadMessages().then(() => { const p = document.createElement('div'); p.className = 'mtpop'; p.innerHTML = `<b>${esc(ty)} – ${esc(msgName(ty) || 'ismeretlen üzenettípus')}</b>${msgHint(ty) ? '<br>' + esc(msgHint(ty)) : ''}`; $('#bj-sum').prepend(p); }); });
-    const go = () => { if (location.hash === '#bejovo') loadMessages(); };
+    const go = () => {
+      if (!location.hash.startsWith('#bejovo')) return;
+      const g = (new URLSearchParams(location.hash.split('?')[1] || '').get('guid') || '').trim().toUpperCase();
+      if (g) { $('#bj-q').value = g; $('#bj-type').value = ''; $('#bj-ch').value = ''; $('#bj-own').value = ''; $('#bj-day').innerHTML = '<option value="all" selected>minden nap</option>'; BJ.focus = g; BJ.scroll = true; BJ.sel = null; history.replaceState(null, '', '#bejovo'); }
+      loadMessages();
+    };
     window.addEventListener('hashchange', go); go();
   }
   async function loadInbox() {
@@ -456,7 +465,7 @@
       const drawChain = (h, items) => {
         const rows = items.sort((a, b) => a.at - b.at).map(x => { const bad = (x.errors || []).length, acc = /CC528C|CC529C|CC428|CC429|IM428|IM429/.test(x.type);
           return `<li><span class="${bad ? 't-bad' : acc ? 't-ok' : 'note'}"><b>${bad ? '✗' : acc ? '✓' : '•'}</b></span><span><b class="mt" title="${esc(msgHint(x.type))}">${esc(x.type)}</b> <span class="note">${esc(msgName(x.type))}</span> · ${esc(new Date(x.at).toLocaleTimeString('hu-HU'))}${x.mrn ? ' · MRN <code>' + esc(x.mrn) + '</code>' : ''}${bad ? '<br><span class="t-bad">' + x.errors.filter(e => /^üzenet=|errorReason=|ErrorReason=/.test(e)).map(e => esc(e.replace(/^üzenet=/, ''))).join('<br>') + '</span>' : ''}</span></li>`; }).join('');
-        $('#eg-chain').innerHTML = `<p><b>${esc(h.type)}</b> · GUID <code>${esc(h.guid)}</code> · LRN ${esc(h.lrn)}</p><ul class="steps"><li><span class="t-ok"><b>✓</b></span><span>Upload · status.ID=0</span></li>${rows || '<li><span></span><span class="note">Válaszra vár… (percenként töltődik le)</span></li>'}</ul><p class="note"><a href="#bejovo">Részletek a Bejövő üzenetek oldalon</a></p>`;
+        $('#eg-chain').innerHTML = `<p><b>${esc(h.type)}</b> · GUID <code>${esc(h.guid)}</code> · LRN ${esc(h.lrn)}</p><ul class="steps"><li><span class="t-ok"><b>✓</b></span><span>Upload · status.ID=0</span></li>${rows || '<li><span></span><span class="note">Válaszra vár… (percenként töltődik le)</span></li>'}</ul><p class="note"><a href="#bejovo?guid=${encodeURIComponent(h.guid)}">Részletek a Bejövő üzenetek oldalon</a></p>`;
       };
       const follow = h => {
         clearInterval(timer); let n = 0;
