@@ -372,6 +372,9 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <h1>Interakciós napló</h1>
 <p class="sub">A KKK2-specifikáció szerinti szöveges napló: soronként egy esemény, ÉÉÉÉ.HH.NN. óó:pp:mm időbélyeggel. Jelszó soha nem kerül bele.</p>
 <div id="lg-um" class="note" style="margin-bottom:10px"></div><div class="row" style="margin-bottom:10px"><input id="lg-q" placeholder="Szűrés GUID-ra, LRN-re vagy hibakódra" style="flex:1;min-width:12em"><button id="lg-copy">Másolás</button></div>
+<div class="row" style="margin-bottom:10px;gap:12px;flex-wrap:wrap;align-items:flex-end"><label class="f">Sorrend<select id="lg-sort"><option value="desc">legújabb elöl</option><option value="asc">legrégebbi elöl</option></select></label>
+<label class="f">Esemény<select id="lg-cat"><option value="">mind</option><option value="t1">beküldés (Upload)</option><option value="resp">NAV-válaszok</option><option value="err">hibák, eltérések</option><option value="conn">kapcsolatteszt, belépés</option><option value="ai">AI</option><option value="rev">ellenőri döntések, teendők</option></select></label>
+<label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="lg-nodl" checked>üres és ismétlődő letöltési sorok (Download/Delete) elrejtése</label><span class="note" id="lg-cnt"></span></div>
 <div class="log" id="lg"></div>
 </section>
 
@@ -485,8 +488,14 @@ window.addEventListener('hashchange',route);
 
 const LOG=[];
 const log=(t,s)=>LOG.push(logStamp(t)+'  '+s);
-const renderLog=()=>{const q=$('#lg-q').value.trim().toLowerCase();$('#lg').textContent=LOG.filter(l=>!q||l.toLowerCase().includes(q)).slice(-400).join('\n')};
-$('#lg-q').addEventListener('input',renderLog);
+/* Napló: szűrés, eseménytípus, sorrend. A sorok ÉÉÉÉ.HH.NN. óó:pp:mm bélyeggel kezdődnek, így szövegként is időrendbe állíthatók. */
+const LG_CAT={t1:l=>/\[T1\]|Upload/.test(l),resp:l=>/\[DL\] Válasz|Receive|Delivery|CC\d{3}C?\b|CCH\d{2}|IM4\d{2}/.test(l)&&!/\[DL\] (Download|Delete)/.test(l),err:l=>/hiba|Hiba|HIBA|elutasít|eltérés|status\.ID=(?!0\b)\d+|VPFault|TESZTZÁR/.test(l),conn:l=>/ConnectionTest|Belépés|Kilépés/.test(l),ai:l=>/\bAI\b|Gemini/.test(l),rev:l=>/\[ELLENŐR\]|\[TEENDŐ\]/.test(l)};
+const renderLog=()=>{const q=$('#lg-q').value.trim().toLowerCase(),cat=$('#lg-cat').value,nodl=$('#lg-nodl').checked,desc=$('#lg-sort').value==='desc';
+ let L=LOG.filter(l=>(!q||l.toLowerCase().includes(q))&&(!cat||LG_CAT[cat](l))&&!(nodl&&/\[DL\] (Download|Delete)\b/.test(l)&&!/hibás=[1-9]|status\.ID=(?!0\b)/.test(l)));
+ L=L.map((l,i)=>[l,i]).sort((a,b)=>a[0].slice(0,21)<b[0].slice(0,21)?-1:a[0].slice(0,21)>b[0].slice(0,21)?1:a[1]-b[1]).map(x=>x[0]);
+ const tot=L.length;L=desc?L.slice(-400).reverse():L.slice(-400);
+ $('#lg').textContent=L.join('\n')||'Nincs a szűrésnek megfelelő sor.';$('#lg-cnt').textContent=`${tot} sor${tot>400?' (az utolsó 400 látszik)':''}`};
+$('#lg-q').addEventListener('input',renderLog);['lg-sort','lg-cat','lg-nodl'].forEach(id=>$('#'+id).addEventListener('change',renderLog));
 $('#lg-copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#lg').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
 
 const HIST=[{w:'10.05.',p:94,q:4,w2:2},{w:'10.12.',p:96,q:3,w2:1},{w:'10.19.',p:95,q:5,w2:0},{w:'10.26.',p:97,q:2,w2:1},{w:'11.02.',p:91,q:7,w2:2},{w:'11.09.',p:98,q:2,w2:0},{w:'11.16.',p:98,q:1,w2:1},{w:'11.29.',p:97,q:2,w2:1}];

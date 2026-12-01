@@ -74,6 +74,12 @@ assert.match(q('.foot').textContent, /Élő mód/, 'a prototípus-felirat élő 
   for (const [id, set] of Object.entries(cases)) { const x = w.__invXmlFor(id, set); assert.ok(!x.includes('…'), id + ': nincs kihagyás'); const v = await validate(x); assert.equal(v.valid, true, id + ': ' + JSON.stringify(v.errors?.slice(0, 3))); }
   const ex = w.__invXmlFor('ex'); assert.match(ex, /<numberOfPackages>2</); assert.match(ex, /<grossMass>300</);
   console.log('✓ Számlából XML: teljes, sémának megfelelő XML (AES, AIS, H7)'); }
+{ q('#lg-nodl').checked = false; q('#lg-sort').value = 'desc'; q('#lg-sort').dispatchEvent(new w.Event('change'));
+  const L = q('#lg').textContent.split('\n'); assert.ok(L.length > 2 && L[0].slice(0, 21) >= L[L.length - 1].slice(0, 21), 'legújabb elöl');
+  q('#lg-sort').value = 'asc'; q('#lg-sort').dispatchEvent(new w.Event('change'));
+  const A = q('#lg').textContent.split('\n'); assert.ok(A[0].slice(0, 21) <= A[A.length - 1].slice(0, 21), 'legrégebbi elöl');
+  q('#lg-cat').value = 't1'; q('#lg-cat').dispatchEvent(new w.Event('change')); assert.ok(q('#lg').textContent.split('\n').every(l => /\[T1\]|Upload/.test(l)));
+  console.log('✓ Napló: sorrend és eseményszűrés'); }
 q('#st-conn').click(); await sleep(300); console.log('kapcsolatteszt:', q('#st-conn-r').textContent);
 q('#run-n').value = '10'; q('#run-go').click(); await sleep(4000);
 console.log('futás:', q('#run-state').textContent);
