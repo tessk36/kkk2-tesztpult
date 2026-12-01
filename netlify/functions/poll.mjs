@@ -26,7 +26,12 @@ export default async () => {
       if (r.status.id === 506) { await setJSON(key, { emptyAt: Date.now() }); continue; }
       if (!r.messages.length) { await setJSON(key, { emptyAt: Date.now() }); continue; }
       const done = [];
-      for (const m of r.messages) { try { await attachResponse(m, p.user, CHANNELS[p.ch]); done.push(m.id); } catch (e) { await log(`[DL] Feldolgozási hiba  ${m.id}  ${e.message}`); } }
+      for (const m of r.messages) {
+        try {
+          const a = await attachResponse(m, p.user, CHANNELS[p.ch]); done.push(m.id);
+          if (a.matched) { const x = a.r; await log(`[DL] Válasz  ${x.type || '?'}  RelatesTo=${(x.relatesTo || '').toUpperCase() || '—'}${x.lrn ? '  LRN=' + x.lrn : ''}${x.mrn ? '  MRN=' + x.mrn : ''}${x.errors.length ? '  hiba: ' + x.errors.slice(0, 4).join('; ') : ''}`); }
+        } catch (e) { await log(`[DL] Feldolgozási hiba  ${m.id}  ${e.message}`); }
+      }
       await remove(p.user, done);
       await setJSON(key, { lastAt: Date.now(), n: done.length });
     } catch (e) { await log(`[DL] Letöltési hiba  user:${p.user}  ${p.ch}  ${e.message}`); }
