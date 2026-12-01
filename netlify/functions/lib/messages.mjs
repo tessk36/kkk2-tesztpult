@@ -8,7 +8,7 @@ export function summary(r, extra = {}) {
   return {
     navId: r.navId, at: r.downloadedAt || Date.now(), channel: r.channel || '', user: r.user || '',
     type: r.type || '', msgType: r.msgType || '', relatesTo: r.relatesTo || '', messageId: r.messageId || '',
-    lrn: r.lrn || '', mrn: r.mrn || '', errors: (r.errors || []).slice(0, 20), amounts: r.amounts || {}, docs: (r.docs || []).slice(0, 20), notification: r.notification ?? null,
+    lrn: r.lrn || '', mrn: r.mrn || '', errors: (r.errors || []).slice(0, 80), amounts: r.amounts || {}, docs: (r.docs || []).slice(0, 20), notification: r.notification ?? null,
     ...extra,
   };
 }

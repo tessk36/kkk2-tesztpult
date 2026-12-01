@@ -583,7 +583,7 @@ $('#ov-now').addEventListener('click',()=>{if(!QUEUE.length){$('#ov-msg').textCo
 
 const INV=[
 {id:'ex',nev:'Export · CC515C-minta',ag:'AES',msg:'CC515C',dir:'Magyar exportőr, rendeltetés: US → export',val:10000.18,cur:'EUR',inv:[['Exportőr','HU0001092419'],['Nyilatkozattevő','az exportőr maga · HU0001092419'],['Képviselő','közvetlen képviselő (a 106064-es felhasználó cége) · HU0001087662'],['Címzett','Test Consignee Inc. · US'],['Számla','10 000,18 EUR · rendeltetés US'],['Tétel','ALMA (HS 010121, KN kiegészítés hiányzik)']]},
-{id:'im',nev:'Import · CC415-minta, H1',ag:'AIS',msg:'CC415',dir:'Származás US, importőr magyar → import',val:123,cur:'EUR',forceH1:true,inv:[['Importőr','HU0000008828'],['Nyilatkozattevő','Gobbi Hilda · HU0000005582'],['Képviselő','HU0002165633'],['Számla','123,00 EUR'],['Tétel','Sebességváltók és ezek alkatrészei · származás US · 240 kg']]},
+{id:'im',nev:'Import · CC415-minta, H1',ag:'AIS',msg:'CC415',dir:'Származás US, importőr magyar → import',val:123,cur:'EUR',forceH1:true,inv:[['Importőr','HU0001092419'],['Nyilatkozattevő','az importőr maga · HU0001092419'],['Képviselő','közvetlen képviselő · HU0001087662'],['Számla','123,00 EUR'],['Tétel','Sebességváltók és ezek alkatrészei · származás US · 240 kg']]},
 {id:'h7',nev:'Kis értékű · IM415-minta',ag:'EVAM',msg:'IM415',dir:'Feladás CN, importőr magyar → import',val:150,cur:'EUR',inv:[['Exportőr','Kangaroo · CN'],['Importőr','HU0001062018'],['Nyilatkozattevő','Névtelen senki · HU0001062018'],['Képviselő','Prospect'],['Érték','150,00 EUR belső érték · 200 EUR szállítás'],['Tétel','ülés (HS 940110) · küldemény UCRKKK2ZSP001']]},
 {id:'h7x',nev:'151 EUR · negatív H7',ag:'EVAM',msg:'IM415',dir:'Feladás CN, importőr magyar → import',val:151,cur:'EUR',neg:true,inv:[['Exportőr','Kangaroo · CN'],['Importőr','HU0001062018'],['Nyilatkozattevő','Névtelen senki · HU0001062018'],['Érték','151,00 EUR belső érték'],['Tétel','ülés (HS 940110)']]}
 ];
@@ -591,7 +591,7 @@ let curInv=INV[0],editAll=false;const vals={};const ORIG={};
 const RX={eori:/^[A-Z]{2}[A-Z0-9]{1,15}$/,office:/^[A-Z]{2}[A-Z0-9]{6}$/,cn8:/^\d{8}$/,num:/^\d+(\.\d+)?$/,ucr:/^[A-Za-z0-9]{1,35}$/,int:/^\d+$/};
 const FIELDS={
 AES:[['Exportőr EORI','HU0001092419','sz','eori'],['Nyilatkozattevő EORI','HU0001092419','sz','eori'],['Képviselő EORI','HU0001087662','sz','eori'],['Kiviteli vámhivatal','HU140010','al','office'],['Kilépési vámhivatal','HU140010','al','office'],['Szállítási mód a határon','7 – csővezeték','al',''],['Kért / előző eljárás','10 / 00','al',''],['Ügylet jellege','11','al',''],['HS-kód','010121','sz',''],['KN-kiegészítés (2 jegy)','','sz','int'],['Bruttó tömeg (kg)','300','sz','num'],['Csomagok száma','','kg','int']],
-AIS:[['Üzenettípus','H1 (kézzel; 123 EUR ≤ 150 EUR)','al',''],['Importőr EORI','HU0000008828','sz','eori'],['Nyilatkozattevő EORI','HU0001087662','sz','eori'],['Képviselő EORI','HU0002165633','sz','eori'],['Címzett vámhivatal','HU102000','al','office'],['Szállítási mód a határon','7 – csővezeték','al',''],['Eljáráskód','4000 / 000','al',''],['TARIC-kód (10 jegy)','','kg',''],['Származási ország','US','sz',''],['Bruttó tömeg (kg)','240','sz','num']],
+AIS:[['Üzenettípus','H1 (kézzel; 123 EUR ≤ 150 EUR)','al',''],['Importőr EORI','HU0001092419','sz','eori'],['Nyilatkozattevő EORI','HU0001092419','sz','eori'],['Képviselő EORI','HU0001087662','sz','eori'],['Címzett vámhivatal','HU102000','al','office'],['Szállítási mód a határon','7 – csővezeték','al',''],['Eljáráskód','4000 / 000','al',''],['TARIC-kód (10 jegy)','','kg',''],['Származási ország','US','sz',''],['Bruttó tömeg (kg)','240','sz','num']],
 EVAM:[['Árunyilatkozat fajta','H7','gen',''],['Eljáráskód','40 / 00','al',''],['Importőr azonosító','1:HU0001062018','sz',''],['Nyilatkozattevő azonosító','1:HU0001062018','sz',''],['Küldeményazonosító (UCR)','UCRKKK2ZSP001','sz','ucr'],['Benyújtási vámhivatal','HU015000','sz','office'],['HS-kód','940110','sz',''],['Termékazonosító (C129)','','kg',''],['Bruttó tömeg (kg)','120','sz','num']]
 };
 const key=(f)=>curInv.id+':'+f[0];
@@ -636,9 +636,10 @@ $('#inv-copy').addEventListener('click',async e=>{try{await navigator.clipboard.
 
 /* ===== Számla forrásai: fájl, fájl AI-val, AI-generálás ===== */
 const COLS=['szamlaszam','datum','deviza','osszeg','paritas','elado_nev','elado_orszag','elado_eori','vevo_nev','vevo_orszag','vevo_eori','leiras','vtsz','szarmazas','db','brutto_kg','netto_kg','ucr'];
-const DEMO_CSV=COLS.join(';')+'\nTW-2026-0457;2026-11-27;EUR;1000;DDP;Formosa Cycle Works Co., Ltd.;TW;;Rozmaring Bt.;HU;HU0000008828;Férfi kerékpár golyóscsapággyal;8712003090;TW;2;34;28;\nUS-26-3318;2026-11-27;EUR;1000;DDP;Lakeshore Bicycle Company Inc.;US;;Rozmaring Bt.;HU;HU0000008828;Férfi kerékpár golyóscsapággyal;8712003090;US;2;34;28;\nCN-H7-0091;2026-11-28;EUR;42.90;DAP;Kangaroo Trading Ltd.;CN;;Kis Anna;HU;;Bőr pénztárca;4202310000;CN;1;0.3;0.2;LX123456789CN\nEX-2026-118;2026-11-28;EUR;10000.18;FCA;Bazsalikom Kft.;HU;HU0001092419;Lakeshore Bicycle Company Inc.;US;;Alma friss;0808108090;HU;400;320;300;';
+const DEMO_CSV=COLS.join(';')+'\nTW-2026-0457;2026-11-27;EUR;1000;DDP;Formosa Cycle Works Co., Ltd.;TW;;Rozmaring Bt.;HU;HU0001092419;Férfi kerékpár golyóscsapággyal;8712003090;TW;2;34;28;\nUS-26-3318;2026-11-27;EUR;1000;DDP;Lakeshore Bicycle Company Inc.;US;;Rozmaring Bt.;HU;HU0001092419;Férfi kerékpár golyóscsapággyal;8712003090;US;2;34;28;\nCN-H7-0091;2026-11-28;EUR;42.90;DAP;Kangaroo Trading Ltd.;CN;;Kis Anna;HU;;Bőr pénztárca;4202310000;CN;1;0.3;0.2;LX123456789CN\nEX-2026-118;2026-11-28;EUR;10000.18;FCA;Bazsalikom Kft.;HU;HU0001092419;Lakeshore Bicycle Company Inc.;US;;Alma friss;0808108090;HU;400;320;300;';
 const EU=['AT','BE','BG','CY','CZ','DE','DK','EE','ES','FI','FR','GR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK'];
-const TESTCL={importer:'HU0000008828',declarant:'HU0001087662',repr:'HU0002165633',exporter:'HU0001092419',h7imp:'HU0001062018'};
+/* A NAV UAT-ban elfogadott tesztügyfelek (2026.12.01-i válaszok alapján). Közvetlen képviseletnél (status 2) a nyilatkozattevő = importőr. */
+const TESTCL={importer:'HU0001092419',declarant:'HU0001092419',repr:'HU0001087662',exporter:'HU0001092419',h7imp:'HU0001062018'};
 let invSeq=1;
 const num=x=>{const v=parseFloat(String(x??'').replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:NaN};
 function rowsToInvoices(rows){const by={};rows.forEach(r=>{const k=r.szamlaszam||('sorszám '+(Object.keys(by).length+1));const b=by[k]=by[k]||{szamlaszam:r.szamlaszam||'',datum:r.datum||'',deviza:(r.deviza||'').toUpperCase(),osszeg:num(r.osszeg),paritas:(r.paritas||'').toUpperCase(),elado:{nev:r.elado_nev||'',orszag:(r.elado_orszag||'').toUpperCase(),eori:r.elado_eori||''},vevo:{nev:r.vevo_nev||'',orszag:(r.vevo_orszag||'').toUpperCase(),eori:r.vevo_eori||''},ucr:r.ucr||'',tetelek:[]};
@@ -658,7 +659,7 @@ function addInvoice(j,src){const d=decide(j);const id='u'+(invSeq++);const t0=j.
  const inv={id,nev:`${src} · ${j.szamlaszam||'számla '+id}`,ag:d.ag,msg:d.msg,val:j.osszeg,cur:j.deviza,why:d.why,whyWarn:!!d.warn,dir:`Eladó ${j.elado.orszag||'?'} → vevő ${j.vevo.orszag||'?'} · forrás: ${src}`,
   inv:[['Eladó',[j.elado.nev,j.elado.orszag,j.elado.eori].filter(Boolean).join(' · ')||'—'],['Vevő',[j.vevo.nev,j.vevo.orszag,j.vevo.eori].filter(Boolean).join(' · ')||'—'],['Számla',[j.szamlaszam,j.datum,isNaN(j.osszeg)?'':`${j.osszeg} ${j.deviza}`,j.paritas].filter(Boolean).join(' · ')||'—'],...j.tetelek.map((t,i)=>[`${i+1}. tétel`,[t.leiras,t.vtsz,t.szarmazas&&'származás '+t.szarmazas,!isNaN(t.db)&&t.db+' db',!isNaN(t.brutto_kg)&&t.brutto_kg+' kg'].filter(Boolean).join(' · ')])]};
  INV.push(inv);const set=(n,x,src)=>{vals[id+':'+n]=x;ORIG[id+':'+n]={v:x,src:src||(x?'sz':'kg')}};
- if(d.ag==='AIS'){set('Üzenettípus','H1 ('+d.why.split(' → ')[0]+')','gen');set('Importőr EORI',v(j.vevo.eori));set('Nyilatkozattevő EORI',TESTCL.declarant,'al');set('Képviselő EORI',TESTCL.repr,'al');set('TARIC-kód (10 jegy)',/^\d{10}$/.test(t0.vtsz||'')?t0.vtsz:'');set('Származási ország',v(t0.szarmazas));set('Bruttó tömeg (kg)',gross?String(gross):'')}
+ if(d.ag==='AIS'){set('Üzenettípus','H1 ('+d.why.split(' → ')[0]+')','gen');set('Importőr EORI',v(j.vevo.eori));set('Nyilatkozattevő EORI',v(j.vevo.eori)||TESTCL.declarant,'al');set('Képviselő EORI',TESTCL.repr,'al');set('TARIC-kód (10 jegy)',/^\d{10}$/.test(t0.vtsz||'')?t0.vtsz:'');set('Származási ország',v(t0.szarmazas));set('Bruttó tömeg (kg)',gross?String(gross):'')}
  if(d.ag==='EVAM'){set('Importőr azonosító',j.vevo.eori?'1:'+j.vevo.eori:'');set('Nyilatkozattevő azonosító','1:'+TESTCL.h7imp,'al');set('Küldeményazonosító (UCR)',v(j.ucr));set('HS-kód',(t0.vtsz||'').slice(0,6));set('Bruttó tömeg (kg)',gross?String(gross):'')}
  if(d.ag==='AES'){set('Exportőr EORI',v(j.elado.eori));set('Nyilatkozattevő EORI',v(j.elado.eori)||'HU0001092419','al');set('Képviselő EORI','HU0001087662','al');set('HS-kód',(t0.vtsz||'').slice(0,6));set('KN-kiegészítés (2 jegy)',(t0.vtsz||'').slice(6,8));set('Bruttó tömeg (kg)',gross?String(gross):'')}
  return inv}
@@ -834,7 +835,14 @@ $('#jk-exp-body').addEventListener('click',e=>{const tr=e.target.closest('tr');i
 /* XML-készítés */
 const BIKE={TW:['Formosa Cycle Works Co., Ltd.','No. 88, Gongye Rd.','40755','Taichung','FCW2026-11-0457'],US:['Lakeshore Bicycle Company Inc.','1200 W Fulton Street','60607','Chicago','LBC-INV-26-3318'],CN:['Jiangnan Velo Manufacturing Co., Ltd.','No. 16 Xinghu Road','215000','Suzhou','JVM-2026-11-0921']};
 const env=(g,d,user,to,type,eori,body)=>`<?xml version="1.0" encoding="UTF-8"?>\n<vp:VPEnvelope xmlns:vp="http://schemas.vam.gov.hu/VPEnvelope/1.0">\n  <vp:Header>\n    <vp:MessageID>uuid:${g}</vp:MessageID>\n    <vp:MessageType>${type}</vp:MessageType>\n    <vp:From>user:${user}</vp:From>\n    <vp:To>${to}</vp:To>\n    <vp:OnBehalfOf>eori:${eori}</vp:OnBehalfOf>\n    <vp:Created>${locStamp(d)}</vp:Created>\n  </vp:Header>\n  <vp:Body>\n${body}  </vp:Body>\n</vp:VPEnvelope>`;
-function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&&c.pref)||'100',u=c&&c.u190;return `    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">
+/* AIS CC415 kerékpár-minta. A NAV UAT 2026.12.01-i CD916-elutasítása (11 hiba) alapján javítva:
+   importőr = nyilatkozattevő (közvetlen képviseletnél kötelező), érvényes EORI-k, érvénytelen SDE-engedély nélkül,
+   belföldi fuvarozási mód 7 (így érkező szállítóeszköz nem kell), ügylet jellege / feladás / rendeltetés / exportőr tételszinten,
+   Y160 nélkül, adókulcs (TaxBase) minden vám- és adónemnél. */
+function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&&c.pref)||'100',u=c&&c.u190;
+const a00=pref==='300'?0:14,tax=(n,t,r)=>`
+              <DutiesAndTaxes><sequenceNumber>${n}</sequenceNumber><taxType>${t}</taxType><methodOfPayment>H</methodOfPayment><TaxBase><sequenceNumber>1</sequenceNumber><taxRate>${r}</taxRate></TaxBase></DutiesAndTaxes>`;
+return `    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">
       <n0:msgType>H1</n0:msgType>
       <n0:ImportOperation>
         <LRN>${l}</LRN>
@@ -842,23 +850,16 @@ function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&
         <additionalDeclarationType>A</additionalDeclarationType>
         <languageCode>HU</languageCode>
       </n0:ImportOperation>
-      <n0:Authorisation>
-        <sequenceNumber>1</sequenceNumber>
-        <type>SDE</type>
-        <referenceNumber>HUSDE015000N6000184389</referenceNumber>
-        <holderOfTheAuthorisation>HU0000005582</holderOfTheAuthorisation>
-      </n0:Authorisation>
       <n0:CustomsOfficeLodgement><referenceNumber>HU121000</referenceNumber></n0:CustomsOfficeLodgement>
       <n0:CustomsOfficeOfPresentation><referenceNumber>HU121000</referenceNumber></n0:CustomsOfficeOfPresentation>
       <n0:SupervisingCustomsOffice><referenceNumber>HU102000</referenceNumber></n0:SupervisingCustomsOffice>
-      <n0:Importer><identificationNumber>HU0000008828</identificationNumber></n0:Importer>
+      <n0:Importer><identificationNumber>HU0001092419</identificationNumber></n0:Importer>
       <n0:Declarant>
-        <identificationNumber>HU0000005582</identificationNumber>
-        <ContactPerson><sequenceNumber>1</sequenceNumber><name>Gobbi Hilda</name><phoneNumber>36301234567</phoneNumber><eMailAddress>a@b.com</eMailAddress></ContactPerson>
+        <identificationNumber>HU0001092419</identificationNumber>
+        <ContactPerson><sequenceNumber>1</sequenceNumber><name>Teszt Importőr Kapcsolattartó</name><phoneNumber>36301234567</phoneNumber><eMailAddress>a@b.com</eMailAddress></ContactPerson>
       </n0:Declarant>
-      <n0:Representative><identificationNumber>HU0002165633</identificationNumber><status>2</status></n0:Representative>
+      <n0:Representative><identificationNumber>HU0001087662</identificationNumber><status>2</status></n0:Representative>
       <n0:GoodsShipment>
-        <natureOfTransaction>11</natureOfTransaction>
         <totalAmountInvoiced>1000</totalAmountInvoiced>
         <invoiceCurrency>EUR</invoiceCurrency>
         <Seller>
@@ -866,11 +867,10 @@ function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&
           <Address><streetAndNumber>${b[1]}</streetAndNumber><postcode>${b[2]}</postcode><city>${b[3]}</city><country>${o}</country></Address>
         </Seller>
         <DeliveryTerms><incotermCode>DDP</incotermCode><location>Budapest</location><country>HU</country></DeliveryTerms>
-        <CountryOfDispatch><countryOfDispatch>${o}</countryOfDispatch></CountryOfDispatch>
-        <Destination><countryOfDestination>HU</countryOfDestination></Destination>
         <SupportingDocument><sequenceNumber>1</sequenceNumber><type>N380</type><referenceNumber>${b[4]}</referenceNumber><documentLineItemNumber>1</documentLineItemNumber></SupportingDocument>
         <Consignment>
           <containerIndicator>0</containerIndicator>
+          <inlandModeOfTransport>7</inlandModeOfTransport>
           <modeOfTransportAtTheBorder>7</modeOfTransportAtTheBorder>
           <grossMass>34</grossMass>
           <LocationOfGoods><typeOfLocation>A</typeOfLocation><qualifierOfIdentification>W</qualifierOfIdentification><GNSS><latitude>47.50831</latitude><longitude>19.10222</longitude></GNSS></LocationOfGoods>
@@ -878,8 +878,15 @@ function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&
         <GoodsShipmentItem>
           <declarationGoodsItemNumber>1</declarationGoodsItemNumber>
           <statisticalValue>365280</statisticalValue>
+          <natureOfTransaction>11</natureOfTransaction>
           <Procedure><requestedProcedure>40</requestedProcedure><previousProcedure>00</previousProcedure><AdditionalProcedure><sequenceNumber>1</sequenceNumber><additionalProcedure>000</additionalProcedure></AdditionalProcedure></Procedure>
+          <Exporter>
+            <name>${b[0]}</name>
+            <Address><streetAndNumber>${b[1]}</streetAndNumber><postcode>${b[2]}</postcode><city>${b[3]}</city><country>${o}</country></Address>
+          </Exporter>
           <Origin><countryOfOrigin>${org}</countryOfOrigin></Origin>
+          <CountryOfDispatch><countryOfDispatch>${o}</countryOfDispatch></CountryOfDispatch>
+          <Destination><countryOfDestination>HU</countryOfDestination></Destination>
           <Commodity>
             <descriptionOfGoods>Férfi kerékpár golyóscsapággyal (városi, 28 col, alumínium váz)</descriptionOfGoods>
             <CommodityCode>
@@ -891,21 +898,18 @@ function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&
             <GoodsMeasure><grossMass>34</grossMass><netMass>28</netMass><supplementaryUnits>2</supplementaryUnits></GoodsMeasure>
             <InvoiceLine><itemAmountInvoiced>1000</itemAmountInvoiced></InvoiceLine>
             <CalculationOfTaxes>
-              <preference>${pref}</preference>
-              <DutiesAndTaxes><sequenceNumber>1</sequenceNumber><taxType>A00</taxType><methodOfPayment>H</methodOfPayment></DutiesAndTaxes>
-              <DutiesAndTaxes><sequenceNumber>2</sequenceNumber><taxType>B00</taxType><methodOfPayment>H</methodOfPayment></DutiesAndTaxes>${cn?`
-              <DutiesAndTaxes><sequenceNumber>3</sequenceNumber><taxType>A30</taxType><methodOfPayment>H</methodOfPayment></DutiesAndTaxes>`:''}
+              <preference>${pref}</preference>${tax(1,'A00',a00)}${tax(2,'B00',27)}${cn?tax(3,'A30','48.5'):''}
             </CalculationOfTaxes>
           </Commodity>
           <Packaging><sequenceNumber>1</sequenceNumber><typeOfPackages>CT</typeOfPackages><numberOfPackages>2</numberOfPackages><shippingMarks>BIKE-1/2</shippingMarks></Packaging>
 ${u?`          <SupportingDocument><sequenceNumber>1</sequenceNumber><type>U190</type><referenceNumber>US-ORIG-2026-3318</referenceNumber><documentLineItemNumber>1</documentLineItemNumber></SupportingDocument>
-`:''}          <AdditionalReference><sequenceNumber>1</sequenceNumber><type>Y160</type></AdditionalReference>
-          <CustomsValuation><valuationMethod>1</valuationMethod></CustomsValuation>
+`:''}          <CustomsValuation><valuationMethod>1</valuationMethod></CustomsValuation>
           <AdditionalFiscalReference><sequenceNumber>1</sequenceNumber><role>FR1</role><VATIdentificationNumber>HU0000009201</VATIdentificationNumber></AdditionalFiscalReference>
         </GoodsShipmentItem>
       </n0:GoodsShipment>
     </n0:CC415>
 `}
+
 const MUT={'NEG-13':'preference 300, de nincs U190 származási igazolás','NEG-14':'U190 és preference 300, a származás TW (a kedvezmény csak US-re él)','NEG-12':'A CC446 válaszban a kért N380 okmány nem szerepel','NEG-02':'From: user:10000999 (nem a bejelentkezett felhasználó)','NEG-03':'Kiviteli vámhivatal: HU999999','NEG-04':'Eljáráskód: 40 / 71 / F15','NEG-05':'Kért eljárás 10, ügylet jellege 99','NEG-06':'Belső érték: 151,00 EUR','NEG-07':'HS-kód: 220300 (sör, jövedéki)','NEG-08':'preparationDateAndTime időzónával (+01:00)','NEG-10':'OnBehalfOf: eori:HU9999999999','NEG-11':'Exportőr EORI: HU9999999999'};
 function genXml(c,g,l,d){
  const m=MUT[c.id]?`    <!-- ${c.id}: ${MUT[c.id]} -->\n`:'';
@@ -1071,14 +1075,14 @@ const CL=[
 ['HU0001092419','','AES','exportőr','CC515C_Enveloped.xml'],
 ['HU0002165253','Kontak Józsi Declarant','AES','nyilatkozattevő – a NAV UAT elutasítja (R0940), nem használjuk','CC515C_Enveloped.xml'],
 ['HU0002143699','Represent Gyuszi','AES','képviselő – a NAV UAT elutasítja (R0995), nem használjuk','CC515C_Enveloped.xml'],
-['HU0000008828','','AES, AIS','címzett (AES), importőr és exportőr (AIS)','CC515C, CC415'],
+['HU0000008828','','AES, AIS','címzett (AES), importőr (AIS) – a NAV UAT elutasítja (R0840), nem használjuk','CC515C, CC415'],
 ['HU0000025797','Kontakt Peti','AES','feladó, fuvarozó, nyilatkozattevő (CC615C)','CC515C, CC615C'],
 ['HU0001093652','','AES','fuvarozó – a NAV UAT elutasítja (R0840), nem használjuk','CC515C_Enveloped.xml'],
 ['HU0001087662','','AES','képviselt (CC615C), beküldő: user:106064','CC615C_Enveloped.xml'],
 ['FR491453015','','AES','exportőr és nyilatkozattevő (TARIC-tesztek)','AES_TARIC_INT_TIP_*.xml'],
 ['HU0001087662','','AIS','képviselt, beküldő: user:106064','CC415_Enveloped.xml'],
 ['HU0001087662','Gobbi Hilda','AIS, EVAM','nyilatkozattevő (AIS); képviselt, beküldő: user:106064 (EVAM)','CC415, IM415'],
-['HU0002165633','','AIS','képviselő','CC415_Enveloped.xml'],
+['HU0002165633','','AIS','képviselő – a NAV UAT elutasítja (R0995), nem használjuk','CC415_Enveloped.xml'],
 ['HU0001062018','Névtelen senki','EVAM','importőr, nyilatkozattevő, vámfizető','IM415_H7_1_soros_.XML'],
 ['HU0009345674','','EVAM','csak a fejlesztői tükörkörnyezet mintájában (user:202102); az UAT-on nem használjuk','IM415 (Enveloped_MIRROR)'],
 ['HU9999999999','szándékosan nem létező','AES','negatív teszt (NEG-10)','generált']

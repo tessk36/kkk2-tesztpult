@@ -46,7 +46,8 @@
     }
     // AIS: a kerékpáros CC415 szerkezete; a számla felek, hivatal, származás, tömeg, érték és (ha megvan) a 10 jegyű TARIC-kód kerül bele
     let x = liveXml({ id: 'SZAMLA', ag: 'AIS', bike: 'TW' }, g, lrn('IM')).xml;
-    x = party(x, 'Importer', fv('Importőr EORI')); x = party(x, 'Declarant', fv('Nyilatkozattevő EORI')); x = party(x, 'Representative', fv('Képviselő EORI'));
+    // közvetlen képviseletnél (status 2) a NAV előírása: nyilatkozattevő = importőr
+    const imp = fv('Importőr EORI'); x = party(x, 'Importer', imp); x = party(x, 'Declarant', imp || fv('Nyilatkozattevő EORI')); x = party(x, 'Representative', fv('Képviselő EORI'));
     const off = fv('Címzett vámhivatal'); if (off) x = office(x, 'CustomsOfficeLodgement', off);
     const mode = first(fv('Szállítási mód')); if (mode) x = setTag(x, 'modeOfTransportAtTheBorder', mode);
     if (fv('Származási ország')) x = setTag(x, 'countryOfOrigin', fv('Származási ország').slice(0, 2).toUpperCase());
