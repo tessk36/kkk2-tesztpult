@@ -837,7 +837,7 @@ const BIKE={TW:['Formosa Cycle Works Co., Ltd.','No. 88, Gongye Rd.','40755','Ta
 const env=(g,d,user,to,type,eori,body)=>`<?xml version="1.0" encoding="UTF-8"?>\n<vp:VPEnvelope xmlns:vp="http://schemas.vam.gov.hu/VPEnvelope/1.0">\n  <vp:Header>\n    <vp:MessageID>uuid:${g}</vp:MessageID>\n    <vp:MessageType>${type}</vp:MessageType>\n    <vp:From>user:${user}</vp:From>\n    <vp:To>${to}</vp:To>\n    <vp:OnBehalfOf>eori:${eori}</vp:OnBehalfOf>\n    <vp:Created>${locStamp(d)}</vp:Created>\n  </vp:Header>\n  <vp:Body>\n${body}  </vp:Body>\n</vp:VPEnvelope>`;
 /* AIS CC415 kerékpár-minta. A NAV UAT 2026.12.01-i CD916-elutasítása (11 hiba) alapján javítva:
    importőr = nyilatkozattevő (közvetlen képviseletnél kötelező), érvényes EORI-k, érvénytelen SDE-engedély nélkül,
-   belföldi fuvarozási mód 7 (így érkező szállítóeszköz nem kell), ügylet jellege / feladás / rendeltetés / exportőr tételszinten,
+   belföldi fuvarozási mód 7 (így érkező szállítóeszköz nem kell), ügylet jellege / feladás / rendeltetés fej- ÉS tételszinten (a NAV mindkettőt kéri), exportőr csak tételszinten,
    Y160 nélkül, adókulcs (TaxBase) minden vám- és adónemnél. */
 function bikeBody(o,l,c){const b=BIKE[o],cn=o==='CN',org=(c&&c.orig)||o,pref=(c&&c.pref)||'100',u=c&&c.u190;
 const a00=pref==='300'?0:14,tax=(n,t,r)=>`
@@ -860,6 +860,7 @@ return `    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">
       </n0:Declarant>
       <n0:Representative><identificationNumber>HU0001087662</identificationNumber><status>2</status></n0:Representative>
       <n0:GoodsShipment>
+        <natureOfTransaction>11</natureOfTransaction>
         <totalAmountInvoiced>1000</totalAmountInvoiced>
         <invoiceCurrency>EUR</invoiceCurrency>
         <Seller>
@@ -867,6 +868,8 @@ return `    <n0:CC415 xmlns:n0="http://schemas.nav.gov.hu/AIS/CC415/1.0">
           <Address><streetAndNumber>${b[1]}</streetAndNumber><postcode>${b[2]}</postcode><city>${b[3]}</city><country>${o}</country></Address>
         </Seller>
         <DeliveryTerms><incotermCode>DDP</incotermCode><location>Budapest</location><country>HU</country></DeliveryTerms>
+        <CountryOfDispatch><countryOfDispatch>${o}</countryOfDispatch></CountryOfDispatch>
+        <Destination><countryOfDestination>HU</countryOfDestination></Destination>
         <SupportingDocument><sequenceNumber>1</sequenceNumber><type>N380</type><referenceNumber>${b[4]}</referenceNumber><documentLineItemNumber>1</documentLineItemNumber></SupportingDocument>
         <Consignment>
           <containerIndicator>0</containerIndicator>

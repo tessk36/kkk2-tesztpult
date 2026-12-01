@@ -27,6 +27,7 @@
       </n0:Declarant>
       <n0:Representative><identificationNumber>HU0001087662</identificationNumber><status>2</status></n0:Representative>
       <n0:GoodsShipment>
+        <natureOfTransaction>11</natureOfTransaction>
         <totalAmountInvoiced>1000</totalAmountInvoiced>
         <invoiceCurrency>EUR</invoiceCurrency>
         <Seller>
@@ -34,6 +35,8 @@
           <Address><streetAndNumber>No. 88, Gongye Rd.</streetAndNumber><postcode>40755</postcode><city>Taichung</city><country>TW</country></Address>
         </Seller>
         <DeliveryTerms><incotermCode>DDP</incotermCode><location>Budapest</location><country>HU</country></DeliveryTerms>
+        <CountryOfDispatch><countryOfDispatch>TW</countryOfDispatch></CountryOfDispatch>
+        <Destination><countryOfDestination>HU</countryOfDestination></Destination>
         <SupportingDocument><sequenceNumber>1</sequenceNumber><type>N380</type><referenceNumber>FCW2026-11-0457</referenceNumber><documentLineItemNumber>1</documentLineItemNumber></SupportingDocument>
         <Consignment>
           <containerIndicator>0</containerIndicator>
