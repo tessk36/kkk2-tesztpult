@@ -129,6 +129,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <a href="#jegyzokonyv">Jegyzőkönyv</a>
 <a href="#teendok">Teendők <span class="tag t-bad" id="nav-todo" style="margin-left:auto"></span></a>
 <a href="#terheles">Terheléses teszt</a>
+<a href="#bejovo">Bejövő üzenetek</a>
 <a href="#naplo">Napló</a>
 <a href="#beallitasok">Beállítások</a>
 </nav>
@@ -368,6 +369,25 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 </div>
 </section>
 
+<section class="view" id="v-bejovo">
+<h1>Bejövő üzenetek</h1>
+<p class="sub">A NAV-tól letöltött összes üzenet naponként: nyugták (Receive, Delivery), válaszok (pl. CC528C, CC516C, CC428, CCH10, IM428), hibák. Szűrhető napra, csatornára, üzenettípusra és GUID-ra; egy sorra kattintva látszik a kiolvasott tartalom és a nyers XML.</p>
+<div id="bj-demo" class="note">Ez az oldal élő módban, a Netlify-on működik: a letöltött üzeneteket a szerver tárolja.</div>
+<div id="bj-live" hidden>
+<div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+<label class="f">Nap<select id="bj-day"></select></label>
+<label class="f">Csatorna<select id="bj-ch"><option value="">mind</option></select></label>
+<label class="f">Üzenettípus<select id="bj-type"><option value="">mind</option></select></label>
+<label class="f">Kié<select id="bj-own"><option value="">mind</option><option value="1">a tesztpult üzeneteire</option><option value="0">nem saját (más küldte)</option></select></label>
+<label class="f" style="flex:1;min-width:14em">Keresés<input id="bj-q" placeholder="GUID, LRN, MRN, eset vagy hibakód"></label>
+<button id="bj-reload">Frissítés</button></div>
+<div id="bj-bf" class="note" style="margin-bottom:10px"></div>
+<div class="panel"><h3 style="margin-top:0">Összesítés</h3><div id="bj-sum" class="note">Betöltés…</div></div>
+<div class="grid2" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px">
+<div class="panel" style="overflow:auto"><h3 style="margin-top:0" id="bj-list-t">Üzenetek</h3><table class="stack"><thead><tr><th>Idő</th><th>Csatorna</th><th>Típus</th><th>Mire válasz (GUID)</th><th>LRN / MRN</th><th>Eset</th><th>Hiba</th></tr></thead><tbody id="bj-body"></tbody></table></div>
+<div class="panel" id="bj-det"><p class="note">Válassz egy üzenetet a listából.</p></div>
+</div></div>
+</section>
 <section class="view" id="v-naplo">
 <h1>Interakciós napló</h1>
 <p class="sub">A KKK2-specifikáció szerinti szöveges napló: soronként egy esemény, ÉÉÉÉ.HH.NN. óó:pp:mm időbélyeggel. Jelszó soha nem kerül bele.</p>
@@ -482,7 +502,7 @@ const CASES=[
 const RESULTS={};
 const huf=n=>Math.round(n).toLocaleString('hu-HU');
 
-const views=['attekintes','szamla','ugyfelek','tesztek','futas','jegyzokonyv','teendok','terheles','naplo','beallitasok'];
+const views=['attekintes','szamla','ugyfelek','tesztek','futas','jegyzokonyv','teendok','terheles','bejovo','naplo','beallitasok'];
 const route=()=>{const h=(location.hash||'#attekintes').slice(1);const v=views.includes(h)?h:'attekintes';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0)};
 window.addEventListener('hashchange',route);
 

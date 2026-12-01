@@ -2,6 +2,7 @@
 // vannak (ru/…, rr/…), így a háttér-beküldő és a letöltő nem írja felül egymást.
 import { getJSON, setJSON, store, list } from './store.mjs';
 import { parseResponse } from './responses.mjs';
+import { summary, recordMessage } from './messages.mjs';
 
 export async function getRun(id) { return getJSON(`runs/${id}`); }
 export async function saveRun(run) { run.updatedAt = Date.now(); return setJSON(`runs/${run.id}`, run); }
@@ -20,8 +21,11 @@ export async function attachResponse(raw, user, channel) {
   let ref = r.relatesTo && await getJSON(`idx/guid/${r.relatesTo}`);
   if (!ref && r.lrn) ref = await getJSON(`idx/lrn/${r.lrn}`);
   if (!ref && r.mrn) ref = await getJSON(`idx/mrn/${r.mrn}`);
-  await store().set(`raw/${ref ? ref.runId : '_unmatched'}/${raw.id}`, raw.xml);
-  if (!ref) { await setJSON(`unmatched/${raw.id}`, r); return { matched: false, r }; }
+  const rawKey = `raw/${ref ? ref.runId : '_unmatched'}/${raw.id}`;
+  await store().set(rawKey, raw.xml);
+  if (!ref) { await setJSON(`unmatched/${raw.id}`, r); await recordMessage(summary(r, { matched: false, rawKey })); return { matched: false, r }; }
+  { const run = await getRun(ref.runId); const it = run?.items?.[ref.idx] || {};
+    await recordMessage(summary(r, { matched: true, rawKey, runId: ref.runId, idx: ref.idx, caseId: it.caseId || '', sentGuid: (it.guid || '').toLowerCase(), runLabel: run?.label || '' })); }
   if (r.mrn) await setJSON(`idx/mrn/${r.mrn}`, ref);
   await setJSON(`rr/${ref.runId}/${String(ref.idx).padStart(6, '0')}/${raw.id}`, r);
   if (['CC460', 'CC403', 'CC560C', 'IM482', 'IMH06', 'CCH19'].includes(r.type)) {

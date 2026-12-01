@@ -48,9 +48,9 @@ globalThis.fetch = async (url, opt = {}) => {
 
 const F = n => import(`../netlify/functions/${n}.mjs`).then(m => m.default);
 handlers.worker = await F('run-worker-background');
-const H = { login: await F('api-login'), status: await F('api-status'), runs: await F('api-runs'), send: await F('api-send'), conn: await F('api-connection'), misc: await F('api-misc'), sched: await F('api-schedules'), ai: await F('api-ai') };
+const H = { login: await F('api-login'), status: await F('api-status'), runs: await F('api-runs'), send: await F('api-send'), conn: await F('api-connection'), misc: await F('api-misc'), sched: await F('api-schedules'), ai: await F('api-ai'), msgs: await F('api-messages') };
 const poll = await F('poll');
-const route = p => p.startsWith('/api/login') || p.startsWith('/api/logout') ? H.login : p.startsWith('/api/status') ? H.status : p.startsWith('/api/runs') ? H.runs : p.startsWith('/api/send') ? H.send : p.startsWith('/api/connection') ? H.conn : /^\/api\/(log|inbox|reviews)/.test(p) ? H.misc : /^\/api\/(schedule|load)/.test(p) ? H.sched : H.ai;
+const route = p => p.startsWith('/api/login') || p.startsWith('/api/logout') ? H.login : p.startsWith('/api/status') ? H.status : p.startsWith('/api/runs') ? H.runs : p.startsWith('/api/send') ? H.send : p.startsWith('/api/connection') ? H.conn : /^\/api\/messages/.test(p) ? H.msgs : /^\/api\/(log|inbox|reviews|unmatched)/.test(p) ? H.misc : /^\/api\/(schedule|load)/.test(p) ? H.sched : H.ai;
 let jar = '';
 const html = readFileSync('public/index.html', 'utf8').replace("if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();", 'window.__boot=boot;');
 const errs = [];
@@ -80,6 +80,7 @@ assert.match(q('.foot').textContent, /Élő mód/, 'a prototípus-felirat élő 
   const A = q('#lg').textContent.split('\n'); assert.ok(A[0].slice(0, 21) <= A[A.length - 1].slice(0, 21), 'legrégebbi elöl');
   q('#lg-cat').value = 't1'; q('#lg-cat').dispatchEvent(new w.Event('change')); assert.ok(q('#lg').textContent.split('\n').every(l => /\[T1\]|Upload/.test(l)));
   console.log('✓ Napló: sorrend és eseményszűrés'); }
+
 q('#st-conn').click(); await sleep(300); console.log('kapcsolatteszt:', q('#st-conn-r').textContent);
 q('#run-n').value = '10'; q('#run-go').click(); await sleep(4000);
 console.log('futás:', q('#run-state').textContent);
@@ -90,6 +91,14 @@ console.log('cím:', q('#run-title').textContent);
 console.log('sorok:', [...d.querySelectorAll('#run-body tr')].slice(0,12).map(t => t.textContent.replace(/\s+/g,' ').slice(0,110)).join('\n'));
 assert.deepEqual(errs, []); assert.match(q('#run-title').textContent, /egyezett/);
 console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós futás, kiértékelés');
+{ w.location.hash = '#bejovo'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(600);
+  const rows = d.querySelectorAll('#bj-body tr[data-i]'); assert.ok(rows.length > 0, 'bejövő üzenetek listája');
+  assert.match(q('#bj-sum').textContent, /üzenet érkezett/); console.log('összesítés:', q('#bj-sum').textContent.replace(/\s+/g, ' ').slice(0, 160));
+  rows[0].click(); await sleep(100); assert.match(q('#bj-det').textContent, /RelatesTo/);
+  q('#bj-raw').click(); await sleep(300); assert.match(q('#bj-xml').textContent, /VPEnvelope|Envelope/);
+  q('#bj-filter').click(); await sleep(400); const n2 = d.querySelectorAll('#bj-body tr[data-i]').length; assert.ok(n2 >= 1 && n2 <= rows.length);
+  q('#bj-own').value = '0'; q('#bj-own').dispatchEvent(new w.Event('change')); await sleep(300);
+  console.log('✓ Bejövő üzenetek: napi lista, összesítés, részletek, nyers XML, GUID-szűrés'); }
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 process.exit(0);
 

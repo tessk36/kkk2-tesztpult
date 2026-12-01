@@ -110,6 +110,15 @@ console.log('✓ tesztzár: éles végpont tiltva');
   const um = await (await misc(new Request('https://x.test/api/unmatched?limit=5', { headers: H }))).json();
   assert.equal(typeof um.total, 'number'); assert.equal(um.poll.mode, 'csak saját beküldés után'); }
 console.log('✓ letöltés csak saját beküldés után; nem saját üzenetek exportja');
+{ const { setJSON, store } = await import('../netlify/functions/lib/store.mjs');
+  for (let i = 0; i < 3; i++) { await setJSON(`unmatched/old${i}`, { type: 'CC528C', channel: 'http://vam.gov.hu/AES', relatesTo: 'abc', downloadedAt: Date.parse('2026-11-30T23:05:00Z') }); await store().set(`raw/_unmatched/old${i}`, '<x/>'); }
+  const msgs = (await import('../netlify/functions/api-messages.mjs')).default;
+  let m0 = await (await msgs(new Request('https://x.test/api/messages', { headers: H }))).json(); assert.ok(m0.unindexed >= 3);
+  const bf = await (await msgs(new Request('https://x.test/api/messages/backfill', { method: 'POST', headers: H, body: '{}' }))).json(); assert.equal(bf.left, 0);
+  const m1 = await (await msgs(new Request('https://x.test/api/messages?day=20261201&channel=http://vam.gov.hu/AES&matched=0', { headers: H }))).json();
+  assert.equal(m1.count, 3); assert.equal(m1.summary[0].type, 'CC528C');
+  const raw = await msgs(new Request('https://x.test/api/messages/raw?key=raw/_unmatched/old0', { headers: H })); assert.equal(await raw.text(), '<x/>'); }
+console.log('✓ bejövő üzenetek: utólagos felvétel, napi szűrés csatornára és saját/nem saját, nyers XML');
 
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 console.log('Minden teszt rendben.');

@@ -265,6 +265,47 @@
       b.textContent = `Exportálva (${all.length})`;
     });
   }
+  /* ---------- Bejövő üzenetek ---------- */
+  const BJ = { data: null, sel: null };
+  const hm = ts => new Date(ts).toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dayTxt = d => `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}.`;
+  const chName = c => (c || '').split('/').pop() || '—';
+  async function loadMessages(keepDay) {
+    const p = new URLSearchParams();
+    const day = keepDay !== false ? $('#bj-day').value : ''; if (day) p.set('day', day);
+    for (const [id, k] of [['bj-ch', 'channel'], ['bj-type', 'type'], ['bj-own', 'matched'], ['bj-q', 'q']]) { const v = $('#' + id).value.trim(); if (v) p.set(k, v); }
+    const r = await api('/api/messages?' + p).catch(() => null); if (!r || !r.ok) { $('#bj-sum').textContent = 'Nem sikerült betölteni.'; return; }
+    const d = BJ.data = r.data;
+    const fill = (id, opts, cur, all) => { $('#' + id).innerHTML = (all ? `<option value="">${all}</option>` : '') + opts.map(o => `<option value="${esc(o[0])}"${o[0] === cur ? ' selected' : ''}>${esc(o[1])}</option>`).join(''); };
+    fill('bj-day', d.days.map(x => [x, dayTxt(x)]), d.day);
+    fill('bj-ch', d.channels.map(x => [x, chName(x)]), $('#bj-ch').value || p.get('channel') || '', 'mind');
+    fill('bj-type', d.types.map(x => [x, x || '?']), p.get('type') || '', 'mind');
+    $('#bj-bf').innerHTML = d.unindexed > 0 ? `${d.unindexed} korábban letöltött üzenet még nincs a napi nyilvántartásban. <button type="button" id="bj-bfgo">Felvétel most</button>` : '';
+    const bb = $('#bj-bfgo'); if (bb) bb.addEventListener('click', async () => { bb.disabled = true; for (let i = 0; i < 40; i++) { const q = await api('/api/messages/backfill', { method: 'POST', body: {} }); bb.textContent = `Felvétel… hátra ${q.data.left ?? '?'}`; if (!q.ok || !q.data.left) break; } loadMessages(false); });
+    $('#bj-sum').innerHTML = d.days.length ? `<p style="margin:0 0 8px"><b>${dayTxt(d.day)}</b>: ${d.total} üzenet érkezett, a szűrésnek ${d.count} felel meg.</p>` + (d.summary.length ? `<table class="stack"><thead><tr><th>Csatorna</th><th>Üzenettípus</th><th>Darab</th><th>Ebből a tesztpult üzeneteire</th><th>Hibát tartalmaz</th></tr></thead><tbody>${d.summary.map(s => `<tr><td>${esc(chName(s.channel))}</td><td>${esc(s.type || '?')}</td><td>${s.n}</td><td>${s.own}</td><td class="${s.errors ? 't-bad' : ''}">${s.errors}</td></tr>`).join('')}</tbody></table>` : '') : 'Még nem érkezett üzenet.';
+    $('#bj-list-t').textContent = `Üzenetek (${d.count}${d.count > 1000 ? ', az első 1000 látszik' : ''})`;
+    $('#bj-body').innerHTML = d.items.map((x, i) => `<tr data-i="${i}" style="cursor:pointer${BJ.sel === x.navId ? ';background:rgba(0,0,0,.05)' : ''}"><td>${esc(hm(x.at))}</td><td>${esc(chName(x.channel))}</td><td><b>${esc(x.type || '?')}</b></td><td style="font-family:monospace;font-size:12px">${esc((x.relatesTo || '—').toUpperCase())}</td><td style="font-size:12px">${esc(x.lrn || '')}${x.mrn ? '<br>' + esc(x.mrn) : ''}</td><td>${x.matched ? esc(x.caseId || 'saját') : '<span class="note">nem saját</span>'}</td><td class="${(x.errors || []).length ? 't-bad' : ''}">${(x.errors || []).length || ''}</td></tr>`).join('') || '<tr><td colspan="7" class="note">Nincs a szűrésnek megfelelő üzenet.</td></tr>';
+    const cur = d.items.find(x => x.navId === BJ.sel); if (cur) showMsg(cur);
+  }
+  async function showMsg(x) {
+    BJ.sel = x.navId;
+    const row = (k, v) => v || v === 0 ? `<tr><th style="text-align:left;padding-right:12px;white-space:nowrap">${esc(k)}</th><td>${v}</td></tr>` : '';
+    const am = Object.entries(x.amounts || {}).map(([k, v]) => `${esc(k)}: ${Number(v).toLocaleString('hu-HU')} Ft`).join('<br>');
+    $('#bj-det').innerHTML = `<h3 style="margin-top:0">${esc(x.type || '?')} · ${esc(chName(x.channel))}</h3><table style="font-size:13px">${row('Letöltve', esc(hm(x.at)))}${row('Üzenettípus (MessageType)', esc(x.msgType))}${row('Mire válasz (RelatesTo)', `<code>${esc((x.relatesTo || '').toUpperCase())}</code>`)}${row('NAV üzenetazonosító', `<code>${esc(x.messageId)}</code>`)}${row('Tesztpult üzenete', x.matched ? `${esc(x.caseId || '')} · ${esc(x.runLabel || '')}` : 'nem saját üzenetre jött (más küldte ugyanezzel a felhasználóval)')}${row('LRN', esc(x.lrn))}${row('MRN / eVÁM-azonosító', esc(x.mrn))}${row('Értesítés típusa', x.notification ? esc(String(x.notification)) + (x.type === 'CC460' ? (String(x.notification) === '1' ? ' – okmánypótlás' : ' – áruvizsgálat') : '') : '')}${row('Összegek', am)}${row('Kért okmányok', (x.docs || []).map(d => esc([d.type, d.ref, d.desc].filter(Boolean).join(' · '))).join('<br>'))}${row('Hibák', (x.errors || []).length ? `<span class="t-bad">${x.errors.map(esc).join('<br>')}</span>` : 'nincs')}</table>
+      <div class="row" style="margin:10px 0 6px;gap:8px"><button type="button" id="bj-raw">Nyers XML</button><button type="button" id="bj-filter">Csak ennek a GUID-nak az üzenetei</button></div><pre id="bj-xml" style="max-height:360px;overflow:auto;font-size:12px;white-space:pre-wrap" hidden></pre>`;
+    $('#bj-raw').addEventListener('click', async e => { const pre = $('#bj-xml'); if (!pre.hidden) { pre.hidden = true; return; } e.target.textContent = 'Betöltés…'; const r = await fetch('/api/messages/raw?key=' + encodeURIComponent(x.rawKey), { credentials: 'same-origin' }); pre.textContent = r.ok ? await r.text() : 'Nem érhető el.'; pre.hidden = false; e.target.textContent = 'Nyers XML'; });
+    $('#bj-filter').addEventListener('click', () => { $('#bj-q').value = (x.relatesTo || x.sentGuid || '').toUpperCase(); $('#bj-type').value = ''; loadMessages(); });
+    document.querySelectorAll('#bj-body tr').forEach(tr => tr.style.background = BJ.data.items[+tr.dataset.i]?.navId === x.navId ? 'rgba(0,0,0,.05)' : '');
+  }
+  function wireMessages() {
+    $('#bj-demo').hidden = true; $('#bj-live').hidden = false;
+    let tm; $('#bj-q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(loadMessages, 300); });
+    ['bj-day', 'bj-ch', 'bj-type', 'bj-own'].forEach(id => $('#' + id).addEventListener('change', () => loadMessages()));
+    $('#bj-reload').addEventListener('click', () => loadMessages());
+    $('#bj-body').addEventListener('click', e => { const tr = e.target.closest('tr[data-i]'); if (tr) showMsg(BJ.data.items[+tr.dataset.i]); });
+    const go = () => { if (location.hash === '#bejovo') loadMessages(); };
+    window.addEventListener('hashchange', go); go();
+  }
   async function loadInbox() {
     const r = await api('/api/inbox').catch(() => null);
     if (!r || !r.ok) return;
@@ -348,6 +389,7 @@
       say(m, `Elküldve: ${ok} db.` + (errs.length ? ' Nem ment el: ' + esc(errs.join('; ')) : ' A válaszok percenként töltődnek le (Napló).'), errs.length ? 'err' : 't-ok');
     });
 
+    wireMessages();
     window.__tpQueue = QUEUE;                              // tesztekhez
     window.__invXmlFor = (id, set = {}) => { curInv = INV.find(v => v.id === id); for (const [k, v] of Object.entries(set)) vals[curInv.id + ':' + k] = v; return invXml(); };
 
