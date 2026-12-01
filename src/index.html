@@ -73,6 +73,9 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 label.f small{font-weight:400;color:var(--mut)}
 .err{color:var(--bad);font-size:13px;font-weight:600}
 .tag:empty{display:none}
+.mt{cursor:help;border-bottom:1px dotted currentColor}
+.mtpop{margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:6px;font-size:13px}
+
 .chkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
 .chklbl{font-size:14px;font-weight:600;display:block;min-width:0}
 .chklbl .hl-q{vertical-align:middle;margin-left:6px}
@@ -1155,6 +1158,53 @@ $('#cl-body').innerHTML=CL.map(c=>{const s=CLS[c[0]];return `<tr><td data-l="Azo
 $('#cl-go').addEventListener('click',()=>{const t=new Date();CL.forEach(c=>{CLS[c[0]]=c[0]==='HU9999999999'?'neg':'ok';log(t,`[CLIENT] ügyfélpróba  ${c[0]}  ${c[0]==='HU9999999999'?'VPFault InvalidDelegation':'status.ID=0, Delivery'}`)});clDraw();renderLog();$('#cl-sum').textContent+=' (szimuláció)'});
 clDraw();
 
+
+/* Üzenettípusok hivatalos megnevezése (forrás: KKK2 sémajegyzék és az eVÁM AIS interfész-specifikáció v1.7) és teendő */
+const MSGT={
+ Receive:['KKK2 nyugta – átvétel','A KKK2 átvette az üzenetet (technikai nyugta).'],
+ Delivery:['KKK2 nyugta – továbbítás','A KKK2 továbbította az üzenetet a szakrendszernek (AES, eVÁM).'],
+ VPFault:['KKK2 hibaüzenet','Technikai hiba a borítékban vagy a beküldésben; az üzenet nem jutott el a szakrendszerhez.'],
+ CC515C:['Kiviteli vám-árunyilatkozat','Beküldött AES-üzenet.'],CC615C:['Kilépési gyűjtő árunyilatkozat','Beküldött AES-üzenet.'],
+ CC528C:['Kiviteli MRN kiosztva','Az AES befogadta a kiviteli árunyilatkozatot és MRN-t adott. Sikeres beküldés.'],
+ CC529C:['Kivitelre átengedve','Az áru kiadva kivitelre.'],
+ CC556C:['Elutasítás a kiviteli vámhivataltól','Az árunyilatkozatot nem fogadták be; a hibák a FunctionalError elemekben. Javítás után új LRN-nel újra be kell küldeni.'],
+ CC557C:['Elutasítás a kilépési vámhivataltól','A kilépési vámhivatal elutasította.'],
+ CC560C:['Kiviteli ellenőrzés döntés értesítés','Ellenőrzést rendeltek el; okmánybekérés esetén CCH46-tal kell válaszolni (Teendők).'],
+ CC561C:['Kilépési ellenőrzés döntés értesítés','A kilépési vámhivatal ellenőrzési döntése.'],
+ CC582C:['Ki nem léptetett kivitelekkel kapcsolatos kérés','A vámhatóság adatot kér egy ki nem léptetett kivitelről.'],
+ CC583C:['Információ a ki nem léptetett kivitelekről','Válasz a CC582C kérésre.'],
+ CC599C:['Kiviteli értesítés','Kiviteli (kilépési) értesítés az eljárás eredményéről.'],
+ CC628C:['Kilépési gyűjtő árunyilatkozat nyugtázás','A CC615C befogadásának nyugtázása.'],
+ CC917C:['AES hibaüzenet','Az AES feldolgozási hibája.'],
+ CCH01:['Általános értesítő','Tájékoztató értesítés a szakrendszertől.'],
+ CCH19:['Közbenső intézkedések elrendelése értesítés','Közbenső intézkedés; csak tudomásul kell venni.'],
+ CCH29:['Általános nyugtázó','A szakrendszer nyugtázta a beküldött választ (pl. CC446, CCH07).'],
+ CCH46:['Okmánybekérésre válasz','Beküldött AES-válasz a CC560C-re.'],
+ CC415:['Vám-árunyilatkozat benyújtása','Beküldött AIS-üzenet (H1).'],
+ CC426:['Előzetes vám-árunyilatkozat regisztrációs értesítő','Az előzetes árunyilatkozatot regisztrálták; vám elé állítás (CC432) következik.'],
+ CC428:['Vám-árunyilatkozat elfogadása','Az eVÁM befogadta az árunyilatkozatot és MRN-t adott. Sikeres beküldés.'],
+ CC429:['Áruátengedés','Az áru szabad forgalomba bocsátva; a számfejtési adatokkal együtt érkezik.'],
+ CC403:['Meghallgatáshoz való jogról tájékoztatás','A vámhatóság módosítást javasol; CCH07-tel kell válaszolni (Teendők).'],
+ CC410:['Érvénytelenítés elvégezve értesítés','Az árunyilatkozatot érvénytelenítették.'],
+ CC451:['Elutasítás','Az árunyilatkozatot elutasították.'],
+ CC460:['Ellenőrzés elrendelése értesítő','Okmánybekérés (1) esetén CC446-tal kell válaszolni, áruvizsgálatnál (2) az árut kell bemutatni (Teendők).'],
+ CC446:['Okmánypótlási válasz','Beküldött AIS-válasz a CC460-ra.'],
+ CCH03:['Vámbiztosíték lekötése','Tájékoztatás a vámbiztosíték lekötéséről, illetve felszabadításáról.'],
+ CCH07:['Meghallgatáshoz való jog válasz','Beküldött AIS-válasz a CC403-ra.'],
+ CCH08:['Értesítés egyszerűsített eljárás lezárásáról','Az egyszerűsített eljárás lezárult.'],
+ CCH09:['Értesítés normál vámeljárás lezárásáról','A vámeljárás lezárult.'],
+ CCH10:['Számfejtés eredményének közlése','A kiszabott vám és ÁFA (dutyAmount, taxAmount); a tesztpult ezt veti össze az előkalkulációval.'],
+ CD916:['Általános hibaüzenet (visszautasítás)','Az eVÁM nem fogadta be az árunyilatkozatot; a hibák a FunctionalError elemekben. Javítás után új LRN-nel újra be kell küldeni.'],
+ IM415:['Elektronikus árunyilatkozat benyújtása','Beküldött H7-üzenet.'],
+ IM416:['Ellenőrzés hibaüzenetei (visszautasítás)','A H7-et nem fogadták be; a hibák az ErrorDetails elemekben.'],
+ IM428:['Árunyilatkozat elfogadás','A H7-et befogadták. Sikeres beküldés.'],
+ IM429:['Áruátengedés','A H7 árut átengedték.'],IM451:['Elutasító üzenet','A H7-et elutasították.'],
+ IM460:['Áruvizsgálat elrendelve','Áruvizsgálatot rendeltek el (H7).'],IM482:['Okmánybekérés','Okmányt kérnek; IM483-mal kell válaszolni (Teendők).'],
+ IM483:['Okmánypótlási válasz','Beküldött H7-válasz az IM482-re.'],IM917:['Hibaüzenet','Az eKER feldolgozási hibája.'],
+ IMH06:['Meghallgatáshoz való jogról tájékoztatás','IMH07-tel kell válaszolni.'],IMH10:['Számfejtés eredményének közlése','A H7 kiszabott terhei.'],IMH29:['Nyugtaüzenet','A szakrendszer nyugtázta a választ.'],
+ AttachmentEnvelope:['Csatolmányos boríték','Csatolt okmányokat tartalmazó üzenet (pl. CC446 válasz okmányokkal).']};
+const msgName=t=>(MSGT[t]||[])[0]||'';
+const msgHint=t=>(MSGT[t]||[])[1]||'';
 /* Egyedi teszt: egy XML kézi beküldése és a válaszlánc követése. Élő módban a live.js köti be a szerverre. */
 const EG={guid:'',timer:null};
 const egMsg=(h,c)=>{$('#eg-msg').innerHTML=c?`<span class="${c}">${h}</span>`:h};
