@@ -358,7 +358,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <p style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="jk-aion" checked> AI-értékelés a jegyzőkönyvben</label></p>
 <p style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" checked disabled> Nevek, címek, e-mail-címek kitakarása a kérésből (mindig be)</label></p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px">
-<label class="f">Modell<select id="jk-model"><option value="">automatikus – a legerősebb elérhető modell (Neon → Carbon → Hydrogen → Argon → 3.8 Flash → 3.6 Flash → 3.5 Flash-Lite)</option></select></label>
+<label class="f">Modell<select id="jk-model"><option value="">automatikus – a legolcsóbb használható modell (3.5 Flash-Lite → 3.8 Flash → 3.6 Flash)</option></select></label>
 <label class="f">Időkorlát (mp)<input id="jk-aito" inputmode="numeric" value="60"></label>
 </div>
 <ol class="steps" style="margin-top:14px">
@@ -737,7 +737,7 @@ $('#src-pastego').addEventListener('click',()=>{const t=$('#src-paste').value,ou
 $('#src-pastedemo').addEventListener('click',()=>{$('#src-paste').value=DEMO_CSV});
 $('#src-tpl').addEventListener('click',async()=>{const out=$('#src-file-r');if(!DLS){if(!blobDl('szamla_sablon.csv','text/csv','\ufeff'+DEMO_CSV))out.textContent='A letöltés nem sikerült; a „Példa betöltése” gomb ugyanezt a sablont adja.';return}try{await DLS.save({filename:'szamla_sablon.csv',data:'﻿'+DEMO_CSV});out.innerHTML='<span class="t-ok">Sablon mentve.</span>'}catch(_){out.textContent='A mentés nem történt meg.'}});
 
-/* Élő Gemini-hívás: a szerver háttérfeladatot indít (erősség szerinti modell-láncolás), a felület lekérdezéssel vár */
+/* Élő Gemini-hívás: a szerver háttérfeladatot indít (költség szerinti modell-láncolás), a felület lekérdezéssel vár */
 async function aiJob(path,body,onWait){const r=await fetch(path,{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.jobId)throw new Error(j.error||'Az AI-feladat nem indult el.');const t0=Date.now();
  while(Date.now()-t0<15*60e3){await new Promise(s=>setTimeout(s,2500));const q=await fetch('/api/ai-job?id='+encodeURIComponent(j.jobId),{credentials:'same-origin'});const s=await q.json().catch(()=>({}));
   if(s.status==='kész')return s;if(s.status==='hiba')throw new Error(s.error||'AI-hiba');if(onWait)onWait(Math.round((Date.now()-t0)/1000))}

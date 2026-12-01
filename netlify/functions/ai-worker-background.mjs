@@ -1,4 +1,4 @@
-// Háttérben futó Gemini-hívás: erősség szerinti modell-láncolás, az eredmény a Blobs-ba kerül (aj/<id>).
+// Háttérben futó Gemini-hívás: költség szerinti modell-láncolás, az eredmény a Blobs-ba kerül (aj/<id>).
 import { isInternal } from './lib/auth.mjs';
 import { env, geminiKey } from './lib/config.mjs';
 import { getJSON, setJSON } from './lib/store.mjs';

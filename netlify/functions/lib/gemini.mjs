@@ -1,17 +1,15 @@
-// Gemini-hívás modell-láncolással: a modelleket erősség szerinti sorrendben próbálja,
+// Gemini-hívás modell-láncolással: a modelleket költség szerinti sorrendben próbálja (legolcsóbb elöl),
 // és ha egy nem érhető el (nincs hozzáférés, nem létezik, kvóta, túlterhelés, időtúllépés), a következővel folytatja.
 import { env } from './config.mjs';
 export const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
-// Erősségi sorrend (2026. december): Artificial Analysis Intelligence Index és a Google besorolása alapján.
+// Költségtakarékos sorrend (2026. december, 1 M token ár bemenet/kimenet): a legolcsóbb modell elöl, amely még
+// megbízhatóan ad JSON-sémához kötött választ, olvas képet és PDF-et. A Gemini 4 modellek (1,5–4 USD bemenet)
+// alapból nincsenek a láncban; GEMINI_MODELS-szel bekapcsolhatók.
 export const DEFAULT_MODELS = [
-  'gemini-4-neon',        // 61 – Google: Carbon-szintű érvelés, gyorsabb (fizetős)
-  'gemini-4-carbon',      // 59 – Google: „our strongest model”, leglassabb (fizetős)
-  'gemini-4-hydrogen',    // 51–54 – gyors, olcsó, ingyenes keretben is
-  'gemini-4-argon',       // 50
-  'gemini-3.8-flash',     // a legerősebb Flash, ingyenes keretben is
-  'gemini-3.6-flash',
-  'gemini-3.5-flash-lite',
+  'gemini-3.5-flash-lite',  // 0,30 / 2,50 USD – a legolcsóbb, amivel még érdemes dolgozni (érvelés, kép, PDF)
+  'gemini-3.8-flash',       // 0,75 / 3,75 USD – a legerősebb Flash; ha a Flash-Lite nem érhető el vagy hibázik
+  'gemini-3.6-flash',       // 0,75 / 3,75 USD – előző generációs Flash, tartalék
 ];
 
 // GEMINI_MODELS: vesszővel elválasztott saját sorrend. GEMINI_MODEL (régi): ha meg van adva, az kerül az élre.
