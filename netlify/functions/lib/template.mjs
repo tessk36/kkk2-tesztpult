@@ -14,6 +14,9 @@ export function makeTemplate(xml) {
     .replace(/(<(?:\w+:)?MessageID>\s*uuid:)[0-9a-fA-F-]{36}/, '$1__GUID__')
     .replace(/(<(?:\w+:)?Created>)[^<]+/, '$1__CREATED__')
     .replace(/(<(?:\w+:)?LRN>)([A-Za-z]{0,4})[^<]*/g, (m, a, p) => `${a}__LRN_${p || 'X'}__`)
+    .replace(/(<(?:\w+:)?UCR>)[^<]+/g, '$1__UCR__')
+    .replace(/(<referenceNumberUCR>)[^<]+/g, '$1__UCR__')
+    .replace(/(<presentationOfTheGoodsDateAndTime>)[^<]+/, '$1__UTC__')
     .replace(/(<preparationDateAndTime>)[^<]+/, '$1__UTC__')
     .replace(/(<messageIdentification>)[^<]+/, '$1__MSGIDENT__');
 }
@@ -27,7 +30,8 @@ export function fill(tpl, i = 0, d = new Date()) {
     .replace('__GUID__', guid)
     .replace('__CREATED__', localStamp(d))
     .replace(/__LRN_([A-Za-z]{0,4})__/g, (m, p) => { const l = (p + day + String(n + i).padStart(8, '0')).replace(/[^A-Za-z0-9]/g, '').slice(0, 22); lrns.push(l); return l; })
-    .replace('__UTC__', utc(d))
+    .replace(/__UCR__/g, () => 'LX' + String(n + i).slice(-9).padStart(9, '0') + 'CN')
+    .replace(/__UTC__/g, utc(d))
     .replace('__MSGIDENT__', 'M' + utc(d).replace(/[-:T]/g, '') + String(i % 100).padStart(2, '0'));
   return { xml, guid, lrn: lrns[0] || '' };
 }

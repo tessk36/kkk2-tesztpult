@@ -110,6 +110,17 @@ console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós
   assert.equal(sent.length, before + 1, 'Egyedi teszt beküld'); assert.match(q('#eg-msg').textContent, /Elküldve/); assert.match(q('#eg-chain').textContent, /Upload/);
   q('#eg-xml').value = good.replace(/<LRN>[^<]+/, '<LRN>X-#1'); q('#eg-send').click(); await sleep(800); assert.equal(sent.length, before + 1, 'hibás XML nem megy ki'); assert.match(q('#eg-msg').textContent, /hibát talált/);
   console.log('✓ Menü és regressziós fülek; Egyedi teszt: új GUID/LRN, ellenőrzés, beküldés, válaszlánc, hibás XML megállítva'); }
+{ w.location.hash = '#terheles'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(300);
+  const cb = q('#ld-clist input[data-c="AIS-P01"]'); cb.checked = true; cb.dispatchEvent(new w.Event('change', { bubbles: true }));
+  assert.equal(d.querySelectorAll('#ld-sel tbody tr').length, 2, 'két kijelölt teszteset');
+  const wi = d.querySelectorAll('#ld-sel [data-w]')[1]; wi.value = '3'; wi.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(d.querySelectorAll('#ld-sel tbody tr')[1].children[4].textContent.replace(/\D/g, ''), '75', '100 db 1:3 arányban');
+  const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
+  const f = new w.File([good], 'sajat.xml', { type: 'text/xml' }); Object.defineProperty(q('#ld-file'), 'files', { value: [f], configurable: true }); q('#ld-file').dispatchEvent(new w.Event('change')); await sleep(1500);
+  assert.match(q('#ld-sel').textContent, /sajat\.xml[\s\S]*rendben/, 'feltöltött XML, XSD rendben');
+  q('#ld-form').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(2500);
+  assert.match(q('#ld-state').textContent, /Elindítva.*3 sablon/, q('#ld-state').textContent); assert.match(q('#ld-jobs').textContent, /AIS-P01 ×3/);
+  console.log('✓ Terheléses teszt: több teszteset kijelölése, arány, XML feltöltés XSD-vel, indítás, feladatlista'); }
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 process.exit(0);
 

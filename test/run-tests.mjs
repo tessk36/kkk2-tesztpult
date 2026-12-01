@@ -136,5 +136,22 @@ console.log('✓ bejövő üzenetek: utólagos felvétel, napi szűrés csatorn�
   const c2 = await (await R('/api/clients')).json(); assert.equal(c2.clients.find(x => x.eori === 'HU0009999999')?.verdict, 'érvénytelen'); }
 console.log('✓ profilok és jelszó a felületen (titkosítva, nem jön vissza); élő ügyfél-nyilvántartás');
 
+// Terheléses teszt: több sablon arányokkal, XSD-kapu, friss UCR, vészfék
+{ const ais = readFileSync('test/fixtures/CC415_TW.xml', 'utf8'); const sch = await F('api-schedules');
+  const R = (path, method = 'GET', body) => sch(new Request('https://x.test' + path, { method, headers: H, body: body ? JSON.stringify(body) : undefined }));
+  global.window = {}; await import('../src/templates.js'); const aes = window.TPL_AES, h7 = window.TPL_H7;
+  const bad = await R('/api/load', 'POST', { items: [{ name: 'rossz', xml: aes.replace('<declarationType>EX</declarationType>', '') }], n: 10, every: 5, batch: 5 });
+  assert.equal(bad.status, 400); assert.match((await bad.json()).error, /rossz: XSD-hiba/);
+  const ok = await R('/api/load', 'POST', { items: [{ caseId: 'AES-P01', xml: aes, weight: 1 }, { caseId: 'AIS-P01', xml: ais, weight: 2 }, { caseId: 'H7-P01', xml: h7, weight: 1 }], n: 8, every: 1, batch: 8, brake: 50 });
+  assert.equal(ok.status, 201); const job = await ok.json(); assert.equal(job.tpls.length, 3); assert.ok(!JSON.stringify(job).includes('VPEnvelope'), 'sablon-XML nem jön vissza');
+  const before = sent.length; await (await F('scheduler'))();
+  const { getJSON, list, store } = await import('../netlify/functions/lib/store.mjs');
+  const j = await getJSON(`load/${job.id}`); assert.equal(j.sent, 8); assert.equal(j.status, 'kész');
+  assert.deepEqual(j.tpls.map(t => t.sent), [2, 4, 2], 'arány 1:2:1');
+  const xs = []; for (const k of await list(`xml/${j.runs[0]}/`)) xs.push(await store().get(k));
+  const ucr = xs.filter(x => /IM415/.test(x)).map(x => /<n0:UCR>([^<]+)/.exec(x)[1]); assert.equal(new Set(ucr).size, ucr.length, 'H7 UCR példányonként új');
+  const g = xs.map(x => /uuid:([^<]+)/.exec(x)[1]); assert.equal(new Set(g).size, 8, 'GUID példányonként új'); }
+console.log('✓ terheléses teszt: több sablon 1:2:1 arányban, XSD-kapu, friss GUID/UCR');
+
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 console.log('Minden teszt rendben.');

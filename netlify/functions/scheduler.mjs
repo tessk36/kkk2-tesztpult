@@ -23,8 +23,18 @@ export default async () => {
   }
   for (const k of await list('load/')) {
     const j = await getJSON(k); if (!j || j.status !== 'fut' || j.nextAt > Date.now()) continue;
+    // Vészfék: az előző köteg beküldési (Upload) hibaaránya a küszöb fölött → leáll.
+    const last = j.runs[j.runs.length - 1];
+    if (last && j.brake < 100) {
+      const ups = []; for (const kk of await list(`ru/${last}/`)) ups.push(await getJSON(kk));
+      const done = ups.filter(Boolean); const err = done.filter(u => (u.upload?.statusId ?? 0) !== 0 && u.upload?.statusId !== 10507 || u.error).length;
+      if (done.length && err * 100 / done.length > j.brake) { j.status = `vészfék: ${Math.round(err * 100 / done.length)}% hiba az előző kötegben (küszöb ${j.brake}%)`; await setJSON(k, j); await log(`Terheléses teszt vészfék  ${j.id}  ${j.status}`); continue; }
+    }
+    const tpls = j.tpls || [{ caseId: j.caseId, tpl: j.tpl, weight: 1, sent: 0 }];
+    const cycle = tpls.flatMap((t, ti) => Array(t.weight || 1).fill(ti));      // arányos körforgás
     const m = Math.min(j.batch, j.total - j.sent); const entries = [];
-    for (let i = 0; i < m; i++) { const f = fill(j.tpl, j.sent + i, now); entries.push({ caseId: j.caseId, xml: f.xml, lrn: f.lrn }); }
+    for (let i = 0; i < m; i++) { const t = tpls[cycle[(j.sent + i) % cycle.length]]; const f = fill(t.tpl, j.sent + i, now); t.sent = (t.sent || 0) + 1; entries.push({ caseId: t.caseId, xml: f.xml, lrn: f.lrn }); }
+    if (j.tpls) j.tpls = tpls;
     const id = await createRun(`Terheléses teszt ${j.id} · köteg ${j.runs.length + 1}`, 'load', entries);
     j.sent += m; j.runs.push(id); j.nextAt = Date.now() + j.every * 60e3; if (j.sent >= j.total) j.status = 'kész';
     await setJSON(k, j);

@@ -31,8 +31,10 @@ p{margin:0 0 10px}
 .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
 .nav a:hover{background:var(--panel)}
 .nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
-.nav .grp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 12px 2px}
-.nav .grp:first-child{margin-top:6px}
+.nav .grp{font-size:16px;font-weight:800;letter-spacing:0;color:var(--ink);margin:16px 4px 4px;padding:14px 8px 2px;border-top:1px solid var(--line)}
+.nav .grp:first-child{margin-top:4px;padding-top:0;border-top:0}
+.nav .grp~a{padding-left:24px;font-weight:500;font-size:14.5px;min-height:40px}
+.nav .grp~a[aria-current=page]{font-weight:700}
 .hamb{display:none}
 .rtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-8px 0 20px;overflow-x:auto}
 .rtabs[hidden]{display:none}
@@ -44,8 +46,16 @@ p{margin:0 0 10px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;border-radius:0;background:transparent;padding:8px 12px;min-height:40px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ld-clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(17em,1fr));gap:8px;margin-top:10px;max-height:22em;overflow:auto;padding:2px}
+.ld-c{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;min-height:44px}
+.ld-c input{margin-top:3px;flex:none}.ld-c small{display:block;color:var(--mut);font-size:12.5px;line-height:1.35}
+.ld-c.off{opacity:.55;cursor:not-allowed}
+.ld-drop{display:grid;gap:6px;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:10px;padding:22px 14px;cursor:pointer}
+.ld-drop.over{border-color:var(--acc,#2a6)}.ld-drop input{max-width:100%}
+#ld-sel input{width:5em}
+@media(max-width:600px){#ld-sel td:first-child{display:block}#ld-sel td:first-child::before{display:block}}
 @media(max-width:900px){.cards2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.hamb{display:inline-flex;margin-left:auto;min-height:40px}.nav{display:none!important;flex-direction:column;width:100%}.nav.open{display:flex!important}.nav .grp{margin:10px 8px 2px}}
+@media(max-width:760px){.hamb{display:inline-flex;margin-left:auto;min-height:40px}.nav{display:none!important;flex-direction:column;width:100%}.nav.open{display:flex!important}.nav .grp{margin:10px 4px 2px}}
 
 .side .foot{margin-top:auto;font-size:13px;color:var(--mut);padding:0 6px}
 main{padding:28px max(4vw,16px) 48px;max-width:1240px;width:100%}
@@ -404,16 +414,29 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 
 <section class="view" id="v-terheles">
 <h1>Terheléses teszt</h1>
-<p class="sub">Ugyanaz a teszteset sokszor, ütemezve. Minden példány saját GUID-ot, LRN-t, UCR-t és UTC-időbélyeget kap.</p>
+<p class="sub">Egy vagy több sablon (teszteset vagy saját XML) sokszor, ütemezett kötegekben, a megadott arányban. Minden példány saját GUID-ot, LRN-t, UCR-t és időbélyeget kap.</p>
+<div class="panel" id="ld-src" style="margin-bottom:20px">
+<div class="row" style="justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">1. Sablonok kiválasztása</h3>
+<div class="seg" id="ld-tabs" role="group" aria-label="Sablon forrása"><button type="button" data-s="cases" aria-pressed="true">Tesztesetekből</button><button type="button" data-s="xml" aria-pressed="false">Az XML oldalról</button><button type="button" data-s="up" aria-pressed="false">Feltöltés (.xml, .zip)</button></div></div>
+<div id="ld-p-cases" class="ld-p" style="margin-top:12px">
+<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><span class="note">Szűrés:</span><div class="seg" id="ld-flt" role="group" aria-label="Csatorna"><button type="button" data-f="" aria-pressed="true">mind</button><button type="button" data-f="AES" aria-pressed="false">AES</button><button type="button" data-f="AIS" aria-pressed="false">AIS</button><button type="button" data-f="EVAM" aria-pressed="false">H7</button></div><button type="button" id="ld-all">Mind kijelöl</button><button type="button" id="ld-none">Kijelölés törlése</button></div>
+<div id="ld-clist" class="ld-clist"></div>
+<p class="note" style="margin:6px 0 0">Csak pozitív tesztesetek: terheléshez a NAV-nak elfogadható üzenet kell. A negatív esetek a regresszióban futnak.</p>
+</div>
+<div id="ld-p-xml" class="ld-p" hidden style="margin-top:12px"><p class="note" style="margin-top:0">Az XML oldalon összeállított (és ott ellenőrzött) XML kerül sablonnak. Előbb az XML oldalon válaszd ki a számlát és az ágat.</p><button type="button" id="ld-addxml">Az XML oldal aktuális XML-jének hozzáadása</button> <span class="note" id="ld-xml-r"></span></div>
+<div id="ld-p-up" class="ld-p" hidden style="margin-top:12px"><label class="ld-drop" id="ld-drop"><input type="file" id="ld-file" accept=".xml,.zip,text/xml,application/zip" multiple><b>Fájlok kiválasztása vagy idehúzása</b><span class="note">Teljes VPEnvelope XML-ek, vagy egy .zip, benne XML-ekkel (legfeljebb 20 sablon, fájlonként 2 MB). A GUID, LRN, UCR és az időbélyegek küldéskor frissülnek.</span></label><span class="note" id="ld-up-r"></span></div>
+<h3 class="sec" style="margin-top:16px">Kiválasztott sablonok <span class="note" id="ld-sum"></span></h3>
+<div style="overflow-x:auto"><table class="stack" id="ld-sel"><thead><tr><th>Sablon</th><th>Forrás</th><th>Üzenet</th><th style="width:7em">Arány</th><th>Darab</th><th>XSD</th><th></th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="ld-empty" style="margin:6px 0 0">Még nincs kiválasztott sablon.</p>
+</div>
 <div class="grid2">
 <form class="panel" id="ld-form" novalidate>
+<h3 style="margin-top:0">2. Ütemezés</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px">
-<label class="f">Teszteset<select id="ld-case"></select></label>
 <label class="f">Darabszám <small>alapból 100, legfeljebb 500 000</small><input id="ld-n" inputmode="numeric" value="100"><span class="err" id="ld-n-e"></span></label>
 <label class="f">Időköz (perc)<input id="ld-int" inputmode="numeric" value="5"><span class="err" id="ld-int-e"></span></label>
 <label class="f">Kötegméret<input id="ld-batch" inputmode="numeric" value="20"><span class="err" id="ld-batch-e"></span></label>
-<label class="f">Párhuzamosság<input id="ld-par" inputmode="numeric" value="4"><span class="err" id="ld-par-e"></span></label>
-<label class="f">Vészfék hibaarány (%)<input id="ld-brake" inputmode="numeric" value="5"><span class="err" id="ld-brake-e"></span></label>
+<label class="f">Vészfék hibaarány (%) <small>beküldési hibák az előző kötegben</small><input id="ld-brake" inputmode="numeric" value="5"><span class="err" id="ld-brake-e"></span></label>
 </div>
 <div class="row" style="margin-top:14px"><button class="pri" type="submit">Terheléses teszt indítása</button><button type="button" id="ld-stop">Leállítás</button></div>
 </form>
@@ -423,6 +446,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <p class="note" id="ld-state" style="margin-top:6px">Állítsd be a paramétereket, majd indítsd el.</p>
 <h3 class="sec" style="margin-top:16px">Kötegenkénti válaszidő (mp)</h3>
 <div class="bars" id="ld-bars"></div>
+<div id="ld-jobs"></div>
 </div>
 </div>
 </section>
@@ -1099,14 +1123,57 @@ $('#jk-json').addEventListener('click',()=>{if(!needJk())return;dl(JK.id+'.json'
 $('#jk-print').addEventListener('click',()=>{if(!needJk())return;window.print()});
 $('#jk-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#jk-tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.jk').forEach(x=>x.hidden=x.id!=='jk-'+b.dataset.s);if(b.dataset.s==='ai')aiReqDraw()});
 pkgBuild(100);expDraw();rvDraw();pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw();aiReqDraw();
-const ldIds=['n','int','batch','par','brake'];
-const ldLim={n:[1,500000],int:[1,1440],batch:[1,1000],par:[1,16],brake:[1,100]};
+const ldIds=['n','int','batch','brake'];
+const ldLim={n:[1,500000],int:[1,1440],batch:[1,1000],brake:[1,100]};
 let ldTimer=null;
 const ldKpis=(n,intv,batch)=>{const k=Math.ceil(n/batch);const mins=(k-1)*intv;const hrs=mins/60;$('#ld-kpis').innerHTML=[['Kötegek',k.toLocaleString('hu-HU'),'darab',true],['Beküldési idő',hrs>=48?Math.round(hrs/24)+' nap':hrs>=1?hrs.toFixed(1).replace('.',',')+' óra':mins+' perc','az első és az utolsó köteg között'],['LRN sorszám',String(n).length<=6?'6 jegy':'nem fér el','a 22 karakteren belül']].map(x=>`<div class="kpi${x[3]?' hot':''}"><b>${esc(x[1])}</b><span>${esc(x[0])} · ${esc(x[2])}</span></div>`).join('')};
 ldKpis(100,5,20);
-$('#ld-case').innerHTML=CASES.filter(c=>c.t==='poz').map(c=>`<option>${esc(c.id)} · ${esc(c.msg)}</option>`).join('');
+// Terheléses teszt: sablonok (tesztesetek, XML oldal, feltöltés) és arányok
+const LD={items:[],flt:'',validate:null,caseXml:null};
+const ldMsg=x=>{const m=/<(?:\w+:)?MessageType>[^<#]*#?([^<]+)</.exec(x);return m?m[1].trim():(/<(?:\w+:)?(CC\d{3}C?|IM\d{3}|CD\d{3})\b/.exec(x)||[])[1]||'?'};
+const ldCh=x=>{const m=/<(?:\w+:)?To>[^<]*\/(AES|AIS|EVAM)</.exec(x);return m?m[1]:''};
+const ldCounts=n=>{const ws=LD.items.map(t=>Math.max(1,+t.weight||1)),C=ws.reduce((a,b)=>a+b,0);if(!C)return[];const full=Math.floor(n/C),rest=n%C;let acc=0;return ws.map(w=>{const extra=Math.max(0,Math.min(w,rest-acc));acc+=w;return full*w+extra})};
+function ldSelDraw(){const n=+$('#ld-n').value||0,cnt=ldCounts(n),tb=$('#ld-sel tbody');
+ tb.innerHTML=LD.items.map((t,i)=>`<tr><td data-l="Sablon"><b>${esc(t.name)}</b>${t.desc?`<br><small class="note">${esc(t.desc)}</small>`:''}</td><td data-l="Forrás">${esc({case:'teszteset',xml:'XML oldal',file:'feltöltés'}[t.src])}</td><td data-l="Üzenet">${esc(t.msg)}</td><td data-l="Arány"><input type="number" min="1" max="100" value="${t.weight}" data-w="${i}" aria-label="Arány: ${esc(t.name)}"></td><td data-l="Darab">${(cnt[i]||0).toLocaleString('hu-HU')}</td><td data-l="XSD">${t.xsd==='ok'?'<span class="tag t-ok">rendben</span>':t.xsd==='bad'?`<span class="tag t-bad" title="${esc((t.errs||[]).join(' | '))}">hibás</span>`:t.xsd==='run'?'<span class="tag t-mut">ellenőrzés…</span>':(t.xsd==='case'?'<span class="tag t-mut">indításkor</span>':'<span class="tag t-mut">élő módban</span>')}</td><td><button type="button" data-rm="${i}" aria-label="Eltávolítás: ${esc(t.name)}">Eltávolít</button></td></tr>`).join('');
+ $('#ld-empty').hidden=LD.items.length>0;$('#ld-sel').hidden=!LD.items.length;
+ const bad=LD.items.filter(t=>t.xsd==='bad').length;
+ $('#ld-sum').textContent=LD.items.length?`– ${LD.items.length} sablon, arány ${LD.items.map(t=>t.weight).join(':')}${bad?`, ${bad} XSD-hibás (ezek nem indulnak)`:''}`:'';
+ document.querySelectorAll('#ld-clist input[data-c]').forEach(c=>c.checked=LD.items.some(t=>t.src==='case'&&t.caseId===c.dataset.c))}
+function ldCasesDraw(){$('#ld-clist').innerHTML=CASES.filter(c=>c.t==='poz'&&(!LD.flt||c.ag===LD.flt)).map(c=>{const sk=typeof SKIPLD!=='undefined'&&SKIPLD[c.id];return `<label class="ld-c${sk?' off':''}" title="${esc(sk||'')}"><input type="checkbox" data-c="${esc(c.id)}"${sk?' disabled':''}><span><b>${esc(c.id)}</b> · ${esc(c.msg)}<small>${esc(sk?'nem terhelhető: '+sk:c.d)}</small></span></label>`}).join('');ldSelDraw()}
+function ldAddCase(c){if(LD.items.some(t=>t.src==='case'&&t.caseId===c.id))return;LD.items.push({src:'case',caseId:c.id,name:c.id,desc:c.d,msg:c.msg,weight:1,xsd:'case'})}
+async function ldAddXml(name,xml,src){if(LD.items.length>=20){return 'Legfeljebb 20 sablon lehet.'}
+ if(!/<(?:\w+:)?VPEnvelope\b/.test(xml))return `${name}: nem VPEnvelope XML.`;
+ if(xml.length>2e6)return `${name}: 2 MB-nál nagyobb.`;
+ const t={src,caseId:(src==='xml'?'XML':'FELT')+'-'+(LD.items.length+1),name,msg:ldMsg(xml),ch:ldCh(xml),weight:1,xml,xsd:LD.validate?'run':'?'};LD.items.push(t);ldSelDraw();
+ if(LD.validate){try{const v=await LD.validate(xml);t.xsd=v.valid?'ok':'bad';t.errs=(v.errors||[]).slice(0,3).map(e=>e.message);if(v.message)t.msg=v.message}catch(_){t.xsd='?'}ldSelDraw()}return ''}
+async function ldUnzip(buf){const d=new DataView(buf),out=[];let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Nem érvényes ZIP.');
+ const cnt=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);
+ for(let i=0;i<cnt;i++){const meth=d.getUint16(p+10,true),csz=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true);const name=new TextDecoder().decode(new Uint8Array(buf,p+46,nl));p+=46+nl+xl+cl;
+  if(!/\.xml$/i.test(name)||/(^|\/)(__MACOSX|\.)/.test(name))continue;
+  const lo=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=new Uint8Array(buf,lo,csz);let data;
+  if(meth===0)data=raw;else if(meth===8){const ds=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));data=new Uint8Array(await new Response(ds).arrayBuffer())}else continue;
+  out.push({name:name.split('/').pop(),text:new TextDecoder('utf-8').decode(data)})}return out}
+const ldRead=(f,bin)=>bin?(f.arrayBuffer?f.arrayBuffer():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsArrayBuffer(f)})):(f.text?f.text():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsText(f,'utf-8')}));
+async function ldFiles(files){const msgs=[];let added=0;
+ for(const f of files){try{if(/\.zip$/i.test(f.name)){const xs=await ldUnzip(await ldRead(f,true));if(!xs.length)msgs.push(`${f.name}: nincs benne XML.`);for(const x of xs){const r=await ldAddXml(x.name,x.text,'file');r?msgs.push(r):added++}}
+  else{const r=await ldAddXml(f.name,await ldRead(f),'file');r?msgs.push(r):added++}}catch(e){msgs.push(`${f.name}: ${e.message||e}`)}}
+ $('#ld-up-r').innerHTML=(added?`<span class="t-ok">${added} XML hozzáadva.</span> `:'')+(msgs.length?`<span class="err">${esc(msgs.join(' '))}</span>`:'')}
+$('#ld-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#ld-tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.ld-p').forEach(x=>x.hidden=x.id!=='ld-p-'+b.dataset.s)});
+$('#ld-flt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#ld-flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));LD.flt=b.dataset.f;ldCasesDraw()});
+$('#ld-clist').addEventListener('change',e=>{const c=e.target.closest('input[data-c]');if(!c)return;const cs=CASES.find(x=>x.id===c.dataset.c);if(c.checked){if(LD.items.length>=20){c.checked=false;return}ldAddCase(cs)}else LD.items=LD.items.filter(t=>!(t.src==='case'&&t.caseId===cs.id));ldSelDraw()});
+$('#ld-all').addEventListener('click',()=>{document.querySelectorAll('#ld-clist input[data-c]:not(:disabled)').forEach(c=>{if(LD.items.length<20)ldAddCase(CASES.find(x=>x.id===c.dataset.c))});ldSelDraw()});
+$('#ld-none').addEventListener('click',()=>{LD.items=LD.items.filter(t=>t.src!=='case');ldSelDraw()});
+$('#ld-sel').addEventListener('input',e=>{const w=e.target.closest('[data-w]');if(!w)return;const v=Math.round(+w.value);if(v>=1&&v<=100){LD.items[+w.dataset.w].weight=v;const n=+$('#ld-n').value||0,cnt=ldCounts(n);document.querySelectorAll('#ld-sel tbody tr').forEach((tr,i)=>tr.children[4].textContent=(cnt[i]||0).toLocaleString('hu-HU'));$('#ld-sum').textContent=`– ${LD.items.length} sablon, arány ${LD.items.map(t=>t.weight).join(':')}`}});
+$('#ld-sel').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;LD.items.splice(+b.dataset.rm,1);ldSelDraw()});
+$('#ld-addxml').addEventListener('click',async()=>{let x='';try{x=typeof window.__invCurXml==='function'?window.__invCurXml():(window.__invCurXml||'')}catch(_){}if(!x){const t=($('#inv-xml')||{}).textContent||'';if(/VPEnvelope/.test(t)&&!/…/.test(t))x=t}if(!x){$('#ld-xml-r').innerHTML='<span class="err">Az XML oldalon még nincs összeállított XML. Nyisd meg az XML oldalt, válassz számlát és ágat.</span>';return}const r=await ldAddXml('XML oldal · '+ldMsg(x),x,'xml');$('#ld-xml-r').innerHTML=r?`<span class="err">${esc(r)}</span>`:'<span class="t-ok">Hozzáadva.</span>'});
+$('#ld-file').addEventListener('change',e=>{ldFiles([...e.target.files]);e.target.value=''});
+['dragover','dragenter'].forEach(t=>$('#ld-drop').addEventListener(t,e=>{e.preventDefault();$('#ld-drop').classList.add('over')}));
+['dragleave','drop'].forEach(t=>$('#ld-drop').addEventListener(t,e=>{e.preventDefault();$('#ld-drop').classList.remove('over')}));
+$('#ld-drop').addEventListener('drop',e=>ldFiles([...e.dataTransfer.files]));
+$('#ld-n').addEventListener('input',ldSelDraw);
+ldAddCase(CASES.find(c=>c.id==='AES-P01'));ldCasesDraw();
 ldIds.forEach(id=>$('#ld-'+id).addEventListener('input',()=>{$('#ld-'+id+'-e').textContent='';const g=x=>+$('#ld-'+x).value;if(ldIds.every(x=>/^\d+$/.test($('#ld-'+x).value)))ldKpis(g('n'),g('int'),g('batch'))}));
-$('#ld-form').addEventListener('submit',e=>{e.preventDefault();let bad=false;const v={};ldIds.forEach(id=>{const s=$('#ld-'+id).value.trim(),[lo,hi]=ldLim[id];if(!/^\d+$/.test(s)||+s<lo||+s>hi){$('#ld-'+id+'-e').textContent=`Adj meg egész számot ${lo} és ${hi.toLocaleString('hu-HU')} között.`;bad=true}else v[id]=+s});if(bad)return;
+$('#ld-form').addEventListener('submit',e=>{e.preventDefault();if(!LD.items.length){$('#ld-state').innerHTML='<span class="err">Válassz legalább egy sablont (1. Sablonok kiválasztása).</span>';$('#ld-src').scrollIntoView({behavior:'smooth'});return}let bad=false;const v={};ldIds.forEach(id=>{const s=$('#ld-'+id).value.trim(),[lo,hi]=ldLim[id];if(!/^\d+$/.test(s)||+s<lo||+s>hi){$('#ld-'+id+'-e').textContent=`Adj meg egész számot ${lo} és ${hi.toLocaleString('hu-HU')} között.`;bad=true}else v[id]=+s});if(bad)return;
  clearInterval(ldTimer);const k=Math.ceil(v.n/v.batch),show=Math.min(k,12);let done=0;const rows=[];$('#ld-bars').innerHTML='';
  ldTimer=setInterval(()=>{done++;const rt=Math.round(30+rnd()*40+(done>8?done*4:0));rows.push(rt);const errRate=done>10?8:Math.round(rnd()*2);$('#ld-bar').style.width=Math.min(100,done/show*100)+'%';
  $('#ld-bars').innerHTML=rows.map((r,i)=>`<div class="bar"><span>${i+1}. köteg</span><span class="tr"><i class="p" style="width:${Math.min(100,r/1.6)}%"></i></span><span class="n" style="text-align:right">${r} mp</span></div>`).join('');

@@ -519,17 +519,49 @@
     const rg = swap('run-go');
     if (rg) rg.addEventListener('click', () => startRun(+$('#run-n').value));
 
-    // Terheléses teszt
+    // Terheléses teszt: több sablon, arányok, élő feladatlista
+    window.SKIPLD = SKIP; LD.validate = async xml => { const r = await api('/api/validate', { method: 'POST', body: { xml } }); if (!r.ok) throw new Error(r.data.error); return r.data; };
+    ldCasesDraw();
     const lf = swap('ld-form');
     if (lf) lf.addEventListener('submit', async e => {
       e.preventDefault();
-      const n = +$('#ld-n').value, every = +$('#ld-int').value, batch = +$('#ld-batch').value;
-      const c = CASES.find(x => x.id === $('#ld-case').value) || CASES[0];
-      const r0 = liveXml(c, uuid().toUpperCase(), lrn('LD'));
-      if (r0.skip) { $('#ld-state').textContent = r0.skip; return; }
-      const r = await api('/api/load', { method: 'POST', body: { caseId: c.id, xml: r0.xml, n, every, batch } });
-      $('#ld-state').innerHTML = r.ok ? `<span class="t-ok">Elindítva (${esc(r.data.id)}): ${n} db, ${batch} db/köteg, ${every} percenként. Az ütemező ötpercenként indítja a kötegeket.</span>` : `<span class="err">${esc(r.data.error)}</span>`;
+      const st = $('#ld-state'); const v = {}; let bad = false;
+      for (const id of ldIds) { const s0 = $('#ld-' + id).value.trim(), [lo, hi] = ldLim[id]; $('#ld-' + id + '-e').textContent = ''; if (!/^\d+$/.test(s0) || +s0 < lo || +s0 > hi) { $('#ld-' + id + '-e').textContent = `Adj meg egész számot ${lo} és ${hi.toLocaleString('hu-HU')} között.`; bad = true; } else v[id] = +s0; }
+      if (bad) return;
+      if (!LD.items.length) { st.innerHTML = '<span class="err">Válassz legalább egy sablont (1. Sablonok kiválasztása).</span>'; return; }
+      if (LD.items.some(t => t.xsd === 'run')) { st.textContent = 'Az XSD-ellenőrzés még fut, várj egy pillanatot.'; return; }
+      const badT = LD.items.filter(t => t.xsd === 'bad');
+      if (badT.length) { st.innerHTML = `<span class="err">XSD-hibás sablon: ${esc(badT.map(t => t.name).join(', '))}. Javítsd vagy vedd ki a listából.</span>`; return; }
+      const items = [];
+      for (const t of LD.items) {
+        if (t.src === 'case') { const c = CASES.find(x => x.id === t.caseId); const r0 = liveXml(c, uuid().toUpperCase(), lrn('LD')); if (r0.skip) { st.innerHTML = `<span class="err">${esc(t.name)}: ${esc(r0.skip)}</span>`; return; } items.push({ caseId: c.id, name: c.id, xml: r0.xml, weight: t.weight }); }
+        else items.push({ caseId: t.caseId, name: t.name, xml: t.xml, weight: t.weight });
+      }
+      st.textContent = `Indítás: ${items.length} sablon szerveroldali XSD-ellenőrzése…`;
+      const r = await api('/api/load', { method: 'POST', body: { items, n: v.n, every: v.int, batch: v.batch, brake: v.brake } });
+      st.innerHTML = r.ok ? `<span class="t-ok">Elindítva (${esc(r.data.id)}): ${v.n.toLocaleString('hu-HU')} db, ${v.batch} db/köteg, ${v.int} percenként, ${items.length} sablon (arány ${items.map(i => i.weight).join(':')}). Az ütemező ötpercenként indítja a kötegeket.</span>` : `<span class="err">${esc(r.data.error || 'Nem indult el.')}</span>`;
+      ldJobs();
     });
+    const ls = swap('ld-stop');
+    if (ls) ls.addEventListener('click', async () => {
+      const r = await api('/api/load'); const run = (r.ok ? r.data.jobs : []).filter(j => j.status === 'fut');
+      if (!run.length) { $('#ld-state').textContent = 'Nincs futó terheléses teszt.'; return; }
+      for (const j of run) await api('/api/load/' + j.id, { method: 'DELETE' });
+      $('#ld-state').textContent = `Leállítva: ${run.map(j => j.id).join(', ')}. A már elindított köteg még végigmegy.`; ldJobs();
+    });
+    async function ldJobs() {
+      const host = $('#ld-jobs'); if (!host) return;
+      const r = await api('/api/load').catch(() => null); if (!r || !r.ok) return;
+      const js = r.data.jobs.slice(0, 10);
+      if (!js.length) { host.innerHTML = ''; return; }
+      const cur = js.find(j => j.status === 'fut') || js[0];
+      $('#ld-bar').style.width = Math.min(100, cur.sent / cur.total * 100) + '%';
+      host.innerHTML = `<h3 class="sec" style="margin-top:16px">Terheléses tesztek (szerver)</h3><div style="overflow-x:auto"><table class="stack"><thead><tr><th>Indítva</th><th>Sablonok (elküldve)</th><th>Haladás</th><th>Állapot</th><th></th></tr></thead><tbody>${js.map(j => `<tr><td data-l="Indítva">${esc(new Date(j.createdAt).toLocaleString('hu-HU'))}<br><small class="note mono">${esc(j.id)}</small></td><td data-l="Sablonok">${j.tpls.map(t => `${esc(t.name)} ×${t.weight}: ${(t.sent || 0).toLocaleString('hu-HU')}`).join('<br>')}</td><td data-l="Haladás">${j.sent.toLocaleString('hu-HU')} / ${j.total.toLocaleString('hu-HU')} · ${j.runs.length} köteg</td><td data-l="Állapot"><span class="tag ${j.status === 'fut' ? 't-ok' : j.status === 'kész' ? 't-mut' : 't-bad'}">${esc(j.status)}</span></td><td>${j.status === 'fut' ? `<button type="button" data-ldstop="${esc(j.id)}">Leállítás</button>` : ''}</td></tr>`).join('')}</tbody></table></div><p class="note">A kötegek a Regresszió › Futtatás alatt külön futásként is látszanak; a válaszok a Bejövő üzenetek oldalon.</p>`;
+      host.querySelectorAll('[data-ldstop]').forEach(b => b.addEventListener('click', async () => { await api('/api/load/' + b.dataset.ldstop, { method: 'DELETE' }); ldJobs(); }));
+    }
+    window.addEventListener('hashchange', () => { if (location.hash === '#terheles') ldJobs(); });
+    if (location.hash === '#terheles') ldJobs();
+    setInterval(() => { if (location.hash === '#terheles' && !document.hidden) ldJobs(); }, 30000);
 
     // AI-értékelés a jegyzőkönyvhöz
     const at = swap('jk-aitry');
