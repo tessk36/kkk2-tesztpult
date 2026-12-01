@@ -31,6 +31,22 @@ p{margin:0 0 10px}
 .nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;min-height:44px}
 .nav a:hover{background:var(--panel)}
 .nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.nav .grp{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:14px 12px 2px}
+.nav .grp:first-child{margin-top:6px}
+.hamb{display:none}
+.rtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-8px 0 20px;overflow-x:auto}
+.rtabs[hidden]{display:none}
+.rtabs a{padding:10px 14px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap;min-height:44px;display:flex;align-items:center}
+.rtabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.cards2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;min-width:0}
+.card>h3{margin:0 0 10px;font-size:15px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;background:transparent;padding:8px 12px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:900px){.cards2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hamb{display:inline-flex;margin-left:auto;min-height:40px}.nav{display:none!important;flex-direction:column;width:100%}.nav.open{display:flex!important}.nav .grp{margin:10px 8px 2px}}
+
 .side .foot{margin-top:auto;font-size:13px;color:var(--mut);padding:0 6px}
 main{padding:28px max(4vw,16px) 48px;max-width:1240px;width:100%}
 .view{display:none}
@@ -120,22 +136,44 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <aside class="side">
 <div class="brand">KKK2 eVÁM TesztPult</div>
 <div class="zar" title="Csak a NAV ügyfél-tesztkörnyezetébe küld">● Tesztkörnyezet (UAT)</div>
-<nav class="nav" aria-label="Fő menü">
-<a href="#attekintes">Áttekintés</a>
-<a href="#szamla">Számlából XML</a>
-<a href="#ugyfelek">Ügyfelek</a>
-<a href="#tesztek">Tesztesetek</a>
-<a href="#futas">Regressziós futás</a>
-<a href="#jegyzokonyv">Jegyzőkönyv</a>
-<a href="#teendok">Teendők <span class="tag t-bad" id="nav-todo" style="margin-left:auto"></span></a>
+<button class="hamb" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Menü">☰ Menü</button>
+<nav class="nav" id="main-nav" aria-label="Fő menü">
+<div class="grp">Tesztelés</div>
+<a href="#egyedi">Egyedi teszt</a>
+<a href="#attekintes" data-grp="reg">Regresszió</a>
 <a href="#terheles">Terheléses teszt</a>
+<div class="grp">NAV-forgalom</div>
 <a href="#bejovo">Bejövő üzenetek</a>
+<a href="#teendok">Teendők <span class="tag t-bad" id="nav-todo" style="margin-left:auto"></span></a>
+<div class="grp">Eszközök</div>
+<a href="#szamla">XML</a>
+<a href="#ugyfelek">Ügyfelek</a>
 <a href="#naplo">Napló</a>
 <a href="#beallitasok">Beállítások</a>
 </nav>
 <div class="foot">Prototípus: a NAV-válaszok szimuláltak, semmi nem megy ki a KKK2-re.</div>
 </aside>
 <main>
+<div class="rtabs" id="rtabs" role="tablist" aria-label="Regresszió" hidden>
+<a href="#attekintes" role="tab">Áttekintés</a><a href="#tesztek" role="tab">Tesztesetek</a><a href="#futas" role="tab">Futtatás</a><a href="#jegyzokonyv" role="tab">Jegyzőkönyv</a>
+</div>
+
+<section class="view" id="v-egyedi">
+<h1>Egyedi teszt</h1>
+<p class="sub">Egy üzenet kézi beküldése a NAV ügyfél-tesztkörnyezetébe, és a válaszlánc követése (Receive, Delivery, elfogadás vagy elutasítás).</p>
+<div class="cards2">
+<div class="card"><h3>Beküldendő XML</h3>
+<div class="seg" id="eg-src" role="group" aria-label="Forrás"><button data-s="xml" aria-pressed="true">Az XML oldalról</button><button data-s="paste" aria-pressed="false">Beillesztés</button><button data-s="file" aria-pressed="false">Fájl</button></div>
+<input type="file" id="eg-file" accept=".xml,text/xml" hidden>
+<textarea id="eg-xml" spellcheck="false" rows="16" placeholder="Válaszd ki az XML forrását, vagy illeszd be ide a teljes VPEnvelope XML-t." style="width:100%;font-family:ui-monospace,monospace;font-size:12px;margin-top:10px"></textarea>
+<div class="row" style="margin-top:10px"><label class="f" style="flex:1;min-width:10em">Eset (nem kötelező)<input id="eg-case" placeholder="pl. AIS-P01"></label></div>
+<div class="row" style="margin-top:10px"><button id="eg-new">Új GUID és LRN</button><button id="eg-check">Ellenőrzés</button><button class="acc" id="eg-send">Beküldés</button></div>
+<p class="note" id="eg-msg" style="margin-top:8px"></p></div>
+<div class="card"><h3>Ellenőrzés és válaszlánc</h3>
+<ul class="steps" id="eg-checks"></ul><p class="note" id="eg-nochk">Még nincs ellenőrizve.</p>
+<div id="eg-chain" style="margin-top:12px"><p class="note">Beküldés után itt jelennek meg a NAV válaszai.</p></div></div>
+</div>
+</section>
 
 <section class="view" id="v-attekintes">
 <h1 id="ov-title">A legutóbbi regressziós futás 100 esetből 97-et az elvárt módon zárt le</h1>
@@ -156,14 +194,14 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div class="sec panel">
 <div class="row" style="justify-content:space-between">
 <div><h3 style="margin:0">Következő ütemezett futás</h3><span class="note" id="ov-next"></span></div>
-<div class="row"><span class="tag t-mut" id="ov-queue"></span><button class="acc" id="ov-now">Küldés most</button></div>
+<div class="row" hidden><span class="tag t-mut" id="ov-queue"></span><button class="acc" id="ov-now">Küldés most</button></div>
 </div>
 <p class="err" id="ov-msg" style="margin:8px 0 0"></p>
 </div>
 </section>
 
 <section class="view" id="v-szamla">
-<h1>Számlából beküldhető XML</h1>
+<h1>XML összeállítása</h1>
 <p class="sub">A rendszer a számlából eldönti az ágat, kitölti a mezőket, és jelzi, mi hiányzik. Számla háromféleképpen jöhet: fájlból, fájlból AI-kiolvasással, vagy AI által generált tesztszámlaként. Csak teszt- vagy anonimizált számlát tölts fel.</p>
 <div class="sw" role="group" aria-label="Számla forrása" id="src-tabs" style="margin-bottom:12px;flex-wrap:wrap">
 <button data-s="minta" aria-pressed="true">Mintaszámlák</button><button data-s="file" aria-pressed="false">1 · Fájl (CSV, XML)</button><button data-s="aifile" aria-pressed="false">2 · Fájl AI-val (kép, PDF)</button><button data-s="gen" aria-pressed="false">3 · Generálás AI-val</button>
@@ -204,8 +242,9 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div class="scroll"><table class="stack"><thead><tr><th>Adat</th><th>Érték</th><th>Forrás</th></tr></thead><tbody id="inv-fields"></tbody></table></div>
 <div class="row" style="margin-top:12px">
 <button id="inv-mod">Módosítás</button>
-<button class="pri" id="inv-queue">Sorba állítás</button>
-<button class="acc" id="inv-send">Küldés most</button>
+<button class="acc" id="inv-toeg">Átvitel az Egyedi tesztbe</button>
+<button class="pri" id="inv-queue" hidden>Sorba állítás</button>
+<button id="inv-send" hidden>Küldés most</button>
 </div>
 <p class="err" id="inv-msg" style="margin-top:8px"></p>
 </div>
@@ -502,8 +541,10 @@ const CASES=[
 const RESULTS={};
 const huf=n=>Math.round(n).toLocaleString('hu-HU');
 
-const views=['attekintes','szamla','ugyfelek','tesztek','futas','jegyzokonyv','teendok','terheles','bejovo','naplo','beallitasok'];
-const route=()=>{const h=(location.hash||'#attekintes').slice(1);const v=views.includes(h)?h:'attekintes';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));window.scrollTo(0,0)};
+const views=['egyedi','attekintes','szamla','ugyfelek','tesztek','futas','jegyzokonyv','teendok','terheles','bejovo','naplo','beallitasok'];
+const REG=['attekintes','tesztek','futas','jegyzokonyv'];
+const route=()=>{const h=(location.hash||'#egyedi').slice(1);const v=views.includes(h)?h:'egyedi';views.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));const reg=REG.includes(v);document.querySelectorAll('.nav a').forEach(a=>a.setAttribute('aria-current',(a.getAttribute('href')==='#'+v||(reg&&a.dataset.grp==='reg'))?'page':'false'));$('#rtabs').hidden=!reg;document.querySelectorAll('#rtabs a').forEach(a=>a.setAttribute('aria-selected',a.getAttribute('href')==='#'+v));$('#main-nav').classList.remove('open');$('#nav-toggle').setAttribute('aria-expanded','false');window.scrollTo(0,0)};
+$('#nav-toggle').addEventListener('click',()=>{const o=$('#main-nav').classList.toggle('open');$('#nav-toggle').setAttribute('aria-expanded',o)});
 window.addEventListener('hashchange',route);
 
 const LOG=[];
@@ -1097,7 +1138,32 @@ const clDraw=()=>{const ok=CL.filter(c=>CLS[c[0]]==='ok').length,neg=CL.filter(c
 $('#cl-body').innerHTML=CL.map(c=>{const s=CLS[c[0]];return `<tr><td data-l="Azonosító" class="mono">${esc(c[0])}</td><td data-l="Név">${esc(c[1]||'–')}</td><td data-l="Csatorna">${esc(c[2])}</td><td data-l="Szerep">${esc(c[3])}</td><td data-l="Forrás" class="note">${esc(c[4])}</td><td data-l="Állapot">${s==='ok'?'<span class="tag t-ok">igazolva</span>':s==='neg'?'<span class="tag t-bad">negatív tesztadat</span>':'<span class="tag t-mut">nem próbált</span>'}</td></tr>`}).join('')};
 $('#cl-go').addEventListener('click',()=>{const t=new Date();CL.forEach(c=>{CLS[c[0]]=c[0]==='HU9999999999'?'neg':'ok';log(t,`[CLIENT] ügyfélpróba  ${c[0]}  ${c[0]==='HU9999999999'?'VPFault InvalidDelegation':'status.ID=0, Delivery'}`)});clDraw();renderLog();$('#cl-sum').textContent+=' (szimuláció)'});
 clDraw();
+
+/* Egyedi teszt: egy XML kézi beküldése és a válaszlánc követése. Élő módban a live.js köti be a szerverre. */
+const EG={guid:'',timer:null};
+const egMsg=(h,c)=>{$('#eg-msg').innerHTML=c?`<span class="${c}">${h}</span>`:h};
+const egCurXml=()=>window.__invCurXml?window.__invCurXml():$('#inv-xml').textContent;
+function egSetSrc(s){document.querySelectorAll('#eg-src button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+ if(s==='xml'){$('#eg-xml').value=egCurXml();$('#eg-case').value=$('#eg-case').value||curInv.msg;egMsg('Az XML oldalon éppen összeállított üzenet. Itt még szerkeszthető.')}
+ if(s==='paste'){$('#eg-xml').value='';$('#eg-xml').focus();egMsg('Illeszd be a teljes VPEnvelope XML-t.')}
+ if(s==='file')$('#eg-file').click()}
+$('#eg-src').addEventListener('click',e=>{const b=e.target.closest('button');if(b)egSetSrc(b.dataset.s)});
+$('#eg-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('#eg-xml').value=await f.text();egMsg('Betöltve: '+esc(f.name)+'.');e.target.value=''});
+function egFresh(x){const d=new Date(),g=uuid().toUpperCase(),pre=/#CC515C|ecs\.dgtaxud/.test(x)?'EX':/EVAM/.test(x)?'H7':'IM';
+ return x.replace(/(<vp:MessageID>uuid:)[^<]+/,'$1'+g).replace(/(<vp:Created>)[^<]+/,'$1'+locStamp(d)).replace(/(<(?:\w+:)?LRN>)[^<]+/,'$1'+lrn(pre))
+  .replace(/(<(?:\w+:)?UCR>)[^<]+/,'$1LX'+String(Date.now()).slice(-9)+'CN').replace(/(<(?:\w+:)?preparationDateAndTime>)[^<]+/,'$1'+utcStamp(d))}
+$('#eg-new').addEventListener('click',()=>{const x=$('#eg-xml').value;if(!x.trim()){egMsg('Nincs XML.','err');return}$('#eg-xml').value=egFresh(x);egMsg('Új GUID, LRN és időbélyeg került az XML-be.','t-ok')});
+const egHead=x=>({guid:(x.match(/<vp:MessageID>uuid:([^<]+)/)||[])[1]||'',lrn:(x.match(/<(?:\w+:)?LRN>([^<]+)/)||[])[1]||'',type:((x.match(/<vp:MessageType>[^#<]*#([^<]+)/)||[])[1])||'?'});
+function egChecks(rows){const n=$('#eg-nochk');if(n)n.remove();$('#eg-checks').innerHTML=rows.map(r=>`<li><span class="${r[0]==='ok'?'t-ok':r[0]==='bad'?'t-bad':'t-warn'}"><b>${r[0]==='ok'?'✓':r[0]==='bad'?'✗':'!'}</b></span><span><b>${esc(r[1])}</b> · ${r[2]}</span></li>`).join('')}
+function egLocalCheck(x){const h=egHead(x),rows=[];let wf=true;try{const d=new DOMParser().parseFromString(x,'application/xml');wf=!d.querySelector('parsererror')}catch(_){wf=false}
+ rows.push([wf?'ok':'bad','Jól formázott XML',wf?'Rendben.':'Nem értelmezhető XML.']);rows.push([h.guid?'ok':'bad','GUID',h.guid?esc(h.guid):'Hiányzik a vp:MessageID.']);rows.push([h.lrn&&/^[A-Za-z0-9]{1,22}$/.test(h.lrn)?'ok':'bad','LRN',h.lrn?esc(h.lrn):'Hiányzik.']);rows.push([x.includes('…')?'bad':'ok','Teljesség',x.includes('…')?'Az XML kihagyást (…) tartalmaz, nem küldhető be.':'Nincs kihagyás.']);return rows}
+$('#eg-check').addEventListener('click',()=>{const x=$('#eg-xml').value;egChecks(egLocalCheck(x));egMsg('Demó módban csak helyi ellenőrzés fut; élő módban a szerver XSD-ellenőrzése is.')});
+$('#eg-send').addEventListener('click',()=>{const x=$('#eg-xml').value,h=egHead(x);if(!h.guid){egMsg('Nincs GUID az XML-ben.','err');return}
+ log(new Date(),`[T1] Upload kezdete  message.ID=${h.guid}  ${h.type}  (Egyedi teszt, szimuláció)`);log(new Date(),'[T1] Upload vége  status.ID=0');renderLog();
+ $('#eg-chain').innerHTML=`<p><b>${esc(h.type)}</b> · GUID <code>${esc(h.guid)}</code></p><ul class="steps"><li><span class="t-ok"><b>✓</b></span><span>Upload · status.ID=0 (szimuláció)</span></li><li><span class="note">Demó módban a NAV-válaszok nem érkeznek meg.</span></li></ul>`;egMsg('Elküldve (szimuláció).','t-ok')});
+$('#inv-toeg').addEventListener('click',()=>{if(!invReady())return;location.hash='#egyedi';egSetSrc('xml')});
 drawHist();ovDraw();invDraw();tcDraw();renderLog();route();
+if(!$('#eg-xml').value)egSetSrc('xml');
 }
 </script>
 </body>

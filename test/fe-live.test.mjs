@@ -101,6 +101,15 @@ console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós
   q('#bj-filter').click(); await sleep(400); const n2 = d.querySelectorAll('#bj-body tr[data-i]').length; assert.ok(n2 >= 1 && n2 <= rows.length);
   q('#bj-own').value = '0'; q('#bj-own').dispatchEvent(new w.Event('change')); await sleep(300);
   console.log('✓ Bejövő üzenetek: napi lista, összesítés, részletek, nyers XML, GUID-szűrés'); }
+{ w.location.hash = '#futas'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50);
+  assert.equal(q('#rtabs').hidden, false); assert.equal(q('.nav a[data-grp="reg"]').getAttribute('aria-current'), 'page');
+  w.location.hash = '#egyedi'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50); assert.equal(q('#rtabs').hidden, true);
+  const before = sent.length; const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
+  q('#eg-xml').value = good; q('#eg-new').click(); const g2 = (q('#eg-xml').value.match(/uuid:([^<]+)/) || [])[1]; assert.ok(g2 && !good.includes(g2));
+  q('#eg-send').click(); await sleep(1500);
+  assert.equal(sent.length, before + 1, 'Egyedi teszt beküld'); assert.match(q('#eg-msg').textContent, /Elküldve/); assert.match(q('#eg-chain').textContent, /Upload/);
+  q('#eg-xml').value = good.replace(/<LRN>[^<]+/, '<LRN>X-#1'); q('#eg-send').click(); await sleep(800); assert.equal(sent.length, before + 1, 'hibás XML nem megy ki'); assert.match(q('#eg-msg').textContent, /hibát talált/);
+  console.log('✓ Menü és regressziós fülek; Egyedi teszt: új GUID/LRN, ellenőrzés, beküldés, válaszlánc, hibás XML megállítva'); }
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 process.exit(0);
 

@@ -391,6 +391,38 @@
     });
 
     wireMessages();
+    // Egyedi teszt élesben: szerveres XSD-ellenőrzés, beküldés, válaszlánc követése GUID alapján
+    { const chk = swap('eg-check'), snd = swap('eg-send'); let timer = null;
+      const egMsgL = (h, c) => say($('#eg-msg'), h, c);
+      const validateEg = async x => {
+        const rows = egLocalCheck(x); egChecks(rows.concat([['warn', 'XSD (szerver)', 'ellenőrzés…']]));
+        const r = await api('/api/validate', { method: 'POST', body: { xml: x } }); const v = r.data || {};
+        rows.push([r.ok && v.valid ? 'ok' : 'bad', `XSD (szerver${v.message ? ', ' + v.message : ''})`, r.ok && v.valid ? 'Érvényes.' : esc(((v.errors || []).slice(0, 4).map(e => e.message).join(' | ')) || v.error || 'Hiba.')]);
+        egChecks(rows); return rows.every(r => r[0] === 'ok');
+      };
+      const drawChain = (h, items) => {
+        const rows = items.sort((a, b) => a.at - b.at).map(x => { const bad = (x.errors || []).length, acc = /CC528C|CC529C|CC428|CC429|IM428|IM429/.test(x.type);
+          return `<li><span class="${bad ? 't-bad' : acc ? 't-ok' : 'note'}"><b>${bad ? '✗' : acc ? '✓' : '•'}</b></span><span><b>${esc(x.type)}</b> · ${esc(new Date(x.at).toLocaleTimeString('hu-HU'))}${x.mrn ? ' · MRN <code>' + esc(x.mrn) + '</code>' : ''}${bad ? '<br><span class="t-bad">' + x.errors.filter(e => /^üzenet=|errorReason=|ErrorReason=/.test(e)).map(e => esc(e.replace(/^üzenet=/, ''))).join('<br>') + '</span>' : ''}</span></li>`; }).join('');
+        $('#eg-chain').innerHTML = `<p><b>${esc(h.type)}</b> · GUID <code>${esc(h.guid)}</code> · LRN ${esc(h.lrn)}</p><ul class="steps"><li><span class="t-ok"><b>✓</b></span><span>Upload · status.ID=0</span></li>${rows || '<li><span class="note">Válaszra vár… (percenként töltődik le)</span></li>'}</ul><p class="note"><a href="#bejovo">Részletek a Bejövő üzenetek oldalon</a></p>`;
+      };
+      const follow = h => {
+        clearInterval(timer); let n = 0;
+        const tick = async () => { n++; const r = await api('/api/messages?q=' + encodeURIComponent(h.guid)).catch(() => null); const items = r && r.ok ? r.data.items.filter(x => (x.relatesTo || '').toLowerCase() === h.guid.toLowerCase()) : [];
+          drawChain(h, items); if (items.some(x => /CC528C|CC556C|CC428|CD916|IM416|IM428|CC516C|VPFault/.test(x.type)) || n > 40) clearInterval(timer); };
+        tick(); timer = setInterval(tick, 15000);
+      };
+      if (chk) chk.addEventListener('click', () => { const x = $('#eg-xml').value; if (!x.trim()) { egMsgL('Nincs XML.', 'err'); return; } validateEg(x); });
+      if (snd) snd.addEventListener('click', async () => {
+        const x = $('#eg-xml').value, h = egHead(x); if (!h.guid) { egMsgL('Nincs GUID az XML-ben.', 'err'); return; }
+        snd.disabled = true; egMsgL('Ellenőrzés és beküldés…');
+        const ok = await validateEg(x);
+        if (!ok) { snd.disabled = false; egMsgL('Az ellenőrzés hibát talált, nem küldtem be. Javítsd, vagy kérd az AI-segítséget.', 'err'); return; }
+        const r = await api('/api/send', { method: 'POST', body: { xml: x, caseId: $('#eg-case').value.trim() || 'EGYEDI', label: 'Egyedi teszt' } });
+        snd.disabled = false; loadLog();
+        if (!r.ok) { egMsgL(esc(r.data.error || `Nem ment el (HTTP ${r.status}).`), 'err'); return; }
+        egMsgL(`Elküldve. status.ID=${r.data.upload.statusId}. Újabb beküldéshez nyomd meg az „Új GUID és LRN” gombot.`, 't-ok'); follow(h);
+      });
+    }
     // Számlából XML élesben: a képernyőn mindig a ténylegesen beküldendő, teljes XML látszik, és a szerver valódi XSD-ellenőrzése fut rajta
     { const orig = invDraw; let seq = 0;
       invDraw = function () {
