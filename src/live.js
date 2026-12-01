@@ -390,6 +390,17 @@
     });
 
     wireMessages();
+    // MCP-kapcsolat leírása a Beállításokban
+    { const host = document.getElementById('v-beallitasok'); if (host && !document.getElementById('st-mcp')) {
+        const on = !!(LIVE.status && LIVE.status.mcp); const url = location.origin + '/mcp';
+        const d = document.createElement('div'); d.className = 'panel'; d.id = 'st-mcp'; d.style.marginTop = '16px';
+        d.innerHTML = `<h3 style="margin-top:0">MCP-kapcsolat (AI-kliensek)</h3><p>Állapot: ${on ? '<span class="tag t-ok">bekapcsolva</span>' : '<span class="tag t-mut">kikapcsolva</span> – a Netlify-on az <code>MCP_TOKEN</code> környezeti változó (legalább 32 véletlen karakter) kapcsolja be.'}</p>
+          <p>Cím: <code>${esc(url)}</code> <button type="button" id="st-mcp-copy">Másolás</button></p>
+          <ul class="note" style="margin:6px 0;padding-left:18px"><li><b>Claude Code / Claude Desktop</b>: távoli MCP-szerver ezzel a címmel, <code>Authorization: Bearer &lt;MCP_TOKEN&gt;</code> fejléccel.</li><li><b>Claude (claude.ai) egyéni connector</b>: cím <code>${esc(url)}/&lt;MCP_TOKEN&gt;</code> – a token a címben van, ezért a címet titokként kezeld.</li></ul>
+          <p class="note">Eszközök: állapot, kapcsolatteszt, bejövő üzenetek, üzenet GUID-ra, napló, futások, teendők, XML-minta, XSD-ellenőrzés, beküldés, futás indítása és leállítása, teendő-válasz, ellenőri döntés. Minden beküldés a tesztzáron és az XSD-kapun megy át; a hívások a naplóba [MCP] jelöléssel kerülnek.</p>`;
+        host.appendChild(d);
+        d.querySelector('#st-mcp-copy').addEventListener('click', async e => { try { await navigator.clipboard.writeText(url); e.target.textContent = 'Másolva'; } catch (_) { e.target.textContent = 'Nem sikerült'; } });
+    } }
     window.__tpQueue = QUEUE;                              // tesztekhez
     window.__invXmlFor = (id, set = {}) => { curInv = INV.find(v => v.id === id); for (const [k, v] of Object.entries(set)) vals[curInv.id + ':' + k] = v; return invXml(); };
 

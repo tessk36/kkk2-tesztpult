@@ -6,7 +6,7 @@
   "description": "KKK2 vámos tesztpult: tesztbeküldés kizárólag a NAV KKK2 ügyfél-tesztkörnyezetébe",
   "scripts": {
     "dev": "netlify dev",
-    "test": "node scripts/build.mjs && node test/run-tests.mjs && node test/fe-live.test.mjs && node test/ai-chain.test.mjs",
+    "test": "node scripts/build.mjs && node test/run-tests.mjs && node test/fe-live.test.mjs && node test/ai-chain.test.mjs && node test/mcp.test.mjs",
     "build": "node scripts/build.mjs"
   },
   "dependencies": {

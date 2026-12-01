@@ -7,7 +7,7 @@
   node_bundler = "esbuild"
   # Az XSD-sémák a függvények mellé kerülnek (XSD-ellenőrzés a szerveren).
   # Az xmllint-wasm a .wasm fájlt futás közben olvassa be, ezért a csomagot egészben a függvények mellé kell tenni.
-  included_files = ["netlify/functions/schemas/**", "node_modules/xmllint-wasm/**"]
+  included_files = ["netlify/functions/schemas/**", "node_modules/xmllint-wasm/**", "src/templates.js", "test/fixtures/CC415_TW.xml"]
   external_node_modules = ["xmllint-wasm"]
 
 [[headers]]
