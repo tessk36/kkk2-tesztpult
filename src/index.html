@@ -73,6 +73,16 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 label.f small{font-weight:400;color:var(--mut)}
 .err{color:var(--bad);font-size:13px;font-weight:600}
 .tag:empty{display:none}
+.chkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.chklbl{font-size:14px;font-weight:600;display:block;min-width:0}
+.chklbl .hl-q{vertical-align:middle;margin-left:6px}
+.hl-q{min-height:22px!important;min-width:22px;width:22px;height:22px;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.mono{overflow-wrap:anywhere}
+@media(max-width:1440px){#v-beallitasok>.grid2{grid-template-columns:minmax(0,1fr)}}
+#pf-body td{white-space:nowrap}#pf-body td:first-child{white-space:normal}
+#pf-body .tag{white-space:normal;text-align:center}
+@media(max-width:480px){.chkrow{grid-template-columns:minmax(0,1fr)}.chkrow .sw{justify-self:start}}
+
 .kv{width:100%;table-layout:fixed}.kv th{width:38%;vertical-align:top}.kv td,.kv code{overflow-wrap:anywhere;word-break:break-word}
 #bj-det,#bj-live .panel{min-width:0;overflow-wrap:anywhere}
 @media(max-width:1200px){#bj-live .grid2{grid-template-columns:minmax(0,1fr)!important}}
@@ -1103,7 +1113,7 @@ const CHK_HELP=[
 const CHK_EFF={'tiltás':'Hiba esetén az XML nem megy el.','figyelmeztetés':'Hiba esetén az XML elmegy, a napló és a jegyzőkönyv jelzi.','ki':'Az ellenőrzés nem fut.','be':'Minden beküldés előtt fut, az eltérést a jegyzőkönyv jelzi.','mindig be':'Minden beküldés előtt fut, hiba esetén az XML nem megy el.'};
 const chkOpen=new Set();
 const chkDraw=()=>{$('#st-checks').innerHTML=CHK.map((c,i)=>{const dep=i>=5&&CHK[4][1]==='ki';const h=CHK_HELP[i];const op=chkOpen.has(i);const st=dep?'ki':c[1];
- return `<div class="hl-row${op?' open':''}"><div class="row" style="justify-content:space-between;opacity:${dep?.5:1}"><span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px">${esc(c[0])}<button type="button" class="hl-q" data-h="${i}" aria-expanded="${op}" aria-label="Súgó: ${esc(c[0])}" title="Mit jelent?">?</button>${dep?'<br><span class="note">A TARIC-érvényesség ki van kapcsolva.</span>':''}</span>${c[2]?`<div class="sw" role="group" aria-label="${esc(c[0])}">${c[2].map(o=>`<button data-c="${i}" data-o="${esc(o)}" aria-pressed="${o===c[1]}" ${dep?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:'<span class="tag t-mut">mindig be</span>'}</div>
+ return `<div class="hl-row${op?' open':''}"><div class="chkrow" style="opacity:${dep?.5:1}"><span class="chklbl">${esc(c[0])}<button type="button" class="hl-q" data-h="${i}" aria-expanded="${op}" aria-label="Súgó: ${esc(c[0])}" title="Mit jelent?">?</button>${dep?'<br><span class="note">A TARIC-érvényesség ki van kapcsolva.</span>':''}</span>${c[2]?`<div class="sw" role="group" aria-label="${esc(c[0])}">${c[2].map(o=>`<button data-c="${i}" data-o="${esc(o)}" aria-pressed="${o===c[1]}" ${dep?'disabled':''}>${esc(o)}</button>`).join('')}</div>`:'<span class="tag t-mut">mindig be</span>'}</div>
  ${op?`<div class="hl-box" role="region" aria-label="${esc(c[0])} súgó"><p><b>Mit vizsgál:</b> ${esc(h.mi)}</p><p><b>Példa:</b> ${esc(h.pl)}</p>${h.fix?`<p>${esc(h.fix)}</p>`:''}<p class="hl-now"><b>Most: ${esc(st)}</b> – ${esc(CHK_EFF[st]||'')}</p><p class="note">${h.hol==='szerver'?'Élő módban a szerver végzi, a beküldés előtt.':'Élő módban egyelőre a felületen fut (számlából készült XML, jegyzőkönyv); a szerver még nem veszi figyelembe.'}${h.megj?' '+esc(h.megj):''}</p></div>`:''}</div>`}).join('');
  const all=$('#st-help-all');if(all){const a=chkOpen.size===CHK.length;all.textContent=a?'Súgó bezárása':'Súgó mindenhol';all.setAttribute('aria-expanded',a)}};
 $('#st-checks').addEventListener('click',e=>{const q=e.target.closest('button.hl-q');if(q){const i=+q.dataset.h;chkOpen.has(i)?chkOpen.delete(i):chkOpen.add(i);chkDraw();const nb=document.querySelector(`button.hl-q[data-h="${i}"]`);if(nb)nb.focus();return}
