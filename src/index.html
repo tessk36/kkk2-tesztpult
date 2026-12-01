@@ -573,8 +573,9 @@ const LG_CAT={t1:l=>/\[T1\]|Upload/.test(l),resp:l=>/\[DL\] Válasz|Receive|Deli
 const renderLog=()=>{const q=$('#lg-q').value.trim().toLowerCase(),cat=$('#lg-cat').value,nodl=$('#lg-nodl').checked,desc=$('#lg-sort').value==='desc';
  let L=LOG.filter(l=>(!q||l.toLowerCase().includes(q))&&(!cat||LG_CAT[cat](l))&&!(nodl&&/\[DL\] (Download|Delete)\b/.test(l)&&!/hibás=[1-9]|status\.ID=(?!0\b)/.test(l)));
  L=L.map((l,i)=>[l,i]).sort((a,b)=>a[0].slice(0,21)<b[0].slice(0,21)?-1:a[0].slice(0,21)>b[0].slice(0,21)?1:a[1]-b[1]).map(x=>x[0]);
- const tot=L.length;L=desc?L.slice(-400).reverse():L.slice(-400);
- $('#lg').textContent=L.join('\n')||'Nincs a szűrésnek megfelelő sor.';$('#lg-cnt').textContent=`${tot} sor${tot>400?' (az utolsó 400 látszik)':''}`};
+ const tot=L.length,lim=window.LG_ALL?1e9:400;L=desc?L.slice(-lim).reverse():L.slice(-lim);
+ $('#lg').textContent=L.join('\n')||'Nincs a szűrésnek megfelelő sor.';$('#lg-cnt').innerHTML=`${tot} sor`+(tot>400?(window.LG_ALL?' · mind látszik <button type="button" id="lg-more">Csak az utolsó 400</button>':` · az utolsó 400 látszik <button type="button" id="lg-more">Mind (${tot}) mutatása</button>`):'')};
+$('#lg-cnt').addEventListener('click',e=>{if(e.target.id==='lg-more'){window.LG_ALL=!window.LG_ALL;renderLog()}});
 $('#lg-q').addEventListener('input',renderLog);['lg-sort','lg-cat','lg-nodl'].forEach(id=>$('#'+id).addEventListener('change',renderLog));
 $('#lg-copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#lg').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
 
@@ -620,7 +621,7 @@ function drawRun(list,label){
  let shown=sh==='all'?list.slice():sh==='bad'?list.filter(r=>r.outcome!=='ok'):list.filter(r=>r.outcome!=='ok').concat(list.filter(r=>r.outcome==='ok').slice(0,12));
  const cmp={dev:(a,b)=>(a.outcome==='ok')-(b.outcome==='ok')||seq(a)-seq(b),seq:(a,b)=>seq(a)-seq(b),case:(a,b)=>a.c.id.localeCompare(b.c.id,'hu',{numeric:true})||seq(a)-seq(b),res:(a,b)=>(RK[a.outcome]??9)-(RK[b.outcome]??9)||seq(a)-seq(b)}[so];shown.sort(cmp);
  $('#run-sortnote').textContent={dev:'Elöl az eltérő és időtúllépett esetek, utánuk az egyezők; csoporton belül beküldési sorrendben.',seq:'A # a beküldési sorszám a futáson belül. A 100 esetes futás a 25 tesztesetet négyszer küldi be, ezért egy eset többször is szerepel.',case:'Eset azonosítója szerint (AES, AIS, H7, NEG), azon belül beküldési sorrendben.',res:'Eredmény szerint: eltérés, időtúllépés, folyamatban, egyezett.'}[so];
- $('#run-body').innerHTML=shown.map(r=>`<tr><td data-l="#" class="n">${list.indexOf(r)+1}</td><td data-l="Eset"><b>${esc(r.c.id)}</b><br><span class="note">${esc(r.c.msg)}</span></td><td data-l="LRN" class="mono">${esc(r.l)}</td><td data-l="Válaszlánc">${chainHtml(r)}</td><td data-l="Eredmény">${resTag(r)}</td></tr>`).join('')+(list.length>shown.length?`<tr><td colspan="5" class="note">További ${list.length-shown.length} eset: válaszd a „Mutat: mind” beállítást, vagy nézd meg a jegyzőkönyvben.</td></tr>`:'');
+ $('#run-body').innerHTML=shown.map(r=>`<tr><td data-l="#" class="n">${list.indexOf(r)+1}</td><td data-l="Eset"><b>${esc(r.c.id)}</b><br><span class="note">${esc(r.c.msg)}</span></td><td data-l="LRN" class="mono">${esc(r.l)}</td><td data-l="Válaszlánc">${chainHtml(r)}</td><td data-l="Eredmény">${resTag(r)}</td></tr>`).join('')+(list.length>shown.length?`<tr><td colspan="5"><button type="button" data-runall="1">További ${list.length-shown.length} eset mutatása</button></td></tr>`:'');
  const devs=list.filter(r=>r.outcome!=='ok');
  $('#run-report').innerHTML=`<p><b>Futtatás:</b> ${esc(logStamp(new Date(now.getTime()-3*3600e3)))} · ${list.length} eset · beállítások: XSD be, TARIC-érvényesség tiltó, okmányok figyelmeztető · sémák: AES 1.10, AIS 1.7, eKER 1.10 · törzsadat 2026.11.28.</p>
 <h3>Eltérések</h3><ul class="steps">${devs.map(r=>`<li><span>${r.outcome==='timeout'?'⏱':'✕'}</span><span><b>${esc(r.c.id)}</b> (${esc(r.l)}): ${esc(r.note)}</span></li>`).join('')||'<li><span>✓</span><span>Nincs eltérés.</span></li>'}</ul>
@@ -629,6 +630,7 @@ ${aiText(devs)}
 <p class="note" style="margin-top:8px">Az eredményt a szabályalapú összevetés adja; az AI-szöveg magyarázat. Demó módban a szöveg előre megírt minta; élő módban a Jegyzőkönyv oldalon kérhető Gemini-értékelés.</p>`;
 }
 let RUNCUR={list:LAST,label:'Legutóbbi futás'};const _drawRun=drawRun;drawRun=(l,lb)=>{RUNCUR={list:l,label:lb};_drawRun(l,lb)};['run-sort','run-show'].forEach(id=>$('#'+id).addEventListener('change',()=>_drawRun(RUNCUR.list,RUNCUR.label)));
+$('#run-body').addEventListener('click',e=>{if(e.target.closest('[data-runall]')){$('#run-show').value='all';_drawRun(RUNCUR.list,RUNCUR.label)}});
 drawRun(LAST,'Legutóbbi futás');
 
 const ovDraw=()=>{

@@ -45,6 +45,7 @@ export default async (req) => {
   const agg = {}; for (const x of items) { const k = `${x.channel}|${x.type}`; const a = agg[k] ??= { channel: x.channel, type: x.type, n: 0, own: 0, errors: 0 }; a.n++; if (x.matched) a.own++; if ((x.errors || []).length) a.errors++; }
   const types = [...new Set(raw.map(x => x.type))].sort(), channels = [...new Set(raw.map(x => x.channel))].sort();
   const unindexed = (await list('unmatched/')).length + (await list('rr/')).length - (await Promise.all(all.map(readDay))).reduce((s, a) => s + a.length, 0);
-  return json({ days: all, day, total: raw.length, count: items.length, items: items.slice(0, 1000), summary: Object.values(agg).sort((a, b) => b.n - a.n), types, channels, unindexed: Math.max(0, unindexed) });
+  const lim = Math.min(20000, Math.max(1, +sp.get('limit') || 1000));
+  return json({ days: all, day, total: raw.length, count: items.length, limit: lim, items: items.slice(0, lim), summary: Object.values(agg).sort((a, b) => b.n - a.n), types, channels, unindexed: Math.max(0, unindexed) });
 };
 export const config = { path: ['/api/messages', '/api/messages/raw', '/api/messages/backfill'], method: ['GET', 'POST'] };
