@@ -65,7 +65,7 @@ assert.ok(jar.startsWith('tp_session='));
 q('#lv-login').remove(); await w.__boot(); await sleep(400);
 console.log('mód:', q('#lv-mode').textContent);
 assert.match(q('#lv-mode').textContent, /Élő mód/);
-assert.match(q('.foot').textContent, /Élő mód/, 'a prototípus-felirat élő módban cserélődik');
+assert.match(q('.foot').textContent, /tesztzár/, 'a prototípus-felirat élő módban cserélődik');
 { const before = sent.length; const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
   w.__tpQueue.push({ g: 'G', l: 'L1', msg: 'CC415', xml: good }); q('#ov-now').click(); await sleep(800);
   assert.equal(sent.length, before + 1, 'Küldés most élesben beküld'); assert.match(q('#ov-msg').textContent, /Elküldve: 1 db/); console.log('✓ Áttekintés: Küldés most élesben'); }

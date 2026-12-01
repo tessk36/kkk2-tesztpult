@@ -120,5 +120,21 @@ console.log('✓ letöltés csak saját beküldés után; nem saját üzenetek e
   const raw = await msgs(new Request('https://x.test/api/messages/raw?key=raw/_unmatched/old0', { headers: H })); assert.equal(await raw.text(), '<x/>'); }
 console.log('✓ bejövő üzenetek: utólagos felvétel, napi szűrés csatornára és saját/nem saját, nyers XML');
 
+{ const adm = (await import('../netlify/functions/api-admin.mjs')).default;
+  const R = (path, method = 'GET', body) => adm(new Request('https://x.test' + path, { method, headers: H, body: body ? JSON.stringify(body) : undefined }));
+  let r = await (await R('/api/profiles')).json(); assert.ok(r.profiles.length >= 1);
+  r = await (await R('/api/profiles', 'POST', { profiles: [...r.profiles, { ch: 'AIS', msg: 'CC415', user: '777001', eori: 'HU0001092419' }] })).json(); assert.ok(r.profiles.some(p => p.user === '777001' && !p.pw));
+  const pr = await R('/api/profiles/password', 'POST', { user: '777001', password: 'titok-123' }); const pj = await pr.text(); assert.ok(!pj.includes('titok-123'), 'jelszó nem jöhet vissza');
+  assert.ok(JSON.parse(pj).profiles.find(p => p.user === '777001').pw);
+  const { password } = await import('../netlify/functions/lib/config.mjs'); assert.equal(await password('777001'), 'titok-123');
+  const { readFileSync: rf, readdirSync } = await import('node:fs'); const raw = readdirSync(dir).filter(f => f.includes('pass')).map(f => rf(join(dir, f), 'utf8')).join(''); assert.ok(raw && !raw.includes('titok-123'), 'titkosítva tárolva');
+  assert.equal((await R('/api/profiles', 'POST', { profiles: [{ ch: 'XX', user: '1', eori: 'HU1' }] })).status, 400);
+  const c = await (await R('/api/clients')).json(); assert.ok(c.clients.some(x => x.eori === 'HU0001092419' && x.uses > 0), 'beküldésből felvett ügyfél');
+  const bf = await (await R('/api/clients/backfill', 'POST', {})).json(); assert.ok(bf.clients.find(x => x.eori === 'HU0002165253').verdict === 'érvénytelen');
+  const { recordResponse } = await import('../netlify/functions/lib/clients.mjs');
+  await recordResponse({ type: 'CC556C', errors: ['errorPointer=/CC515C/Declarant/identificationNumber', 'errorReason=R0940', 'originalAttributeValue=HU0009999999'], downloadedAt: Date.now() });
+  const c2 = await (await R('/api/clients')).json(); assert.equal(c2.clients.find(x => x.eori === 'HU0009999999')?.verdict, 'érvénytelen'); }
+console.log('✓ profilok és jelszó a felületen (titkosítva, nem jön vissza); élő ügyfél-nyilvántartás');
+
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 console.log('Minden teszt rendben.');
