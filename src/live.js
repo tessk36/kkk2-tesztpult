@@ -1,4 +1,4 @@
-/* KKK2 vámos tesztpult – élő mód.
+/* KKK2 eVÁM TesztPult – élő mód.
  * Ha a Netlify-függvények elérhetők, a felület a valódi KKK2 ügyfél-tesztkörnyezettel dolgozik:
  * beküldés, letöltött válaszok, napló, ütemezés, terhelés, Teendők, Gemini.
  * Ha nem (pl. helyben megnyitott fájl), a felület demó módban, szimulációval fut tovább.
@@ -71,7 +71,7 @@
     const d = document.createElement('div');
     d.id = 'lv-login';
     d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:99';
-    d.innerHTML = `<form class="panel" style="width:min(380px,92vw);background:var(--bg)"><h3>KKK2 vámos tesztpult</h3><p class="note">Belépés a teszt­pultba. A beküldések kizárólag a NAV ügyfél-tesztkörnyezetébe mennek.</p>
+    d.innerHTML = `<form class="panel" style="width:min(380px,92vw);background:var(--bg)"><h3>KKK2 eVÁM TesztPult</h3><p class="note">Belépés a teszt­pultba. A beküldések kizárólag a NAV ügyfél-tesztkörnyezetébe mennek.</p>
       <label class="f" style="margin-top:10px">Jelszó<input type="password" id="lv-pw" autocomplete="current-password" required></label>
       <div class="row" style="margin-top:12px"><button class="pri">Belépés</button><span class="err" id="lv-err">${msg ? esc(msg) : ''}</span></div></form>`;
     document.body.appendChild(d);

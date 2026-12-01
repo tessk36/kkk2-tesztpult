@@ -166,8 +166,8 @@ async function handle(msg, origin) {
     case 'initialize': return ok({
       protocolVersion: PROTOCOLS.includes(params.protocolVersion) ? params.protocolVersion : PROTOCOLS[0],
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'kkk2-tesztpult', title: 'KKK2 vámos tesztpult', version: VERSION },
-      instructions: 'A KKK2 vámos tesztpult (NAV ügyfél-tesztkörnyezet, UAT) eszközei. Minden beküldés csak a NAV tesztkörnyezetébe megy (tesztzár), XSD-ellenőrzéssel. Beküldés előtt érdemes xml_ellenorzes-t futtatni; a válaszok percenként töltődnek le, az uzenet eszköz guid paraméterével kérdezhetők le. Beküldés, futásindítás, teendő-válasz és ellenőri döntés előtt kérd a felhasználó jóváhagyását.',
+      serverInfo: { name: 'kkk2-tesztpult', title: 'KKK2 eVÁM TesztPult', version: VERSION },
+      instructions: 'A KKK2 eVÁM TesztPult (NAV ügyfél-tesztkörnyezet, UAT) eszközei. Minden beküldés csak a NAV tesztkörnyezetébe megy (tesztzár), XSD-ellenőrzéssel. Beküldés előtt érdemes xml_ellenorzes-t futtatni; a válaszok percenként töltődnek le, az uzenet eszköz guid paraméterével kérdezhetők le. Beküldés, futásindítás, teendő-válasz és ellenőri döntés előtt kérd a felhasználó jóváhagyását.',
     });
     case 'ping': return ok({});
     case 'tools/list': return ok({ tools: TOOLS });

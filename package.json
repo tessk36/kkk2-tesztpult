@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "KKK2 vámos tesztpult: tesztbeküldés kizárólag a NAV KKK2 ügyfél-tesztkörnyezetébe",
+  "description": "KKK2 eVÁM TesztPult: tesztbeküldés kizárólag a NAV KKK2 ügyfél-tesztkörnyezetébe",
   "scripts": {
     "dev": "netlify dev",
     "test": "node scripts/build.mjs && node test/run-tests.mjs && node test/fe-live.test.mjs && node test/ai-chain.test.mjs && node test/mcp.test.mjs",

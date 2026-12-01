@@ -20,8 +20,8 @@ export function parseResponse(xml) {
     const t = String(text(v)).trim();
     if (k === 'LRN' && t && !out.lrn) out.lrn = t;
     if ((k === 'MRN' || k === 'EVAM_ID') && t && !out.mrn) out.mrn = t;
-    if (/^(errorCode|errorPointer|errorReason|ErrorCode|ErrorText|errorText|functionalErrorCode|originalAttributeValue)$/.test(k) && t) out.errors.push(`${k}=${t}`);
-    if (k === 'errorMessage' && v && (!v['@lang'] || v['@lang'] === 'hu')) { const s = String(text(v)).trim(); if (s) out.errors.push(`üzenet=${s}`); }
+    if (/^(errorCode|errorPointer|errorReason|ErrorCode|ErrorPointer|ErrorReason|ErrorType|ErrorText|errorText|functionalErrorCode|originalAttributeValue|OriginalAttributeValue)$/.test(k) && t) out.errors.push(`${k}=${t}`);
+    if ((k === 'errorMessage' || k === 'ErrorMessage') && v && (!v['@lang'] || v['@lang'] === 'hu')) { const s = String(text(v)).trim(); if (s) out.errors.push(`üzenet=${s}`); }
     if (/^(dutyAmount|taxAmount|exciseAmount|handlingFeeAmount|defaultInterest)$/.test(k) && t) out.amounts[k] = +t;
     if (k === 'notificationType' && t) out.notification = t;
     if (k === 'RequestedDocuments' && v && typeof v === 'object') out.docs.push({ type: text(v.type), ref: text(v.referenceNumber), desc: text(v.description) });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KKK2 vámos tesztpult</title>
+<title>KKK2 eVÁM TesztPult</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -118,7 +118,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <body>
 <div class="app">
 <aside class="side">
-<div class="brand">KKK2 vámos tesztpult</div>
+<div class="brand">KKK2 eVÁM TesztPult</div>
 <div class="zar" title="Csak a NAV ügyfél-tesztkörnyezetébe küld">● Tesztkörnyezet (UAT)</div>
 <nav class="nav" aria-label="Fő menü">
 <a href="#attekintes">Áttekintés</a>
@@ -535,7 +535,7 @@ function simulateCase(c,i,t0,dev){
  return {c,g,l,steps,outcome,note,m,dur:steps.length?Math.round((steps.at(-1).t-t0)/60000):0};
 }
 function runSet(n,devs){
- const t0=new Date(now.getTime()-3*3600e3);log(t0,'Alkalmazás indítása  KKK2 vámos tesztpult 0.1.0 (prototípus)');log(t0,'SOAP-kapcsolat  URL=https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx  auth=Basic');
+ const t0=new Date(now.getTime()-3*3600e3);log(t0,'Alkalmazás indítása  KKK2 eVÁM TesztPult 0.1.0 (prototípus)');log(t0,'SOAP-kapcsolat  URL=https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx  auth=Basic');
  const out=[];for(let i=0;i<n;i++){const c=CASES[i%CASES.length];out.push(simulateCase(c,i,t0,devs[i]||''))}
  return out;
 }
@@ -996,7 +996,7 @@ function jkBuild(){
  const per={};LAST.forEach(r=>{const p=per[r.c.id]=per[r.c.id]||{c:r.c,n:0,ok:0,bad:0,to:0,dur:[]};p.n++;p[r.outcome==='ok'?'ok':r.outcome==='bad'?'bad':'to']++;if(r.outcome==='ok')p.dur.push(r.dur)});
  const who=$('#jk-who').value.trim()||'—';
  JK={id,t,run,n,ok,devs,pct,thr,pass,ai,per,who};
- return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">KKK2 vámos tesztpult</div><h1 style="font-size:28px;margin:2px 0 0">Tesztjegyzőkönyv</h1><div class="mono">${esc(id)}</div></div><span class="verdict ${pass?'t-ok':'t-bad'}">${pass?'MEGFELELT':'NEM FELELT MEG'}${byRev&&Object.keys(REV).length?'<br><small style="font-size:12px">ellenőri döntéssel</small>':''}</span></div>
+ return `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">KKK2 eVÁM TesztPult</div><h1 style="font-size:28px;margin:2px 0 0">Tesztjegyzőkönyv</h1><div class="mono">${esc(id)}</div></div><span class="verdict ${pass?'t-ok':'t-bad'}">${pass?'MEGFELELT':'NEM FELELT MEG'}${byRev&&Object.keys(REV).length?'<br><small style="font-size:12px">ellenőri döntéssel</small>':''}</span></div>
 <h2>1. Bevezetés és főbb adatok</h2><div class="hd">
 <span>Futás időpontja</span><span>${esc(logStamp(run))}</span>
 <span>Jegyzőkönyv kelte</span><span>${esc(logStamp(t))}</span>

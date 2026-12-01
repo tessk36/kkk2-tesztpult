@@ -1,4 +1,4 @@
-# KKK2 vámos tesztpult
+# KKK2 eVÁM TesztPult
 
 Webes felület vámos XML-ek beküldésére **kizárólag a NAV KKK2 ügyfél-tesztkörnyezetébe**. Kezeli a teszteseteket, a regressziós futásokat, a válaszok letöltését és kiértékelését, a jegyzőkönyvet, a Teendőket és a terheléses tesztet. Netlify-on fut: a felület statikus oldal, a NAV-hoz és a Geminihez a Netlify-függvények kapcsolódnak.
 

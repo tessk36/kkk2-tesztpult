@@ -1,7 +1,7 @@
 // Beállítások környezeti változókból. Titok (jelszó, kulcs) soha nem kerül válaszba vagy naplóba.
 export const TEST_ENDPOINT = 'https://kkk.nav.gov.hu/teszt/2/ws/users/messagehandler.asmx';
 export const CHANNELS = { AES: 'http://vam.gov.hu/AES', AIS: 'http://vam.gov.hu/AIS', EVAM: 'http://vam.gov.hu/EVAM' };
-export const USER_AGENT = 'KKK2-vamos-tesztpult/0.1 (Netlify; teszt UAT)';
+export const USER_AGENT = 'KKK2-eVAM-TesztPult/0.1 (Netlify; teszt UAT)';
 
 // Minden csatorna a 106064-es felhasználóval megy (a robot user_test beállítása szerint).
 const DEFAULT_PROFILES = [
