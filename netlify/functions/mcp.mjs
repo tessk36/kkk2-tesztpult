@@ -68,6 +68,7 @@ function sample(kind) {
     .replace(/(<(?:\w+:)?LRN>)[^<]+/, `$1${lrn}`)
     .replace(/(<(?:\w+:)?preparationDateAndTime>)[^<]+/, `$1${utc(d)}`)
     .replace(/(<(?:\w+:)?presentationOfTheGoodsDateAndTime>)[^<]+/, `$1${utc(d)}`)
+    .replace(/(<(?:\w+:)?UCR>)[^<]+/, `$1${('LX' + String(Date.now()).slice(-9) + 'CN')}`)
     .replace(/(<(?:\w+:)?messageIdentification>)[^<]+/, `$1${('M' + utc(d).replace(/[-:T]/g, '') + String(seq % 100).padStart(2, '0')).slice(0, 35)}`);
   return { guid: g, lrn, xml: x.replace(/\s*<!--[^>]*-->\n?/, '\n') };
 }
