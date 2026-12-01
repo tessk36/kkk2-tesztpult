@@ -992,13 +992,13 @@ let PKG=[];
 function pkgBuild(n){PKG=[];const d=new Date();for(let i=0;i<n;i++){const c=CASES[i%CASES.length];let g=uuid(),l=lrn(c.msg==='IM415'?'H7':c.ag==='AES'?'EX':'IM');const prev=PKG[PKG.length-1];
  if(c.id==='NEG-01'&&prev)g=prev.g;if(c.id==='NEG-09'){const p=[...PKG].reverse().find(x=>x.c.ag==='AIS');if(p)l=p.l}
  PKG.push({c,g,l,x:genXml(c,g,l,new Date(d.getTime()+i*4000)),xsd:c.id==='NEG-08'?'bad':'ok'})}}
-let pkgSel=0;
+let pkgSel=0,pkgAll=false;
 function pkgDraw(){const n=PKG.length,gu=new Set(PKG.map(p=>p.g)).size,lu=new Set(PKG.map(p=>p.l)).size,xb=PKG.filter(p=>p.xsd==='bad').length;
  $('#jk-xkpis').innerHTML=[['XML',n,'beküldésre kész',true],['Egyedi GUID',gu+'/'+n,n-gu?'ismétlés csak a NEG-01-ben':'mind egyedi'],['Egyedi LRN',lu+'/'+n,n-lu?'ismétlés csak a NEG-09-ben':'mind egyedi'],['XSD',(n-xb)+'/'+n,xb?'a NEG-08 szándékos sémahiba':'mind érvényes']].map(k=>`<div class="kpi${k[3]?' hot':''}"><b>${esc(k[1])}</b><span>${esc(k[0])} · ${esc(k[2])}</span></div>`).join('');
- const rows=PKG.slice(0,24);
- $('#jk-xbody').innerHTML=rows.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer;${i===pkgSel?'background:var(--panel)':''}"><td data-l="#" class="n">${i+1}</td><td data-l="Eset"><b>${esc(p.c.id)}</b><br><span class="note">${esc(p.c.msg)}</span></td><td data-l="GUID / LRN" class="mono">${esc(p.g.slice(0,13))}…<br>${esc(p.l)}</td><td data-l="XSD">${p.xsd==='ok'?'<span class="tag t-ok">érvényes</span>':'<span class="tag t-warn">sémahiba (szándékos)</span>'}</td></tr>`).join('')+(n>rows.length?`<tr><td colspan="4" class="note">További ${n-rows.length} XML a csomagban.</td></tr>`:'');
+ const rows=pkgAll?PKG:PKG.slice(0,24);
+ $('#jk-xbody').innerHTML=rows.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer;${i===pkgSel?'background:var(--panel)':''}"><td data-l="#" class="n">${i+1}</td><td data-l="Eset"><b>${esc(p.c.id)}</b><br><span class="note">${esc(p.c.msg)}</span></td><td data-l="GUID / LRN" class="mono">${esc(p.g.slice(0,13))}…<br>${esc(p.l)}</td><td data-l="XSD">${p.xsd==='ok'?'<span class="tag t-ok">érvényes</span>':'<span class="tag t-warn">sémahiba (szándékos)</span>'}</td></tr>`).join('')+(n>24?`<tr><td colspan="4"><button type="button" id="jk-xmore">${pkgAll?'Csak az első 24 mutatása':`További ${n-rows.length} XML mutatása`}</button></td></tr>`:'');
  const p=PKG[pkgSel];$('#jk-xprev-t').textContent=`${p.c.id} · ${p.c.msg}`;$('#jk-xprev').textContent=p.x}
-$('#jk-xbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-i]');if(!tr)return;pkgSel=+tr.dataset.i;pkgDraw()});
+$('#jk-xbody').addEventListener('click',e=>{if(e.target.closest('#jk-xmore')){pkgAll=!pkgAll;pkgDraw();return}const tr=e.target.closest('tr[data-i]');if(!tr)return;pkgSel=+tr.dataset.i;pkgDraw()});
 $('#jk-xgen').addEventListener('click',()=>{pkgBuild(+$('#jk-xn').value);pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw()});
 $('#jk-xcopy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#jk-xprev').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
 
