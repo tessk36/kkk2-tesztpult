@@ -565,7 +565,8 @@
     window.addEventListener('hashchange', () => { if (location.hash === '#naplo') loadLog(); if (location.hash === '#teendok') loadInbox(); });
     loadLog(); loadInbox();
     const last = localStorageGet('lv-run'); if (last) { LIVE.runId = last; poll(); }
-    else { $('#ov-title').textContent = 'Még nincs élő futás'; $('#ov-sub').textContent = 'Indíts regressziós futást a Regressziós futás oldalon. Addig a lenti számok a demó adatai.'; $('#run-title').textContent = 'Még nincs élő futás'; }
+    else { $('#ov-title').textContent = 'Még nincs élő regressziós futás'; $('#ov-sub').textContent = 'Indíts regressziós futást a Futtatás fülön. Addig a lenti számok csak bemutató (demó) adatok, nem valódi NAV-eredmények.';
+      drawRun([], 'Még nincs élő regressziós futás'); $('#run-state').textContent = 'Élő futás még nem volt; indítsd a „Regresszió indítása” gombbal.'; $('#run-report').innerHTML = '<p class="note">Az első élő futás után itt jelenik meg az összegzés, az eltérések és az AI-értékelés.</p>'; }
   }
 
   async function scheduleUI() {

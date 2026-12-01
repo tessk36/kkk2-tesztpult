@@ -310,7 +310,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div class="kpis" id="run-kpis"></div>
 <div class="grid2">
 <div>
-<h2>Esetek</h2>
+<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:8px"><h2 style="margin:0">Esetek</h2><div class="row" style="gap:8px"><label class="f">Sorrend<select id="run-sort"><option value="dev">eltérések elöl</option><option value="seq">beküldési sorrend (#)</option><option value="case">eset szerint</option><option value="res">eredmény szerint</option></select></label><label class="f">Mutat<select id="run-show"><option value="short">eltérések + 12 egyező</option><option value="all">mind</option><option value="bad">csak eltérések</option></select></label></div></div><p class="note" id="run-sortnote" style="margin:0 0 8px"></p>
 <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Eset</th><th>LRN</th><th>Válaszlánc</th><th>Eredmény</th></tr></thead><tbody id="run-body"></tbody></table></div>
 </div>
 <div>
@@ -616,8 +616,11 @@ function drawRun(list,label){
  const poz=list.filter(r=>r.c.t==='poz'&&r.outcome==='ok');const avg=poz.length?Math.round(poz.reduce((a,r)=>a+r.dur,0)/poz.length):0;
  const pend=list.filter(r=>r.outcome==='pending').length;$('#run-title').textContent=`${label}: ${list.length} esetből ${ok} egyezett, ${bad+to} eltér${pend?`, ${pend} folyamatban`:''}`;
  $('#run-kpis').innerHTML=[['Egyezett',ok,'az elvárt lánccal',true],['Eltérés',bad,'hibás érték vagy kód'],['Időtúllépés',to,'30 percen belül nem jött válasz'],['Átlagos átfutás',avg+' perc','beküldéstől az utolsó válaszig']].map(k=>`<div class="kpi${k[3]?' hot':''}"><b>${k[1]}</b><span>${k[0]} · ${k[2]}</span></div>`).join('');
- const shown=list.filter(r=>r.outcome!=='ok').concat(list.filter(r=>r.outcome==='ok').slice(0,12));
- $('#run-body').innerHTML=shown.map(r=>`<tr><td data-l="#" class="n">${list.indexOf(r)+1}</td><td data-l="Eset"><b>${esc(r.c.id)}</b><br><span class="note">${esc(r.c.msg)}</span></td><td data-l="LRN" class="mono">${esc(r.l)}</td><td data-l="Válaszlánc">${chainHtml(r)}</td><td data-l="Eredmény">${resTag(r)}</td></tr>`).join('')+`<tr><td colspan="5" class="note">A többi ${list.length-shown.length} egyező eset a teljes jegyzőkönyvben szerepel.</td></tr>`;
+ const so=$('#run-sort').value,sh=$('#run-show').value,seq=r=>list.indexOf(r),RK={bad:0,timeout:1,pending:2,ok:3};
+ let shown=sh==='all'?list.slice():sh==='bad'?list.filter(r=>r.outcome!=='ok'):list.filter(r=>r.outcome!=='ok').concat(list.filter(r=>r.outcome==='ok').slice(0,12));
+ const cmp={dev:(a,b)=>(a.outcome==='ok')-(b.outcome==='ok')||seq(a)-seq(b),seq:(a,b)=>seq(a)-seq(b),case:(a,b)=>a.c.id.localeCompare(b.c.id,'hu',{numeric:true})||seq(a)-seq(b),res:(a,b)=>(RK[a.outcome]??9)-(RK[b.outcome]??9)||seq(a)-seq(b)}[so];shown.sort(cmp);
+ $('#run-sortnote').textContent={dev:'Elöl az eltérő és időtúllépett esetek, utánuk az egyezők; csoporton belül beküldési sorrendben.',seq:'A # a beküldési sorszám a futáson belül. A 100 esetes futás a 25 tesztesetet négyszer küldi be, ezért egy eset többször is szerepel.',case:'Eset azonosítója szerint (AES, AIS, H7, NEG), azon belül beküldési sorrendben.',res:'Eredmény szerint: eltérés, időtúllépés, folyamatban, egyezett.'}[so];
+ $('#run-body').innerHTML=shown.map(r=>`<tr><td data-l="#" class="n">${list.indexOf(r)+1}</td><td data-l="Eset"><b>${esc(r.c.id)}</b><br><span class="note">${esc(r.c.msg)}</span></td><td data-l="LRN" class="mono">${esc(r.l)}</td><td data-l="Válaszlánc">${chainHtml(r)}</td><td data-l="Eredmény">${resTag(r)}</td></tr>`).join('')+(list.length>shown.length?`<tr><td colspan="5" class="note">További ${list.length-shown.length} eset: válaszd a „Mutat: mind” beállítást, vagy nézd meg a jegyzőkönyvben.</td></tr>`:'');
  const devs=list.filter(r=>r.outcome!=='ok');
  $('#run-report').innerHTML=`<p><b>Futtatás:</b> ${esc(logStamp(new Date(now.getTime()-3*3600e3)))} · ${list.length} eset · beállítások: XSD be, TARIC-érvényesség tiltó, okmányok figyelmeztető · sémák: AES 1.10, AIS 1.7, eKER 1.10 · törzsadat 2026.11.28.</p>
 <h3>Eltérések</h3><ul class="steps">${devs.map(r=>`<li><span>${r.outcome==='timeout'?'⏱':'✕'}</span><span><b>${esc(r.c.id)}</b> (${esc(r.l)}): ${esc(r.note)}</span></li>`).join('')||'<li><span>✓</span><span>Nincs eltérés.</span></li>'}</ul>
@@ -625,6 +628,7 @@ function drawRun(list,label){
 ${aiText(devs)}
 <p class="note" style="margin-top:8px">Az eredményt a szabályalapú összevetés adja; az AI-szöveg magyarázat. Demó módban a szöveg előre megírt minta; élő módban a Jegyzőkönyv oldalon kérhető Gemini-értékelés.</p>`;
 }
+let RUNCUR={list:LAST,label:'Legutóbbi futás'};const _drawRun=drawRun;drawRun=(l,lb)=>{RUNCUR={list:l,label:lb};_drawRun(l,lb)};['run-sort','run-show'].forEach(id=>$('#'+id).addEventListener('change',()=>_drawRun(RUNCUR.list,RUNCUR.label)));
 drawRun(LAST,'Legutóbbi futás');
 
 const ovDraw=()=>{
