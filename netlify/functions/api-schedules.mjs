@@ -4,6 +4,7 @@ import { getJSON, setJSON, list, store, rid } from './lib/store.mjs';
 import { makeTemplate } from './lib/template.mjs';
 import { log } from './lib/log.mjs';
 import { validate } from './lib/xsd.mjs';
+import { triggerLoad } from './lib/trigger.mjs';
 const LOAD_MAX = 500000, LOAD_TPL_MAX = 20;
 const pub = j => ({ ...j, tpl: undefined, tpls: (j.tpls || [{ caseId: j.caseId, name: j.caseId, weight: 1, sent: j.sent }]).map(t => ({ ...t, tpl: undefined })) });
 export default async (req) => {
@@ -30,16 +31,19 @@ export default async (req) => {
     const tpls = []; const bad = [];
     for (const [i, it] of items.entries()) {
       const xml = String(it.xml || ''); const name = String(it.name || it.caseId || `sablon ${i + 1}`).slice(0, 120);
-      const w = Math.round(+it.weight || 1);
+      const w = Math.round(+it.weight || 1); const c = it.count == null ? null : Math.round(+it.count);
+      if (c != null && !(c >= 0 && c <= LOAD_MAX)) { bad.push(`${name}: a darabszám 0–${LOAD_MAX} lehet`); continue; }
       if (!xml || xml.length > 2e6) { bad.push(`${name}: hiányzó vagy 2 MB-nál nagyobb XML`); continue; }
       if (!(w >= 1 && w <= 100)) { bad.push(`${name}: az arány 1–100 lehet`); continue; }
       const v = await validate(xml);
       if (!v.valid) { bad.push(`${name}: XSD-hiba – ${(v.errors || []).slice(0, 2).map(e => e.message).join(' | ')}`); continue; }
-      tpls.push({ caseId: String(it.caseId || 'TERHELES').slice(0, 40), name, msg: v.message, weight: w, tpl: makeTemplate(xml), sent: 0 });
+      tpls.push({ caseId: String(it.caseId || 'TERHELES').slice(0, 40), name, msg: v.message, weight: w, ...(c != null ? { count: c } : {}), tpl: makeTemplate(xml), sent: 0 });
     }
     if (bad.length) return json({ error: 'Nem induló sablon: ' + bad.join('; '), errors: bad }, 400);
-    const job = { id: rid(), caseId: tpls.map(t => t.caseId).join('+').slice(0, 80), tpls, total: n, batch, every, brake, sent: 0, runs: [], status: 'fut', nextAt: Date.now(), createdAt: Date.now() };
-    await setJSON(`load/${job.id}`, job); await log(`Terheléses teszt indítva  ${job.id}  ${n} db, ${batch}/köteg, ${every} percenként, sablonok: ${tpls.map(t => `${t.name}×${t.weight}`).join(', ')}`);
+    if (tpls.every(t => t.count != null) && tpls.reduce((a, t) => a + t.count, 0) !== n) return json({ error: 'A sablonok darabszámának összege nem egyezik a Darabszámmal.' }, 400);
+    const job = { id: rid(), caseId: tpls.map(t => t.caseId).join('+').slice(0, 80), tpls, total: n, batch, every: Math.max(5, Math.ceil(every / 5) * 5), brake, sent: 0, runs: [], status: 'fut', nextAt: Date.now(), createdAt: Date.now() };
+    await setJSON(`load/${job.id}`, job); await log(`Terheléses teszt indítva  ${job.id}  ${n} db, ${batch}/köteg, ${every} percenként, sablonok: ${tpls.map(t => `${t.name}×${t.count ?? t.weight}`).join(', ')}`);
+    await triggerLoad(new URL(req.url).origin, job.id).catch(e => log(`Terheléses teszt első köteg indítási hiba  ${job.id}  ${e.message}`));   // az első köteg azonnal, háttérben
     return json(pub(job), 201);
   }
   return json({ error: 'Ismeretlen.' }, 404);

@@ -21,7 +21,8 @@ export function makeTemplate(xml) {
     .replace(/(<messageIdentification>)[^<]+/, '$1__MSGIDENT__');
 }
 let seq = 0;
-export function fill(tpl, i = 0, d = new Date()) {
+// g: globálisan egyedi sorszám (terheléses teszt); nélküle idő alapú.
+export function fill(tpl, i = 0, d = new Date(), g = null) {
   const guid = randomUUID().toUpperCase();
   const day = utc(d).slice(2, 10).replace(/-/g, '');
   const n = (Date.now() % 100000) * 10 + (seq++ % 10);
@@ -29,8 +30,8 @@ export function fill(tpl, i = 0, d = new Date()) {
   const xml = tpl
     .replace('__GUID__', guid)
     .replace('__CREATED__', localStamp(d))
-    .replace(/__LRN_([A-Za-z]{0,4})__/g, (m, p) => { const l = (p + day + String(n + i).padStart(8, '0')).replace(/[^A-Za-z0-9]/g, '').slice(0, 22); lrns.push(l); return l; })
-    .replace(/__UCR__/g, () => 'LX' + String(n + i).slice(-9).padStart(9, '0') + 'CN')
+    .replace(/__LRN_([A-Za-z]{0,4})__/g, (m, p) => { const l = (p + day + (g != null ? String(g % 1e8).padStart(8, '0') : String(n + i).padStart(8, '0'))).replace(/[^A-Za-z0-9]/g, '').slice(0, 22); lrns.push(l); return l; })
+    .replace(/__UCR__/g, () => 'LX' + (g != null ? String(g % 1e9).padStart(9, '0') : String(n + i).slice(-9).padStart(9, '0')) + 'CN')
     .replace(/__UTC__/g, utc(d))
     .replace('__MSGIDENT__', 'M' + utc(d).replace(/[-:T]/g, '') + String(i % 100).padStart(2, '0'));
   return { xml, guid, lrn: lrns[0] || '' };

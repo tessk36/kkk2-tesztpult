@@ -520,6 +520,7 @@
     if (rg) rg.addEventListener('click', () => startRun(+$('#run-n').value));
 
     // Terheléses teszt: több sablon, arányok, élő feladatlista
+    { const h = $('#ld-bars-h'); if (h) h.hidden = true; const bb = $('#ld-bars'); if (bb) bb.hidden = true; }
     window.SKIPLD = SKIP; LD.validate = async xml => { const r = await api('/api/validate', { method: 'POST', body: { xml } }); if (!r.ok) throw new Error(r.data.error); return r.data; };
     ldCasesDraw();
     const lf = swap('ld-form');
@@ -534,12 +535,13 @@
       if (badT.length) { st.innerHTML = `<span class="err">XSD-hibás sablon: ${esc(badT.map(t => t.name).join(', '))}. Javítsd vagy vedd ki a listából.</span>`; return; }
       const items = [];
       for (const t of LD.items) {
-        if (t.src === 'case') { const c = CASES.find(x => x.id === t.caseId); const r0 = liveXml(c, uuid().toUpperCase(), lrn('LD')); if (r0.skip) { st.innerHTML = `<span class="err">${esc(t.name)}: ${esc(r0.skip)}</span>`; return; } items.push({ caseId: c.id, name: c.id, xml: r0.xml, weight: t.weight }); }
-        else items.push({ caseId: t.caseId, name: t.name, xml: t.xml, weight: t.weight });
+        if (t.src === 'case') { const c = CASES.find(x => x.id === t.caseId); const r0 = liveXml(c, uuid().toUpperCase(), lrn('LD')); if (r0.skip) { st.innerHTML = `<span class="err">${esc(t.name)}: ${esc(r0.skip)}</span>`; return; } items.push({ caseId: c.id, name: c.id, xml: r0.xml, weight: t.weight, ...(LD.manual ? { count: t.count || 0 } : {}) }); }
+        else items.push({ caseId: t.caseId, name: t.name, xml: t.xml, weight: t.weight, ...(LD.manual ? { count: t.count || 0 } : {}) });
       }
       st.textContent = `Indítás: ${items.length} sablon szerveroldali XSD-ellenőrzése…`;
       const r = await api('/api/load', { method: 'POST', body: { items, n: v.n, every: v.int, batch: v.batch, brake: v.brake } });
-      st.innerHTML = r.ok ? `<span class="t-ok">Elindítva (${esc(r.data.id)}): ${v.n.toLocaleString('hu-HU')} db, ${v.batch} db/köteg, ${v.int} percenként, ${items.length} sablon (arány ${items.map(i => i.weight).join(':')}). Az ütemező ötpercenként indítja a kötegeket.</span>` : `<span class="err">${esc(r.data.error || 'Nem indult el.')}</span>`;
+      const iv = ldR5(v.int);
+      st.innerHTML = r.ok ? `<span class="t-ok">Elindítva (${esc(r.data.id)}): ${v.n.toLocaleString('hu-HU')} db, ${v.batch} db/köteg, ${items.length} sablon (${LD.manual ? 'darab ' + items.map(i => i.count).join(' + ') : 'arány ' + items.map(i => i.weight).join(':')}). Az első köteg most indul, a többi ${iv} percenként${iv !== v.int ? ' (5 perc többszörösére kerekítve)' : ''}.</span>` : `<span class="err">${esc(r.data.error || 'Nem indult el.')}</span>`;
       ldJobs();
     });
     const ls = swap('ld-stop');

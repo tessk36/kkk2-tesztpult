@@ -16,6 +16,7 @@ const realFetch = globalThis.fetch;
 const handlers = {};
 globalThis.fetch = async (url, opt = {}) => {
   url = String(url);
+  if (url.includes('/.netlify/functions/load-step-background')) { await (await import('../netlify/functions/load-step-background.mjs')).default(new Request('https://x.test/l', opt)); return new Response(null, { status: 202 }); }
   if (url.includes('/.netlify/functions/run-worker-background')) { await handlers.worker(new Request('https://x.test/.netlify/functions/run-worker-background', opt)); return new Response(null, { status: 202 }); }
   if (url !== TEST) throw new Error('Tesztben nem várt cím: ' + url);
   const body = opt.body; const op = opt.headers.SOAPAction.split('/').pop().replace('"', '');
@@ -114,12 +115,17 @@ console.log('✓ felület élő módban: belépés, kapcsolatteszt, regressziós
   const cb = q('#ld-clist input[data-c="AIS-P01"]'); cb.checked = true; cb.dispatchEvent(new w.Event('change', { bubbles: true }));
   assert.equal(d.querySelectorAll('#ld-sel tbody tr').length, 2, 'két kijelölt teszteset');
   const wi = d.querySelectorAll('#ld-sel [data-w]')[1]; wi.value = '3'; wi.dispatchEvent(new w.Event('input', { bubbles: true }));
-  assert.equal(d.querySelectorAll('#ld-sel tbody tr')[1].children[4].textContent.replace(/\D/g, ''), '75', '100 db 1:3 arányban');
+  assert.equal(d.querySelectorAll('#ld-sel [data-cnt]')[1].value, '75', '100 db 1:3 arányban');
+  q('#ld-n').value = '8'; q('#ld-n').dispatchEvent(new w.Event('input', { bubbles: true })); assert.equal(d.querySelectorAll('#ld-sel [data-cnt]')[1].value, '6', 'darabszám módosítása átszámol');
+  assert.match(q('#ld-kpis').textContent, /^1Kötegek/, 'KPI frissül');
+  const c0 = d.querySelectorAll('#ld-sel [data-cnt]')[0]; c0.value = '3'; c0.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(q('#ld-n').value, '9'); assert.equal(q('#ld-n').readOnly, true); assert.match(q('#ld-sum').textContent, /kézi darabszám, összesen 9/);
+  q('.hlp[data-h="int"]').click(); assert.match(q('#ld-h-int').textContent, /5 percenként fut/);
   const good = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');
   const f = new w.File([good], 'sajat.xml', { type: 'text/xml' }); Object.defineProperty(q('#ld-file'), 'files', { value: [f], configurable: true }); q('#ld-file').dispatchEvent(new w.Event('change')); await sleep(1500);
   assert.match(q('#ld-sel').textContent, /sajat\.xml[\s\S]*rendben/, 'feltöltött XML, XSD rendben');
   q('#ld-form').dispatchEvent(new w.Event('submit', { cancelable: true })); await sleep(2500);
-  assert.match(q('#ld-state').textContent, /Elindítva.*3 sablon/, q('#ld-state').textContent); assert.match(q('#ld-jobs').textContent, /AIS-P01 ×3/);
+  assert.match(q('#ld-state').textContent, /Elindítva.*3 sablon \(darab 3 \+ 6 \+ 0\).*első köteg most indul/, q('#ld-state').textContent); assert.match(q('#ld-jobs').textContent, /AIS-P01/);
   console.log('✓ Terheléses teszt: több teszteset kijelölése, arány, XML feltöltés XSD-vel, indítás, feladatlista'); }
 { w.location.hash = '#egyedi'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await sleep(50);
   q('#eg-xml').value = readFileSync(new URL('./fixtures/CC415_TW.xml', import.meta.url), 'utf8');

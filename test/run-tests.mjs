@@ -15,6 +15,7 @@ const realFetch = globalThis.fetch;
 const handlers = {};
 globalThis.fetch = async (url, opt = {}) => {
   url = String(url);
+  if (url.includes('/.netlify/functions/load-step-background')) { await (await import('../netlify/functions/load-step-background.mjs')).default(new Request('https://x.test/l', opt)); return new Response(null, { status: 202 }); }
   if (url.includes('/.netlify/functions/run-worker-background')) { await handlers.worker(new Request('https://x.test/.netlify/functions/run-worker-background', opt)); return new Response(null, { status: 202 }); }
   if (url !== TEST) throw new Error('Tesztben nem várt cím: ' + url);
   const body = opt.body; const op = opt.headers.SOAPAction.split('/').pop().replace('"', '');
@@ -144,14 +145,23 @@ console.log('✓ profilok és jelszó a felületen (titkosítva, nem jön vissza
   assert.equal(bad.status, 400); assert.match((await bad.json()).error, /rossz: XSD-hiba/);
   const ok = await R('/api/load', 'POST', { items: [{ caseId: 'AES-P01', xml: aes, weight: 1 }, { caseId: 'AIS-P01', xml: ais, weight: 2 }, { caseId: 'H7-P01', xml: h7, weight: 1 }], n: 8, every: 1, batch: 8, brake: 50 });
   assert.equal(ok.status, 201); const job = await ok.json(); assert.equal(job.tpls.length, 3); assert.ok(!JSON.stringify(job).includes('VPEnvelope'), 'sablon-XML nem jön vissza');
-  const before = sent.length; await (await F('scheduler'))();
-  const { getJSON, list, store } = await import('../netlify/functions/lib/store.mjs');
+  const { getJSON, setJSON, list, store } = await import('../netlify/functions/lib/store.mjs');
   const j = await getJSON(`load/${job.id}`); assert.equal(j.sent, 8); assert.equal(j.status, 'kész');
   assert.deepEqual(j.tpls.map(t => t.sent), [2, 4, 2], 'arány 1:2:1');
   const xs = []; for (const k of await list(`xml/${j.runs[0]}/`)) xs.push(await store().get(k));
   const ucr = xs.filter(x => /IM415/.test(x)).map(x => /<n0:UCR>([^<]+)/.exec(x)[1]); assert.equal(new Set(ucr).size, ucr.length, 'H7 UCR példányonként új');
-  const g = xs.map(x => /uuid:([^<]+)/.exec(x)[1]); assert.equal(new Set(g).size, 8, 'GUID példányonként új'); }
-console.log('✓ terheléses teszt: több sablon 1:2:1 arányban, XSD-kapu, friss GUID/UCR');
+  const g = xs.map(x => /uuid:([^<]+)/.exec(x)[1]); assert.equal(new Set(g).size, 8, 'GUID példányonként új');
+  assert.equal(j.every, 5, 'időköz 5 perc többszörösére kerekítve');
+  const mis = await R('/api/load', 'POST', { items: [{ caseId: 'AES-P01', xml: aes, count: 3 }, { caseId: 'AIS-P01', xml: ais, count: 3 }], n: 7, every: 5, batch: 4 });
+  assert.equal(mis.status, 400);
+  const j2r = await R('/api/load', 'POST', { items: [{ caseId: 'AES-P01', xml: aes, count: 2 }, { caseId: 'AIS-P01', xml: ais, count: 5 }], n: 7, every: 5, batch: 4, brake: 100 });
+  assert.equal(j2r.status, 201); const id2 = (await j2r.json()).id;
+  let j2 = await getJSON(`load/${id2}`); assert.equal(j2.sent, 4, 'első köteg azonnal');
+  j2.nextAt = 0; await setJSON(`load/${id2}`, j2); await (await F('scheduler'))();
+  j2 = await getJSON(`load/${id2}`); assert.equal(j2.status, 'kész'); assert.deepEqual(j2.tpls.map(t => t.sent), [2, 5], 'darab sablononként');
+  const lr = []; for (const rid of [j.runs[0], ...j2.runs]) for (const k of await list(`xml/${rid}/`)) lr.push(/<(?:\w+:)?(?:LRN|lrn|localReferenceNumber)>([^<]+)/i.exec(await store().get(k))?.[1]);
+  assert.equal(lr.filter(Boolean).length, 15); assert.equal(new Set(lr).size, 15, 'LRN egyedi kötegek és tesztek között'); }
+console.log('✓ terheléses teszt: arány és sablononkénti darab, egyenletes keverés, első köteg azonnal, XSD-kapu, egyedi GUID/LRN/UCR');
 
 globalThis.fetch = realFetch; rmSync(dir, { recursive: true, force: true });
 console.log('Minden teszt rendben.');

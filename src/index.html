@@ -103,6 +103,14 @@ input,select{font:16px Manrope,sans-serif;min-height:44px;padding:0 10px;border:
 input[type=checkbox]{min-height:auto;width:18px;height:18px}
 label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
 label.f small{font-weight:400;color:var(--mut)}
+div.f{display:grid;gap:4px;font-size:14px;font-weight:600;align-content:start}div.f small{font-weight:400;color:var(--mut)}
+.lh{display:flex;gap:6px;align-items:center}
+.hlp{min-height:0;width:24px;height:24px;padding:0;border-radius:50%;font-size:13px;font-weight:800;line-height:1;flex:none}
+.hlpb{min-height:30px;padding:0 10px;font-size:13px}
+.hlp[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+div.f .mtpop,.kpi .mtpop{font-weight:400;margin-top:4px}
+.kpi.warn{border-top-color:var(--warn)}.kpi.warn b{color:var(--warn)}
+#ld-sel input[readonly]{background:transparent;border-color:transparent}
 .err{color:var(--bad);font-size:13px;font-weight:600}
 .tag:empty{display:none}
 .mt{cursor:help;border-bottom:1px dotted currentColor}
@@ -455,10 +463,10 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <form class="panel" id="ld-form" novalidate>
 <h3 style="margin-top:0">2. Ütemezés</h3>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:14px">
-<label class="f">Darabszám <small>alapból 100, legfeljebb 500 000</small><input id="ld-n" inputmode="numeric" value="100"><span class="err" id="ld-n-e"></span></label>
-<label class="f">Időköz (perc)<input id="ld-int" inputmode="numeric" value="5"><span class="err" id="ld-int-e"></span></label>
-<label class="f">Kötegméret<input id="ld-batch" inputmode="numeric" value="20"><span class="err" id="ld-batch-e"></span></label>
-<label class="f">Vészfék hibaarány (%) <small>beküldési hibák az előző kötegben</small><input id="ld-brake" inputmode="numeric" value="5"><span class="err" id="ld-brake-e"></span></label>
+<div class="f"><span class="lh"><label for="ld-n">Darabszám</label><button type="button" class="hlp" data-h="n" aria-expanded="false" aria-controls="ld-h-n" aria-label="Mit jelent: Darabszám">?</button></span><small>összesen, minden sablonra; legfeljebb 500 000</small><input id="ld-n" inputmode="numeric" value="100"><span class="err" id="ld-n-e"></span><p class="mtpop" id="ld-h-n" hidden></p></div>
+<div class="f"><span class="lh"><label for="ld-int">Időköz (perc)</label><button type="button" class="hlp" data-h="int" aria-expanded="false" aria-controls="ld-h-int" aria-label="Mit jelent: Időköz (perc)">?</button></span><small>két köteg indítása között; 5 perc többszöröse</small><input id="ld-int" inputmode="numeric" value="5"><span class="err" id="ld-int-e"></span><p class="mtpop" id="ld-h-int" hidden></p></div>
+<div class="f"><span class="lh"><label for="ld-batch">Kötegméret</label><button type="button" class="hlp" data-h="batch" aria-expanded="false" aria-controls="ld-h-batch" aria-label="Mit jelent: Kötegméret">?</button></span><small>ennyi üzenet indul egyszerre egy futásként</small><input id="ld-batch" inputmode="numeric" value="20"><span class="err" id="ld-batch-e"></span><p class="mtpop" id="ld-h-batch" hidden></p></div>
+<div class="f"><span class="lh"><label for="ld-brake">Vészfék (%)</label><button type="button" class="hlp" data-h="brake" aria-expanded="false" aria-controls="ld-h-brake" aria-label="Mit jelent: Vészfék (%)">?</button></span><small>az előző köteg beküldési hibaaránya; 100 = kikapcsolva</small><input id="ld-brake" inputmode="numeric" value="5"><span class="err" id="ld-brake-e"></span><p class="mtpop" id="ld-h-brake" hidden></p></div>
 </div>
 <div class="row" style="margin-top:14px"><button class="pri" type="submit">Terheléses teszt indítása</button><button type="button" id="ld-stop">Leállítás</button></div>
 </form>
@@ -466,7 +474,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div class="kpis" id="ld-kpis" style="margin-top:0"></div>
 <div class="prog"><i id="ld-bar"></i></div>
 <p class="note" id="ld-state" style="margin-top:6px">Állítsd be a paramétereket, majd indítsd el.</p>
-<h3 class="sec" style="margin-top:16px">Kötegenkénti válaszidő (mp)</h3>
+<h3 class="sec" id="ld-bars-h" style="margin-top:16px">Kötegenkénti válaszidő (mp) <small class="note">szimuláció</small></h3>
 <div class="bars" id="ld-bars"></div>
 <div id="ld-jobs"></div>
 </div>
@@ -1157,25 +1165,41 @@ pkgBuild(100);expDraw();rvDraw();pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkg
 const ldIds=['n','int','batch','brake'];
 const ldLim={n:[1,500000],int:[1,1440],batch:[1,1000],brake:[1,100]};
 let ldTimer=null;
-const ldKpis=(n,intv,batch)=>{const k=Math.ceil(n/batch);const mins=(k-1)*intv;const hrs=mins/60;$('#ld-kpis').innerHTML=[['Kötegek',k.toLocaleString('hu-HU'),'darab',true],['Beküldési idő',hrs>=48?Math.round(hrs/24)+' nap':hrs>=1?hrs.toFixed(1).replace('.',',')+' óra':mins+' perc','az első és az utolsó köteg között'],['LRN sorszám',String(n).length<=6?'6 jegy':'nem fér el','a 22 karakteren belül']].map(x=>`<div class="kpi${x[3]?' hot':''}"><b>${esc(x[1])}</b><span>${esc(x[0])} · ${esc(x[2])}</span></div>`).join('')};
+const LDH={
+ n:'<b>Hány üzenet megy ki összesen.</b> A kiválasztott sablonok között az Arány szerint oszlik meg, vagy a táblázat Darab oszlopában sablononként is megadhatod (akkor ez a mező a darabok összege lesz). Minden példány új GUID-ot, LRN-t, UCR-t és időbélyeget kap; az LRN és a UCR sorszáma a tesztpulton belül soha nem ismétlődik. Nagy darabszám előtt érdemes a NAV-val egyeztetni: a tesztkörnyezet közös.',
+ int:'<b>Két köteg indítása között eltelt idő.</b> Az első köteg az indításkor azonnal elmegy, a többit a szerver ütemezője indítja, amely 5 percenként fut, ezért az időköz 5 perc többszörösére kerekedik (pl. 7 → 10). Ha egy köteg elküldése tovább tart, mint az időköz, a kötegek átfednek, és egyszerre több küldés fut.',
+ batch:'<b>Egy kötegben ennyi üzenet indul.</b> Egy köteg egy futás: a Regresszió › Futtatás alatt külön látszik, a válaszokat ugyanúgy GUID-onként párosítja. A köteg üzenetei egymás után mennek (kb. 0,4 mp szünettel, a NAV válaszidejével együtt becslés szerint kb. 1,5 mp/üzenet). Kötegenként legfeljebb 1000.',
+ brake:'<b>Automatikus leállítás hibáknál.</b> Minden köteg indítása előtt megnézi az előző köteg beküldéseit: ha a beküldési hibák (hibás status.ID a feltöltésre, hálózati vagy hitelesítési hiba) aránya nagyobb ennél, a teszt leáll „vészfék” állapottal. A NAV későbbi szakmai elutasításai (pl. CC556C, CD916) ebbe nem számítanak bele. 100 = kikapcsolva.',
+ k:'Hány köteg lesz: Darabszám ÷ Kötegméret, felfelé kerekítve.',
+ dur:'Az első és az utolsó köteg indítása között eltelt idő: (kötegek − 1) × időköz. Ehhez jön még az utolsó köteg elküldése és a válaszok letöltése.',
+ bt:'Becsült idő egy köteg elküldésére (kb. 1,5 mp/üzenet). Ha nagyobb, mint az időköz, a kötegek átfednek, és egyszerre több küldés fut a NAV felé.'};
+const ldR5=x=>Math.max(5,Math.ceil(x/5)*5);
+const ldDur=m=>{const h=m/60;return h>=48?Math.round(h/24)+' nap':h>=1?h.toFixed(1).replace('.',',')+' óra':Math.round(m)+' perc'};
+const ldKpis=(n,intv,batch)=>{const iv=ldR5(intv),k=Math.ceil(n/batch),mins=(k-1)*iv,bt=batch*1.5/60,ov=k>1&&bt>iv;
+ $('#ld-kpis').innerHTML=[['k','Kötegek',k.toLocaleString('hu-HU'),'darab','hot'],['dur','Teljes idő',ldDur(mins),'az első és az utolsó köteg indítása között'+(iv!==intv?` (időköz ${iv} percre kerekítve)`:'')],['bt','Egy köteg küldése',bt<1?Math.round(bt*60)+' mp':ldDur(bt),ov?'⚠ hosszabb az időköznél: a kötegek átfednek':'becslés, kb. 1,5 mp/üzenet',ov?'warn':'']].map(x=>`<div class="kpi ${x[4]}"><b>${esc(x[2])}</b><span class="lh"><span>${esc(x[1])} · ${esc(x[3])}</span><button type="button" class="hlp" data-h="${x[0]}" aria-expanded="false" aria-label="Mit jelent: ${esc(x[1])}">?</button></span><p class="mtpop" hidden></p></div>`).join('')};
+document.addEventListener('click',e=>{const b=e.target.closest('.hlp[data-h]');if(!b)return;const box=b.closest('.f,.kpi');const p=box&&box.querySelector('.mtpop');if(!p)return;const on=p.hidden;p.hidden=!on;b.setAttribute('aria-expanded',on);if(on)p.innerHTML=LDH[b.dataset.h]||''});
 ldKpis(100,5,20);
 // Terheléses teszt: sablonok (tesztesetek, XML oldal, feltöltés) és arányok
-const LD={items:[],flt:'',validate:null,caseXml:null};
+const LD={items:[],flt:'',validate:null,caseXml:null,manual:false};
 const ldMsg=x=>{const m=/<(?:\w+:)?MessageType>[^<#]*#?([^<]+)</.exec(x);return m?m[1].trim():(/<(?:\w+:)?(CC\d{3}C?|IM\d{3}|CD\d{3})\b/.exec(x)||[])[1]||'?'};
 const ldCh=x=>{const m=/<(?:\w+:)?To>[^<]*\/(AES|AIS|EVAM)</.exec(x);return m?m[1]:''};
-const ldCounts=n=>{const ws=LD.items.map(t=>Math.max(1,+t.weight||1)),C=ws.reduce((a,b)=>a+b,0);if(!C)return[];const full=Math.floor(n/C),rest=n%C;let acc=0;return ws.map(w=>{const extra=Math.max(0,Math.min(w,rest-acc));acc+=w;return full*w+extra})};
+const ldCounts=n=>{if(LD.manual)return LD.items.map(t=>t.count||0);const ws=LD.items.map(t=>Math.max(1,+t.weight||1)),C=ws.reduce((a,b)=>a+b,0);if(!C)return[];const full=Math.floor(n/C),rest=n%C;let acc=0;return ws.map(w=>{const extra=Math.max(0,Math.min(w,rest-acc));acc+=w;return full*w+extra})};
+function ldSumDraw(bad){bad=bad||LD.items.filter(t=>t.xsd==='bad').length;const n=ldCounts(0).length&&LD.manual?LD.items.reduce((a,t)=>a+(t.count||0),0):+$('#ld-n').value||0;
+ $('#ld-sum').innerHTML=LD.items.length?`– ${LD.items.length} sablon, ${LD.manual?'kézi darabszám, összesen '+n.toLocaleString('hu-HU')+' <button type="button" id="ld-auto" class="hlpb">Vissza az arányokhoz</button>':'arány '+LD.items.map(t=>t.weight).join(':')}${bad?`, ${bad} XSD-hibás (ezek nem indulnak)`:''}`:'';
+ const ni=$('#ld-n');ni.readOnly=LD.manual;if(LD.manual)ni.value=n;$('#ld-n-e').textContent=LD.manual?'A Darab oszlop összege (a táblázatban módosítható).':''}
+function ldParams(){const g=x=>$('#ld-'+x).value.trim();if(ldIds.every(x=>/^\d+$/.test(g(x))&&+g(x)>0))ldKpis(+g('n'),+g('int'),+g('batch'))}
 function ldSelDraw(){const n=+$('#ld-n').value||0,cnt=ldCounts(n),tb=$('#ld-sel tbody');
- tb.innerHTML=LD.items.map((t,i)=>`<tr><td data-l="Sablon"><b>${esc(t.name)}</b>${t.desc?`<br><small class="note">${esc(t.desc)}</small>`:''}</td><td data-l="Forrás">${esc({case:'teszteset',xml:'XML oldal',file:'feltöltés'}[t.src])}</td><td data-l="Üzenet">${esc(t.msg)}</td><td data-l="Arány"><input type="number" min="1" max="100" value="${t.weight}" data-w="${i}" aria-label="Arány: ${esc(t.name)}"></td><td data-l="Darab">${(cnt[i]||0).toLocaleString('hu-HU')}</td><td data-l="XSD">${t.xsd==='ok'?'<span class="tag t-ok">rendben</span>':t.xsd==='bad'?`<span class="tag t-bad" title="${esc((t.errs||[]).join(' | '))}">hibás</span>`:t.xsd==='run'?'<span class="tag t-mut">ellenőrzés…</span>':(t.xsd==='case'?'<span class="tag t-mut">indításkor</span>':'<span class="tag t-mut">élő módban</span>')}</td><td><button type="button" data-rm="${i}" aria-label="Eltávolítás: ${esc(t.name)}">Eltávolít</button></td></tr>`).join('');
+ tb.innerHTML=LD.items.map((t,i)=>`<tr><td data-l="Sablon"><b>${esc(t.name)}</b>${t.desc?`<br><small class="note">${esc(t.desc)}</small>`:''}</td><td data-l="Forrás">${esc({case:'teszteset',xml:'XML oldal',file:'feltöltés'}[t.src])}</td><td data-l="Üzenet">${esc(t.msg)}</td><td data-l="Arány"><input type="number" min="1" max="100" value="${t.weight}" data-w="${i}" aria-label="Arány: ${esc(t.name)}"${LD.manual?' disabled title="Kézi darabszám van megadva; az arány nem számít."':''}></td><td data-l="Darab"><input type="number" min="0" max="500000" value="${cnt[i]||0}" data-cnt="${i}" aria-label="Darab: ${esc(t.name)}"></td><td data-l="XSD">${t.xsd==='ok'?'<span class="tag t-ok">rendben</span>':t.xsd==='bad'?`<span class="tag t-bad" title="${esc((t.errs||[]).join(' | '))}">hibás</span>`:t.xsd==='run'?'<span class="tag t-mut">ellenőrzés…</span>':(t.xsd==='case'?'<span class="tag t-mut">indításkor</span>':'<span class="tag t-mut">élő módban</span>')}</td><td><button type="button" data-rm="${i}" aria-label="Eltávolítás: ${esc(t.name)}">Eltávolít</button></td></tr>`).join('');
  $('#ld-empty').hidden=LD.items.length>0;$('#ld-sel').hidden=!LD.items.length;
  const bad=LD.items.filter(t=>t.xsd==='bad').length;
- $('#ld-sum').textContent=LD.items.length?`– ${LD.items.length} sablon, arány ${LD.items.map(t=>t.weight).join(':')}${bad?`, ${bad} XSD-hibás (ezek nem indulnak)`:''}`:'';
+ ldSumDraw(bad);
  document.querySelectorAll('#ld-clist input[data-c]').forEach(c=>c.checked=LD.items.some(t=>t.src==='case'&&t.caseId===c.dataset.c))}
 function ldCasesDraw(){$('#ld-clist').innerHTML=CASES.filter(c=>c.t==='poz'&&(!LD.flt||c.ag===LD.flt)).map(c=>{const sk=typeof SKIPLD!=='undefined'&&SKIPLD[c.id];return `<label class="ld-c${sk?' off':''}" title="${esc(sk||'')}"><input type="checkbox" data-c="${esc(c.id)}"${sk?' disabled':''}><span><b>${esc(c.id)}</b> · ${esc(c.msg)}<small>${esc(sk?'nem terhelhető: '+sk:c.d)}</small></span></label>`}).join('');ldSelDraw()}
-function ldAddCase(c){if(LD.items.some(t=>t.src==='case'&&t.caseId===c.id))return;LD.items.push({src:'case',caseId:c.id,name:c.id,desc:c.d,msg:c.msg,weight:1,xsd:'case'})}
+function ldAddCase(c){if(LD.items.some(t=>t.src==='case'&&t.caseId===c.id))return;LD.items.push({src:'case',caseId:c.id,name:c.id,desc:c.d,msg:c.msg,weight:1,xsd:'case',...(LD.manual?{count:0}:{})})}
 async function ldAddXml(name,xml,src){if(LD.items.length>=20){return 'Legfeljebb 20 sablon lehet.'}
  if(!/<(?:\w+:)?VPEnvelope\b/.test(xml))return `${name}: nem VPEnvelope XML.`;
  if(xml.length>2e6)return `${name}: 2 MB-nál nagyobb.`;
- const t={src,caseId:(src==='xml'?'XML':'FELT')+'-'+(LD.items.length+1),name,msg:ldMsg(xml),ch:ldCh(xml),weight:1,xml,xsd:LD.validate?'run':'?'};LD.items.push(t);ldSelDraw();
+ const t={src,caseId:(src==='xml'?'XML':'FELT')+'-'+(LD.items.length+1),name,msg:ldMsg(xml),ch:ldCh(xml),weight:1,xml,xsd:LD.validate?'run':'?',...(LD.manual?{count:0}:{})};LD.items.push(t);ldSelDraw();
  if(LD.validate){try{const v=await LD.validate(xml);t.xsd=v.valid?'ok':'bad';t.errs=(v.errors||[]).slice(0,3).map(e=>e.message);if(v.message)t.msg=v.message}catch(_){t.xsd='?'}ldSelDraw()}return ''}
 async function ldUnzip(buf){const d=new DataView(buf),out=[];let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Nem érvényes ZIP.');
  const cnt=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);
@@ -1194,14 +1218,17 @@ $('#ld-flt').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#ld-clist').addEventListener('change',e=>{const c=e.target.closest('input[data-c]');if(!c)return;const cs=CASES.find(x=>x.id===c.dataset.c);if(c.checked){if(LD.items.length>=20){c.checked=false;return}ldAddCase(cs)}else LD.items=LD.items.filter(t=>!(t.src==='case'&&t.caseId===cs.id));ldSelDraw()});
 $('#ld-all').addEventListener('click',()=>{document.querySelectorAll('#ld-clist input[data-c]:not(:disabled)').forEach(c=>{if(LD.items.length<20)ldAddCase(CASES.find(x=>x.id===c.dataset.c))});ldSelDraw()});
 $('#ld-none').addEventListener('click',()=>{LD.items=LD.items.filter(t=>t.src!=='case');ldSelDraw()});
-$('#ld-sel').addEventListener('input',e=>{const w=e.target.closest('[data-w]');if(!w)return;const v=Math.round(+w.value);if(v>=1&&v<=100){LD.items[+w.dataset.w].weight=v;const n=+$('#ld-n').value||0,cnt=ldCounts(n);document.querySelectorAll('#ld-sel tbody tr').forEach((tr,i)=>tr.children[4].textContent=(cnt[i]||0).toLocaleString('hu-HU'));$('#ld-sum').textContent=`– ${LD.items.length} sablon, arány ${LD.items.map(t=>t.weight).join(':')}`}});
+$('#ld-sel').addEventListener('input',e=>{const w=e.target.closest('[data-w]'),c=e.target.closest('[data-cnt]');
+ if(c){const v=Math.round(+c.value);if(!(v>=0&&v<=500000)||c.value==='')return;if(!LD.manual){const cur=ldCounts(+$('#ld-n').value||0);LD.items.forEach((t,i)=>t.count=cur[i]);LD.manual=true;document.querySelectorAll('#ld-sel [data-w]').forEach(x=>{x.disabled=true;x.title='Kézi darabszám van megadva; az arány nem számít.'})}LD.items[+c.dataset.cnt].count=v;ldSumDraw();ldParams();return}
+ if(!w)return;const v=Math.round(+w.value);if(v>=1&&v<=100){LD.items[+w.dataset.w].weight=v;const cnt=ldCounts(+$('#ld-n').value||0);document.querySelectorAll('#ld-sel [data-cnt]').forEach((x,i)=>x.value=cnt[i]||0);ldSumDraw()}});
+$('#ld-src').addEventListener('click',e=>{if(e.target.id!=='ld-auto')return;LD.manual=false;LD.items.forEach(t=>delete t.count);ldSelDraw();ldParams()});
 $('#ld-sel').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;LD.items.splice(+b.dataset.rm,1);ldSelDraw()});
 $('#ld-addxml').addEventListener('click',async()=>{let x='';try{x=typeof window.__invCurXml==='function'?window.__invCurXml():(window.__invCurXml||'')}catch(_){}if(!x){const t=($('#inv-xml')||{}).textContent||'';if(/VPEnvelope/.test(t)&&!/…/.test(t))x=t}if(!x){$('#ld-xml-r').innerHTML='<span class="err">Az XML oldalon még nincs összeállított XML. Nyisd meg az XML oldalt, válassz számlát és ágat.</span>';return}const r=await ldAddXml('XML oldal · '+ldMsg(x),x,'xml');$('#ld-xml-r').innerHTML=r?`<span class="err">${esc(r)}</span>`:'<span class="t-ok">Hozzáadva.</span>'});
 $('#ld-file').addEventListener('change',e=>{ldFiles([...e.target.files]);e.target.value=''});
 ['dragover','dragenter'].forEach(t=>$('#ld-drop').addEventListener(t,e=>{e.preventDefault();$('#ld-drop').classList.add('over')}));
 ['dragleave','drop'].forEach(t=>$('#ld-drop').addEventListener(t,e=>{e.preventDefault();$('#ld-drop').classList.remove('over')}));
 $('#ld-drop').addEventListener('drop',e=>ldFiles([...e.dataTransfer.files]));
-$('#ld-n').addEventListener('input',ldSelDraw);
+document.addEventListener('input',e=>{const id=e.target.id;if(!/^ld-(n|int|batch|brake)$/.test(id))return;$('#'+id+'-e').textContent='';if(id==='ld-n'&&!LD.manual){const cnt=ldCounts(+e.target.value||0);document.querySelectorAll('#ld-sel [data-cnt]').forEach((x,i)=>x.value=cnt[i]||0)}ldParams()});
 ldAddCase(CASES.find(c=>c.id==='AES-P01'));ldCasesDraw();
 // AI-segéd (jobb felső sarok): oldalkontextus, gyorsgombok, Gemini-alapú válasz, XML-javaslat jóváhagyással
 const AI={hist:[],busy:false};
@@ -1250,7 +1277,6 @@ $('#ai-q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.is
 $('#ai-quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)aiAsk(b.textContent)});
 document.addEventListener('keydown',e=>{if(e.altKey&&(e.key==='a'||e.key==='A')){e.preventDefault();aiOpen($('#ai-panel').hidden)}if(e.key==='Escape'&&!$('#ai-panel').hidden)aiOpen(false)});
 window.addEventListener('hashchange',()=>{if(!$('#ai-panel').hidden)aiCtxDraw()});
-ldIds.forEach(id=>$('#ld-'+id).addEventListener('input',()=>{$('#ld-'+id+'-e').textContent='';const g=x=>+$('#ld-'+x).value;if(ldIds.every(x=>/^\d+$/.test($('#ld-'+x).value)))ldKpis(g('n'),g('int'),g('batch'))}));
 $('#ld-form').addEventListener('submit',e=>{e.preventDefault();if(!LD.items.length){$('#ld-state').innerHTML='<span class="err">Válassz legalább egy sablont (1. Sablonok kiválasztása).</span>';$('#ld-src').scrollIntoView({behavior:'smooth'});return}let bad=false;const v={};ldIds.forEach(id=>{const s=$('#ld-'+id).value.trim(),[lo,hi]=ldLim[id];if(!/^\d+$/.test(s)||+s<lo||+s>hi){$('#ld-'+id+'-e').textContent=`Adj meg egész számot ${lo} és ${hi.toLocaleString('hu-HU')} között.`;bad=true}else v[id]=+s});if(bad)return;
  clearInterval(ldTimer);const k=Math.ceil(v.n/v.batch),show=Math.min(k,12);let done=0;const rows=[];$('#ld-bars').innerHTML='';
  ldTimer=setInterval(()=>{done++;const rt=Math.round(30+rnd()*40+(done>8?done*4:0));rows.push(rt);const errRate=done>10?8:Math.round(rnd()*2);$('#ld-bar').style.width=Math.min(100,done/show*100)+'%';
