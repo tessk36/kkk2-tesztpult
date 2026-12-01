@@ -357,10 +357,10 @@
     const is = swap('inv-send');
     if (is) is.addEventListener('click', async () => {
       if (!invReady()) return;
-      const x = invXml(); $('#inv-xml').textContent = x;           // a ténylegesen beküldött, teljes XML látszik
+      const x = window.__invCurXml(); $('#inv-xml').textContent = x;   // a képernyőn látható, teljes XML megy ki
       say($('#inv-msg'), 'Ellenőrzés és beküldés…');
       const r = await api('/api/send', { method: 'POST', body: { xml: x, caseId: 'SZAMLA', label: 'Küldés most (számla)' } });
-      if (r.ok) say($('#inv-msg'), `Elküldve. status.ID=${r.data.upload.statusId}. A válaszok percenként töltődnek le (Napló).`, 't-ok');
+      if (r.ok) { const sent = (x.match(/<(?:\w+:)?MessageID>uuid:([^<]+)</) || [])[1] || ''; invDraw(); say($('#inv-msg'), `Elküldve (GUID ${esc(sent)}). status.ID=${r.data.upload.statusId}. A válaszok a Bejövő üzenetek oldalon látszanak; a képernyőn már a következő, új GUID-os XML áll.`, 't-ok'); }
       else say($('#inv-msg'), esc(r.data.error || `Nem ment el (HTTP ${r.status}).`) + ' ' + esc((r.data.errors || []).slice(0, 5).map(e => e.message).join(' | ')), 'err');
       loadLog();
     });
@@ -369,10 +369,10 @@
     const iq = swap('inv-queue');
     if (iq) iq.addEventListener('click', () => {
       if (!invReady()) return;
-      const x = invXml(); $('#inv-xml').textContent = x;
+      const x = window.__invCurXml(); $('#inv-xml').textContent = x;
       const g = (x.match(/<(?:\w+:)?MessageID>uuid:([^<]+)</) || [])[1] || uuid(); const l = (x.match(/<(?:\w+:)?LRN>([^<]+)</) || [])[1] || '';
       QUEUE.push({ g, l, msg: curInv.msg, xml: x });
-      say($('#inv-msg'), 'Sorba állítva. Az Áttekintésen a „Küldés most” gombbal küldhető be a NAV tesztkörnyezetébe.', 't-ok'); ovDraw();
+      invDraw(); say($('#inv-msg'), 'Sorba állítva. Az Áttekintésen a „Küldés most” gombbal küldhető be a NAV tesztkörnyezetébe.', 't-ok'); ovDraw();
     });
     const on = swap('ov-now');
     if (on) on.addEventListener('click', async () => {
@@ -390,6 +390,26 @@
     });
 
     wireMessages();
+    // Számlából XML élesben: a képernyőn mindig a ténylegesen beküldendő, teljes XML látszik, és a szerver valódi XSD-ellenőrzése fut rajta
+    { const orig = invDraw; let seq = 0;
+      invDraw = function () {
+        orig.apply(this, arguments);
+        const pre = $('#inv-xml'); pre.dataset.full = '';
+        const miss = (FIELDS[curInv.ag] || []).filter(f => !fieldOk(f));
+        if (miss.length) { pre.textContent = `<!-- Hiányzó mezők: ${miss.map(f => f[0]).join(', ')}. Kitöltés után itt a teljes, beküldhető XML jelenik meg. -->\n` + pre.textContent; return; }
+        const x = invXml(); pre.textContent = x; pre.dataset.full = '1';
+        const li = document.querySelector('#inv-checks li'); const my = ++seq;
+        if (li) li.innerHTML = '<span class="t-warn"><b>…</b></span><span><b>XSD</b> · ellenőrzés a szerveren…</span>';
+        api('/api/validate', { method: 'POST', body: { xml: x } }).then(r => {
+          if (my !== seq) return; const l = document.querySelector('#inv-checks li'); if (!l) return;
+          const v = r.data || {}; const ok = r.ok && v.valid;
+          l.innerHTML = `<span class="${ok ? 't-ok' : 't-bad'}"><b>${ok ? '✓' : '✗'}</b></span><span><b>XSD (szerver, ${esc(v.message || curInv.msg)})</b> · ${ok ? 'Érvényes.' : esc(((v.errors || []).slice(0, 3).map(e => e.message).join(' | ')) || v.error || 'Hiba.')}</span>`;
+        }).catch(() => {});
+      };
+      const curXml = () => { const pre = $('#inv-xml'); return pre.dataset.full === '1' ? pre.textContent : invXml(); };
+      window.__invCurXml = curXml; window.__invRedraw = () => invDraw();
+      invDraw();
+    }
     // MCP-kapcsolat leírása a Beállításokban
     { const host = document.getElementById('v-beallitasok'); if (host && !document.getElementById('st-mcp')) {
         const on = !!(LIVE.status && LIVE.status.mcp); const url = location.origin + '/mcp';

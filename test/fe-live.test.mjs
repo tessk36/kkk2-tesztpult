@@ -48,9 +48,9 @@ globalThis.fetch = async (url, opt = {}) => {
 
 const F = n => import(`../netlify/functions/${n}.mjs`).then(m => m.default);
 handlers.worker = await F('run-worker-background');
-const H = { login: await F('api-login'), status: await F('api-status'), runs: await F('api-runs'), send: await F('api-send'), conn: await F('api-connection'), misc: await F('api-misc'), sched: await F('api-schedules'), ai: await F('api-ai'), msgs: await F('api-messages') };
+const H = { login: await F('api-login'), status: await F('api-status'), runs: await F('api-runs'), send: await F('api-send'), conn: await F('api-connection'), misc: await F('api-misc'), sched: await F('api-schedules'), ai: await F('api-ai'), msgs: await F('api-messages'), val: await F('api-validate') };
 const poll = await F('poll');
-const route = p => p.startsWith('/api/login') || p.startsWith('/api/logout') ? H.login : p.startsWith('/api/status') ? H.status : p.startsWith('/api/runs') ? H.runs : p.startsWith('/api/send') ? H.send : p.startsWith('/api/connection') ? H.conn : /^\/api\/messages/.test(p) ? H.msgs : /^\/api\/(log|inbox|reviews|unmatched)/.test(p) ? H.misc : /^\/api\/(schedule|load)/.test(p) ? H.sched : H.ai;
+const route = p => p.startsWith('/api/login') || p.startsWith('/api/logout') ? H.login : p.startsWith('/api/status') ? H.status : p.startsWith('/api/runs') ? H.runs : p.startsWith('/api/send') ? H.send : p.startsWith('/api/connection') ? H.conn : /^\/api\/messages/.test(p) ? H.msgs : p.startsWith('/api/validate') ? H.val : /^\/api\/(log|inbox|reviews|unmatched)/.test(p) ? H.misc : /^\/api\/(schedule|load)/.test(p) ? H.sched : H.ai;
 let jar = '';
 const html = readFileSync('public/index.html', 'utf8').replace("if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();", 'window.__boot=boot;');
 const errs = [];
@@ -73,7 +73,9 @@ assert.match(q('.foot').textContent, /Élő mód/, 'a prototípus-felirat élő 
   const cases = { ex: { 'KN-kiegészítés (2 jegy)': '00', 'Csomagok száma': '2' }, im: { 'TARIC-kód (10 jegy)': '8708401000' }, h7: { 'Termékazonosító (C129)': 'ABC123' } };
   for (const [id, set] of Object.entries(cases)) { const x = w.__invXmlFor(id, set); assert.ok(!x.includes('…'), id + ': nincs kihagyás'); const v = await validate(x); assert.equal(v.valid, true, id + ': ' + JSON.stringify(v.errors?.slice(0, 3))); }
   const ex = w.__invXmlFor('ex'); assert.match(ex, /<numberOfPackages>2</); assert.match(ex, /<grossMass>300</);
-  console.log('✓ Számlából XML: teljes, sémának megfelelő XML (AES, AIS, H7)'); }
+  w.__invXmlFor('im', { 'TARIC-kód (10 jegy)': '8708401000' }); w.__invRedraw(); await sleep(400);
+  assert.ok(!q('#inv-xml').textContent.includes('…'), 'a képernyőn a teljes XML'); assert.match(q('#inv-checks li').textContent, /XSD \(szerver.*Érvényes/);
+  console.log('✓ Számlából XML: teljes, sémának megfelelő XML (AES, AIS, H7), a képernyőn is a beküldendő XML, szerveres XSD'); }
 { q('#lg-nodl').checked = false; q('#lg-sort').value = 'desc'; q('#lg-sort').dispatchEvent(new w.Event('change'));
   const L = q('#lg').textContent.split('\n'); assert.ok(L.length > 2 && L[0].slice(0, 21) >= L[L.length - 1].slice(0, 21), 'legújabb elöl');
   q('#lg-sort').value = 'asc'; q('#lg-sort').dispatchEvent(new w.Event('change'));
