@@ -17,7 +17,7 @@ globalThis.fetch = async (url, opt = {}) => {
   return Response.json({ candidates: [{ content: { parts: [{ text: 'gondolat', thought: true }, { text: JSON.stringify({ osszegzes: 'ok', elteresek: [] }) }] } }] });
 };
 const { modelOrder, generate } = await import('../netlify/functions/lib/gemini.mjs');
-assert.deepEqual(modelOrder(), ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash']);
+assert.deepEqual(modelOrder(), ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash']);
 const r = await generate('k', {});
 assert.equal(r.model, 'gemini-3.6-flash'); assert.deepEqual(calls, ['gemini-3.8-flash', 'gemini-3.6-flash']);
 console.log('✓ sorrend: 3.5 Flash-Lite (nem listázott, kihagyva) → 3.8 Flash (429) → 3.6 Flash válaszol');

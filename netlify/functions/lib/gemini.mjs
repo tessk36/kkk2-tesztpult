@@ -8,6 +8,7 @@ export const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 // alapból nincsenek a láncban; GEMINI_MODELS-szel bekapcsolhatók.
 export const DEFAULT_MODELS = [
   'gemini-3.5-flash-lite',  // 0,30 / 2,50 USD – a legolcsóbb, amivel még érdemes dolgozni (érvelés, kép, PDF)
+  'gemini-3.1-flash-lite',  // 0,25 / 1,50 USD – a legolcsóbb, de gyengébb; tartalék, mielőtt drágább Flash jönne
   'gemini-3.8-flash',       // 0,75 / 3,75 USD – a legerősebb Flash; ha a Flash-Lite nem érhető el vagy hibázik
   'gemini-3.6-flash',       // 0,75 / 3,75 USD – előző generációs Flash, tartalék
 ];

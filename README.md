@@ -31,7 +31,7 @@ A felület két módban működik:
 | `GEMINI_API_KEY` | nem | Kell az AI-értékeléshez és az AI-s számlakezeléshez. |
 | `POLL_MODE` | nem | `always`: a percenkénti letöltés mindig fut. Alapból csak a tesztpult saját beküldése után fut (`POLL_WINDOW_H` óráig, alap 6), mert a letöltött üzenet a NAV-nál törlődik, és a közös felhasználó (pl. a robot) elől is eltűnne. |
 | `MCP_TOKEN` | nem | Bekapcsolja az MCP-szervert (`/mcp`) AI-kliensekhez; legalább 32 véletlen karakter. Kliens: `Authorization: Bearer <token>`, vagy claude.ai egyéni connectorhoz a `/mcp/<token>` cím. |
-| `GEMINI_MODELS` | nem | Saját modellsorrend vesszővel elválasztva. Alapból költség szerint, a legolcsóbb elöl: `gemini-3.5-flash-lite`, `gemini-3.8-flash`, `gemini-3.6-flash`. Drágább modell (pl. `gemini-4-hydrogen`) csak akkor kerül sorra, ha itt megadod. Ha egy modell nem érhető el vagy nem válaszol, a következő jön. |
+| `GEMINI_MODELS` | nem | Saját modellsorrend vesszővel elválasztva. Alapból költség szerint, a legolcsóbb elöl: `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3.8-flash`, `gemini-3.6-flash`. Drágább modell (pl. `gemini-4-hydrogen`) csak akkor kerül sorra, ha itt megadod. Ha egy modell nem érhető el vagy nem válaszol, a következő jön. |
 | `GEMINI_MODEL` | nem | Ha megadod, ez a modell kerül a sorrend elejére. Elavult (1.x, 2.x) modellt figyelmen kívül hagy. |
 | `GEMINI_TIMEOUT_MS` | nem | Egy modellre várt idő ezredmásodpercben (alap: 180000). Az AI-hívás háttérfüggvényben fut, így a 10 mp-es korlát nem vonatkozik rá. |
 | `OPENINF_MCP_URL` | nem | Az AI-segéd által használt NAV-tudásbázis MCP-címe (alap: `https://openinfnav.netlify.app/mcp`, token nélkül). |
