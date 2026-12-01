@@ -331,7 +331,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div class="jk" id="jk-exp">
 <div class="grid2">
 <div>
-<h2>Esetek és elvárások</h2>
+<div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:8px"><h2 style="margin:0">Esetek és elvárások</h2><div class="row" style="gap:8px"><label class="f">Nézet<select id="jk-ev"><option value="pkg">futási csomag (mint az XML-készítésnél)</option><option value="cases">tesztesetenként</option></select></label><label class="f">Esetszám<select id="jk-en"><option value="10">10 eset</option><option value="100" selected>100 eset</option></select></label></div></div><p class="note" id="jk-enote" style="margin:0 0 8px"></p>
 <div class="scroll"><table class="stack"><thead><tr><th>Eset</th><th>Elvárt lánc</th><th>Elvárt értékek</th></tr></thead><tbody id="jk-exp-body"></tbody></table></div>
 </div>
 <div class="panel" id="jk-exp-edit"></div>
@@ -885,7 +885,11 @@ CASES.forEach(c=>{const last=c.ch[c.ch.length-1];let vals;
  EXP[c.id]={pre:c.t==='poz'?'Az ügyfelek léteznek a tesztrendszerben, a meghatalmazás érvényes; 7-es szállítási mód, előzmény nélkül.':'Szándékos hiba a bemenetben: '+c.d+'.',vals,to:30,tol:c.duty?1:0}});
 let jkSel=CASES[0].id;
 const expDraw=()=>{
- $('#jk-exp-body').innerHTML=CASES.map(c=>{const e=EXP[c.id];return `<tr data-id="${esc(c.id)}" style="cursor:pointer;${c.id===jkSel?'background:var(--panel)':''}"><td data-l="Eset"><b>${esc(c.id)}</b><br><span class="note">${esc(c.d)}</span></td><td data-l="Elvárt lánc"><div class="chain">${c.ch.map(x=>`<span class="st">${esc(x)}</span>`).join('')}</div></td><td data-l="Elvárt értékek"><span class="note">${esc(e.vals.length)} feltétel · ${e.to} perc${e.tol?` · tűrés ${e.tol}%`:''}</span></td></tr>`}).join('');
+ const pkgView=$('#jk-ev').value==='pkg';$('#jk-en').closest('label').hidden=!pkgView;
+ if(pkgView){const n=+$('#jk-en').value;if(PKG.length!==n){pkgBuild(n);$('#jk-xn').value=String(n)}}
+ const items=pkgView?PKG.map((p,i)=>({c:p.c,i,g:p.g,l:p.l})):CASES.map(c=>({c}));
+ $('#jk-enote').textContent=pkgView?`${items.length} beküldés a futási csomagból (${CASES.length} teszteset ismételve, ugyanazokkal az XML-ekkel, mint a 2. lépésben). Az elvárás esetenként egyszer állítható; egy eset módosítása minden példányára érvényes.`:`${CASES.length} teszteset; a futási csomag ezeket ismétli.`;
+ $('#jk-exp-body').innerHTML=items.map(({c,i,g,l})=>{const e=EXP[c.id];return `<tr data-id="${esc(c.id)}" style="cursor:pointer;${c.id===jkSel?'background:var(--panel)':''}"><td data-l="Eset">${i!==undefined?`<span class="note">#${i+1}</span> `:''}<b>${esc(c.id)}</b><br><span class="note">${esc(c.d)}</span>${l?`<br><span class="mono note">${esc(l)}</span>`:''}</td><td data-l="Elvárt lánc"><div class="chain">${c.ch.map(x=>`<span class="st">${esc(x)}</span>`).join('')}</div></td><td data-l="Elvárt értékek"><span class="note">${esc(e.vals.length)} feltétel · ${e.to} perc${e.tol?` · tűrés ${e.tol}%`:''}</span></td></tr>`}).join('');
  const c=CASES.find(x=>x.id===jkSel),e=EXP[jkSel];
  $('#jk-exp-edit').innerHTML=`<h3>${esc(c.id)} · ${esc(c.ag)} ${esc(c.msg)} <span class="tag ${c.t==='poz'?'t-acc':'t-mut'}">${c.t==='poz'?'pozitív':'negatív'}</span></h3><p class="note">${esc(c.d)}</p>
 <label class="f" style="margin-top:10px">Előfeltétel<textarea id="jk-pre" rows="2" style="width:100%;font:14px Manrope,sans-serif;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)">${esc(e.pre)}</textarea></label>
@@ -897,6 +901,7 @@ const expDraw=()=>{
   EXP[jkSel]={pre:$('#jk-pre').value.trim(),vals:$('#jk-vals').value.split('\n').map(x=>x.trim()).filter(Boolean),to:+to,tol:+tol.replace(',','.')};expDraw();$('#jk-saved').innerHTML='<span class="t-ok">Mentve. A következő futás és jegyzőkönyv ezzel számol.</span>'});
 };
 $('#jk-exp-body').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;jkSel=tr.dataset.id;expDraw()});
+['jk-ev','jk-en'].forEach(id=>$('#'+id).addEventListener('change',expDraw));
 
 /* XML-készítés */
 const BIKE={TW:['Formosa Cycle Works Co., Ltd.','No. 88, Gongye Rd.','40755','Taichung','FCW2026-11-0457'],US:['Lakeshore Bicycle Company Inc.','1200 W Fulton Street','60607','Chicago','LBC-INV-26-3318'],CN:['Jiangnan Velo Manufacturing Co., Ltd.','No. 16 Xinghu Road','215000','Suzhou','JVM-2026-11-0921']};
@@ -1001,7 +1006,7 @@ function pkgDraw(){const n=PKG.length,gu=new Set(PKG.map(p=>p.g)).size,lu=new Se
  $('#jk-xbody').innerHTML=rows.map((p,i)=>`<tr data-i="${i}" style="cursor:pointer;${i===pkgSel?'background:var(--panel)':''}"><td data-l="#" class="n">${i+1}</td><td data-l="Eset"><b>${esc(p.c.id)}</b><br><span class="note">${esc(p.c.msg)}</span></td><td data-l="GUID / LRN" class="mono">${esc(p.g.slice(0,13))}…<br>${esc(p.l)}</td><td data-l="XSD">${p.xsd==='ok'?'<span class="tag t-ok">érvényes</span>':'<span class="tag t-warn">sémahiba (szándékos)</span>'}</td></tr>`).join('')+(n>24?`<tr><td colspan="4"><button type="button" id="jk-xmore">${pkgAll?'Csak az első 24 mutatása':`További ${n-rows.length} XML mutatása`}</button></td></tr>`:'');
  const p=PKG[pkgSel];$('#jk-xprev-t').textContent=`${p.c.id} · ${p.c.msg}`;$('#jk-xprev').textContent=p.x}
 $('#jk-xbody').addEventListener('click',e=>{if(e.target.closest('#jk-xmore')){pkgAll=!pkgAll;pkgDraw();return}const tr=e.target.closest('tr[data-i]');if(!tr)return;pkgSel=+tr.dataset.i;pkgDraw()});
-$('#jk-xgen').addEventListener('click',()=>{pkgBuild(+$('#jk-xn').value);pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw()});
+$('#jk-xgen').addEventListener('click',()=>{pkgBuild(+$('#jk-xn').value);$('#jk-en').value=$('#jk-xn').value;expDraw();pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw()});
 $('#jk-xcopy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#jk-xprev').textContent);e.target.textContent='Másolva'}catch(_){e.target.textContent='Nem sikerült'}setTimeout(()=>e.target.textContent='Másolás',1500)});
 
 /* AI-bekötés */
@@ -1093,7 +1098,7 @@ $('#jk-dl').addEventListener('click',()=>{if(!needJk())return;const css=[...docu
 $('#jk-json').addEventListener('click',()=>{if(!needJk())return;dl(JK.id+'.json','application/json',JSON.stringify({jegyzokonyv:JK.id,futas:logStamp(JK.run),kornyezet:'KKK2 UAT',eredmeny:JK.pass?'megfelelt':'nem felelt meg',egyezes_szazalek:JK.pct,kuszob:JK.thr,elvart:EXP,esetek:Object.values(JK.per).map(p=>({eset:p.c.id,peldany:p.n,egyezett:p.ok,elteres:p.bad,idotullepes:p.to})),elteresek:JK.devs.map(r=>({eset:r.c.id,guid:r.g,lrn:r.l,megjegyzes:r.note})),ai:JK.ai},null,2))});
 $('#jk-print').addEventListener('click',()=>{if(!needJk())return;window.print()});
 $('#jk-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#jk-tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelectorAll('.jk').forEach(x=>x.hidden=x.id!=='jk-'+b.dataset.s);if(b.dataset.s==='ai')aiReqDraw()});
-expDraw();rvDraw();pkgBuild(100);pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw();aiReqDraw();
+pkgBuild(100);expDraw();rvDraw();pkgSel=CASES.findIndex(c=>c.id==='AIS-P03');pkgDraw();aiReqDraw();
 const ldIds=['n','int','batch','par','brake'];
 const ldLim={n:[1,500000],int:[1,1440],batch:[1,1000],par:[1,16],brake:[1,100]};
 let ldTimer=null;
