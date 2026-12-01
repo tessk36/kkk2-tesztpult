@@ -42,3 +42,11 @@ export function endpoint() {
   if (e !== TEST_ENDPOINT) throw new Error(`Tesztzár: a KKK2_ENDPOINT csak ${TEST_ENDPOINT} lehet.`);
   return e;
 }
+
+// Gemini-kulcs: a felületen mentett (titkosított) az elsődleges, utána a GEMINI_API_KEY (idézőjelek, szóközök levágva).
+export const cleanKey = k => String(k || '').trim().replace(/^["']|["']$/g, '').trim();
+export async function geminiKey() {
+  const { getSecret } = await import('./secrets.mjs');
+  const s = await getSecret('gemini'); if (s) return { key: s, src: 'felület' };
+  const e = cleanKey(env('GEMINI_API_KEY')); return e ? { key: e, src: 'netlify' } : { key: null, src: null };
+}

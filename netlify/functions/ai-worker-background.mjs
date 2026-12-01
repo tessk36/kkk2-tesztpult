@@ -1,6 +1,6 @@
 // Háttérben futó Gemini-hívás: erősség szerinti modell-láncolás, az eredmény a Blobs-ba kerül (aj/<id>).
 import { isInternal } from './lib/auth.mjs';
-import { env } from './lib/config.mjs';
+import { env, geminiKey } from './lib/config.mjs';
 import { getJSON, setJSON } from './lib/store.mjs';
 import { generate } from './lib/gemini.mjs';
 import { log } from './lib/log.mjs';
@@ -23,7 +23,7 @@ export default async (req) => {
   const b = job.input || {};
   try {
     const order = b.model ? [b.model] : null;              // a felületen kézzel választott modell felülírja a sorrendet
-    const r = await generate(env('GEMINI_API_KEY'), buildBody(job.kind, b), { order: order || undefined, perModelMs: +env('GEMINI_TIMEOUT_MS', 180e3) });
+    const r = await generate((await geminiKey()).key, buildBody(job.kind, b), { order: order || undefined, perModelMs: +env('GEMINI_TIMEOUT_MS', 180e3) });
     let result = r.json;
     if (job.kind === 'ai-evaluate' && (typeof result.osszegzes !== 'string' || !Array.isArray(result.elteresek))) throw Object.assign(new Error('A válasz nem felel meg a sémának.'), { attempts: r.attempts });
     await setJSON('aj/' + id, { id, kind: job.kind, status: 'kész', model: r.model, skipped: r.attempts, result, doneAt: Date.now() });

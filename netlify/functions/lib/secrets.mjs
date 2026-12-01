@@ -17,3 +17,7 @@ export async function storedPassword(user) {
   catch { return null; }                                                     // pl. megváltozott a SESSION_SECRET
 }
 export async function hasStoredPassword(user) { return !!(await storedPassword(user)); }
+
+// Általános titkok (pl. Gemini-kulcs) ugyanazzal a titkosítással.
+export async function setSecret(name, val) { await setStoredPassword('__' + name, val); }
+export async function getSecret(name) { return storedPassword('__' + name); }

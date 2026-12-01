@@ -372,17 +372,24 @@
     const b1 = swap('st-conn'); if (b1) b1.addEventListener('click', ct);
     const b2 = swap('pf-check'); if (b2) b2.addEventListener('click', ct);
 
-    // Gemini-kulcs: a megadott kulcsot a szerver csak ellenőrzi, nem tárolja
+    // Gemini-kulcs: a beírt és a szerveren tárolt kulcs külön ellenőrzése; az érvényes beírt kulcs menthető a szerverre (titkosítva)
     const kc = swap('st-keychk');
+    const ordHtml = d => (d.order || []).map((o, i) => `${i + 1}. ${esc(o.model)} ${o.available ? '✓' : '✗ nem elérhető ezzel a kulccsal'}`).join('<br>');
+    const srcTxt = s => s === 'felület' ? 'a felületen mentett kulcs' : s === 'netlify' ? 'a Netlify GEMINI_API_KEY változója' : 'nincs';
     if (kc) kc.addEventListener('click', async () => {
       const r0 = $('#st-key-r'); say(r0, 'Ellenőrzés…');
-      const r = await api('/api/gemini-check', { method: 'POST', body: { key: $('#st-key').value.trim() } });
-      const d = r.data;
-      const ord = (d.order || []).map((o, i) => `${i + 1}. ${esc(o.model)} ${o.available ? '✓' : '✗ nem elérhető ezzel a kulccsal'}`).join('<br>');
-      say(r0, d.state === 'érvényes' ? `Érvényes${d.fromEnv ? ' (környezeti változó)' : ''}. Használati sorrend (erősség szerint; ha egy modell nem válaszol, a következő jön):<br>${ord}` : `${esc(d.state || 'hiba')}: ${esc(d.detail || d.error || '')}`, d.state === 'érvényes' ? 't-ok' : 'err');
-      if (d.order && $('#jk-model')) { const av = d.order.filter(o => o.available).map(o => o.model); $('#jk-model').innerHTML = `<option value="">automatikus – ${esc(av.join(' → ') || 'nincs elérhető modell a listából')}</option>` + av.map(m => `<option value="${esc(m)}">csak ${esc(m)}</option>`).join(''); }
+      const r = await api('/api/gemini-check', { method: 'POST', body: { key: $('#st-key').value.trim() } }); const d = r.data;
+      let h = '';
+      if (d.typed) h += d.typed.state === 'érvényes' ? `<span class="t-ok"><b>A beírt kulcs érvényes.</b></span> <button type="button" id="st-key-save">Mentés a szerverre</button><br>` : `<span class="err">A beírt kulcs ${esc(d.typed.state)}: ${esc(d.typed.detail || '')}</span><br>`;
+      const sv = d.server || {};
+      h += sv.state === 'érvényes' ? `<span class="t-ok"><b>A szerver által használt kulcs érvényes</b> (${esc(srcTxt(sv.src))}).</span>` : `<span class="err"><b>A szerver által használt kulcs ${esc(sv.state)}</b> (${esc(srcTxt(sv.src))})${sv.detail ? ': ' + esc(sv.detail) : ''}. Az AI-értékelés és a számla-kiolvasás ezt használja.${d.typed && d.typed.state === 'érvényes' ? ' Mentsd a beírt kulcsot a szerverre.' : ''}</span>`;
+      const ok = sv.state === 'érvényes' ? sv : d.typed;
+      if (ok && ok.order) h += `<br>Használati sorrend (erősség szerint):<br>${ordHtml(ok)}`;
+      r0.innerHTML = h;
+      if (ok && ok.order && $('#jk-model')) { const av = ok.order.filter(o => o.available).map(o => o.model); $('#jk-model').innerHTML = `<option value="">automatikus – ${esc(av.join(' → ') || 'nincs elérhető modell a listából')}</option>` + av.map(m => `<option value="${esc(m)}">csak ${esc(m)}</option>`).join(''); }
+      const sb = $('#st-key-save'); if (sb) sb.addEventListener('click', async () => { sb.disabled = true; const w = await api('/api/gemini-key', { method: 'POST', body: { key: $('#st-key').value.trim() } }); $('#st-key').value = ''; say(r0, w.ok ? 'A kulcs elmentve a szerverre (titkosítva). Mostantól az AI-funkciók ezt használják.' : esc(w.data.error || 'Nem sikerült.'), w.ok ? 't-ok' : 'err'); });
     });
-    if (s.gemini && s.gemini.keySet) say($('#st-key-r'), 'A szerveren be van állítva Gemini-kulcs (GEMINI_API_KEY).', 't-ok');
+    if (s.gemini && s.gemini.keySet) say($('#st-key-r'), `A szerveren van Gemini-kulcs (${esc(srcTxt(s.gemini.keySrc))}). Az érvényességét a „Kulcs ellenőrzése” gomb mutatja meg.`, 't-ok');
 
     // Számlából XML: Küldés most
     const is = swap('inv-send');

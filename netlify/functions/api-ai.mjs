@@ -1,7 +1,9 @@
 // Gemini: kulcsellenőrzés, valamint az AI-feladatok (jegyzőkönyvi értékelés, számla) indítása és lekérdezése.
 // A hosszabb gondolkodású modellek miatt a hívás háttérfüggvényben fut (15 perc), a felület lekérdezéssel várja.
 import { guard, json, internalToken } from './lib/auth.mjs';
-import { env } from './lib/config.mjs';
+import { env, geminiKey, cleanKey } from './lib/config.mjs';
+import { setSecret } from './lib/secrets.mjs';
+import { log } from './lib/log.mjs';
 import { getJSON, setJSON, rid } from './lib/store.mjs';
 import { listModels, modelOrder } from './lib/gemini.mjs';
 
@@ -14,17 +16,22 @@ export default async (req) => {
     const { input, ...rest } = j; return json(rest);
   }
   const b = await req.json().catch(() => ({}));
+  const probe = async key => { try { const models = await listModels(key); const have = new Set(models); return { state: 'érvényes', models, order: modelOrder().map(m => ({ model: m, available: have.has(m) })) }; } catch (e) { return { state: e.status === 400 || e.status === 403 ? 'érvénytelen' : 'hiba', detail: e.message }; } };
   if (part === 'gemini-check') {
-    const key = (b.key || '').trim() || env('GEMINI_API_KEY');                 // a megadott kulcsot nem tároljuk
-    if (!key) return json({ state: 'nincs kulcs', detail: 'Add meg a kulcsot, vagy állítsd be a GEMINI_API_KEY változót.' });
-    try {
-      const models = await listModels(key); const have = new Set(models);
-      const order = modelOrder().map(m => ({ model: m, available: have.has(m) }));
-      return json({ state: 'érvényes', models, order, fromEnv: !b.key });
-    } catch (e) { return json({ state: e.status === 400 || e.status === 403 ? 'érvénytelen' : 'hiba', detail: e.message }); }
+    // A beírt kulcsot csak ellenőrzi; a szerveren tárolt kulcsot is külön ellenőrzi, hogy kiderüljön, melyik hibás.
+    const typed = cleanKey(b.key); const srv = await geminiKey();
+    const out = { typed: typed ? await probe(typed) : null, server: srv.key ? { ...(await probe(srv.key)), src: srv.src } : { state: 'nincs kulcs', src: null } };
+    const main = out.typed || out.server; return json({ ...main, fromEnv: !typed, ...out });
+  }
+  if (part === 'gemini-key') {
+    // Kulcs mentése a szerverre (titkosítva); csak érvényes kulcs menthető. Üres érték: a felületi kulcs törlése.
+    const k = cleanKey(b.key);
+    if (!k) { await setSecret('gemini', ''); await log('[BEÁLLÍTÁS] Gemini-kulcs törölve a felületen'); return json({ ok: true, deleted: true }); }
+    const pr = await probe(k); if (pr.state !== 'érvényes') return json({ error: 'A kulcs nem érvényes, nem mentettem: ' + (pr.detail || pr.state) }, 400);
+    await setSecret('gemini', k); await log('[BEÁLLÍTÁS] Gemini-kulcs mentve a felületen (titkosítva)'); return json({ ok: true, ...pr });
   }
   if (part === 'ai-evaluate' || part === 'ai-invoice') {
-    if (!env('GEMINI_API_KEY')) return json({ error: 'A GEMINI_API_KEY környezeti változó nincs beállítva.' }, 400);
+    if (!(await geminiKey()).key) return json({ error: 'Nincs Gemini-kulcs: mentsd a Beállításokban, vagy állítsd be a GEMINI_API_KEY változót.' }, 400);
     if (part === 'ai-invoice' && b.data) {
       if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(b.mime || '')) return json({ error: 'Csak JPG, PNG, WebP vagy PDF tölthető fel.' }, 400);
       if (b.data.length > 6e6) return json({ error: 'A fájl túl nagy (legfeljebb kb. 4 MB).' }, 400);
@@ -37,4 +44,4 @@ export default async (req) => {
   }
   return json({ error: 'Ismeretlen.' }, 404);
 };
-export const config = { path: ['/api/gemini-check', '/api/ai-evaluate', '/api/ai-invoice', '/api/ai-job'], method: ['GET', 'POST'] };
+export const config = { path: ['/api/gemini-check', '/api/ai-evaluate', '/api/ai-invoice', '/api/ai-job', '/api/gemini-key'], method: ['GET', 'POST'] };

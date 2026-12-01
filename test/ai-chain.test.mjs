@@ -10,6 +10,7 @@ globalThis.fetch = async (url, opt = {}) => {
   url = String(url);
   if (url.includes('ai-worker-background')) { await worker(new Request('https://x.test/w', opt)); return new Response(null, { status: 202 }); }
   assert.ok(url.startsWith('https://generativelanguage.googleapis.com/v1beta/'), url);
+  if (url.includes('/models?') && (opt.headers?.['x-goog-api-key'] || '').startsWith('rossz')) return Response.json({ error: { message: 'API key not valid. Please pass a valid API key.' } }, { status: 400 });
   if (url.includes('/models?')) return Response.json({ models: LISTED.map(m => ({ name: 'models/' + m, supportedGenerationMethods: ['generateContent'] })) });
   const m = url.match(/models\/([^:]+):generateContent/)[1]; calls.push(m);
   if (m === 'gemini-4-carbon') return Response.json({ error: { message: 'Quota exceeded' } }, { status: 429 });
@@ -40,3 +41,10 @@ assert.equal(st.status, 202); const { jobId } = await st.json();
 const job = await (await ai(new Request('https://x.test/api/ai-job?id=' + jobId, { headers: H }))).json();
 assert.equal(job.status, 'kész'); assert.equal(job.model, 'gemini-4-hydrogen'); assert.equal(job.result.osszegzes, 'ok'); assert.equal(job.input, undefined);
 console.log('✓ háttérfeladat: indítás, lekérdezés, eredmény');
+{ process.env.GEMINI_API_KEY = '"rossz-kulcs"';
+  const c1 = await (await ai(new Request('https://x.test/api/gemini-check', { method: 'POST', headers: H, body: JSON.stringify({ key: 'jo-kulcs' }) }))).json();
+  assert.equal(c1.typed.state, 'érvényes'); assert.equal(c1.server.state, 'érvénytelen'); assert.equal(c1.server.src, 'netlify');
+  const bad = await ai(new Request('https://x.test/api/gemini-key', { method: 'POST', headers: H, body: JSON.stringify({ key: 'rossz-2' }) })); assert.equal(bad.status, 400);
+  const sv = await (await ai(new Request('https://x.test/api/gemini-key', { method: 'POST', headers: H, body: JSON.stringify({ key: 'jo-kulcs' }) }))).json(); assert.equal(sv.ok, true);
+  const c2 = await (await ai(new Request('https://x.test/api/gemini-check', { method: 'POST', headers: H, body: '{}' }))).json(); assert.equal(c2.server.state, 'érvényes'); assert.equal(c2.server.src, 'felület');
+  console.log('✓ Gemini-kulcs: beírt és szerveroldali kulcs külön ellenőrzése, érvényes kulcs mentése titkosítva'); }
