@@ -73,6 +73,7 @@
             </CalculationOfTaxes>
           </Commodity>
           <Packaging><sequenceNumber>1</sequenceNumber><typeOfPackages>CT</typeOfPackages><numberOfPackages>2</numberOfPackages><shippingMarks>BIKE-1/2</shippingMarks></Packaging>
+          <AdditionalReference><sequenceNumber>1</sequenceNumber><type>Y160</type><referenceNumber>NEM-ERINTETT</referenceNumber></AdditionalReference>
           <CustomsValuation><valuationMethod>1</valuationMethod></CustomsValuation>
           <AdditionalFiscalReference><sequenceNumber>1</sequenceNumber><role>FR1</role><VATIdentificationNumber>HU0000009201</VATIdentificationNumber></AdditionalFiscalReference>
         </GoodsShipmentItem>
