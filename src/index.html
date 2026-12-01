@@ -83,9 +83,11 @@ label.f small{font-weight:400;color:var(--mut)}
 #pf-body .tag{white-space:normal;text-align:center}
 @media(max-width:480px){.chkrow{grid-template-columns:minmax(0,1fr)}.chkrow .sw{justify-self:start}}
 
-.kv{width:100%;table-layout:fixed}.kv th{width:38%;vertical-align:top}.kv td,.kv code{overflow-wrap:anywhere;word-break:break-word}
-#bj-det,#bj-live .panel{min-width:0;overflow-wrap:anywhere}
-@media(max-width:1200px){#bj-live .grid2{grid-template-columns:minmax(0,1fr)!important}}
+.kv{width:100%;table-layout:fixed}.kv th{width:42%;vertical-align:top;padding-right:12px;overflow-wrap:break-word;hyphens:auto}.kv td{overflow-wrap:anywhere}.kv code{word-break:break-all}
+#bj-det,#bj-live .panel{min-width:0}
+#bj-tbl td,#bj-tbl th{white-space:nowrap}#bj-tbl td.g{white-space:normal;word-break:break-all;font:11.5px/1.4 'JetBrains Mono',monospace;min-width:14ch}#bj-tbl td.l{white-space:normal;font-size:12px}
+@media(max-width:1680px){#bj-live .grid2{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:600px){.kv,.kv tbody,.kv tr,.kv th,.kv td{display:block;width:100%}.kv th{border:0;padding:8px 0 0}.kv td{padding:2px 0 8px}.stack td::before{white-space:nowrap;margin-right:8px}#bj-tbl td.g{min-width:0;text-align:right}}
 .tag{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
 .t-ok{color:var(--ok)}.t-bad{color:var(--bad)}.t-warn{color:var(--warn)}.t-mut{color:var(--mut)}.t-acc{color:var(--acc)}
 .scroll{overflow-x:auto}
@@ -437,7 +439,7 @@ pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padd
 <div id="bj-bf" class="note" style="margin-bottom:10px"></div>
 <div class="panel"><h3 style="margin-top:0">Összesítés</h3><div id="bj-sum" class="note">Betöltés…</div></div>
 <div class="grid2" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px">
-<div class="panel" style="overflow:auto"><h3 style="margin-top:0" id="bj-list-t">Üzenetek</h3><table class="stack"><thead><tr><th>Idő</th><th>Csatorna</th><th>Típus</th><th>Mire válasz (GUID)</th><th>LRN / MRN</th><th>Eset</th><th>Hiba</th></tr></thead><tbody id="bj-body"></tbody></table></div>
+<div class="panel" style="overflow:auto"><h3 style="margin-top:0" id="bj-list-t">Üzenetek</h3><table class="stack" id="bj-tbl"><thead><tr><th>Idő</th><th>Üzenet</th><th>Mire válasz (GUID)</th><th>LRN / MRN</th><th>Eset</th><th>Hiba</th></tr></thead><tbody id="bj-body"></tbody></table></div>
 <div class="panel" id="bj-det"><p class="note">Válassz egy üzenetet a listából.</p></div>
 </div></div>
 </section>
